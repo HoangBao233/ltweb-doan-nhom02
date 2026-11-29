@@ -5,7 +5,7 @@
 @section('content')
 <div class="khung-chinh khung-dang-nhap">
     <div class="hop-dang-nhap">
-        <h1>Đăng nhập hệ thống IT-EDU</h1>
+        <h1>Đăng nhập hệ thống EduQuiz</h1>
         <p class="ghi-chu-tai-khoan">
             Hệ thống không mở tự đăng ký. Tài khoản sinh viên và giảng viên do Quản trị viên (Thầy/Cô) khởi tạo và cấp phát.
         </p>

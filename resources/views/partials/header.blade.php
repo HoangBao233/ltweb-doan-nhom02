@@ -1,8 +1,19 @@
-<header class="header-it-edu">
+<header class="header-eduquiz">
     <div class="khung-chinh header-mot-hang">
-        {{-- Logo bên trái theo phong cách TracNghiemhay (xanh đậm + cam) --}}
-        <a href="{{ route('trang-chu') }}" class="logo-moi" aria-label="IT-EDU Trang chủ">
-            <span class="logo-moi__xanh">IT</span><span class="logo-moi__cam">-EDU</span><span class="logo-moi__duoi">.ued</span>
+        {{-- Logo thương hiệu riêng: Biểu tượng trắc nghiệm + EduQuiz (Khoa Toán - Tin) --}}
+        <a href="{{ route('trang-chu') }}" class="logo-rieng" aria-label="EduQuiz UED Trang chủ">
+            <span class="logo-rieng__bieu-tuong" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 11l3 3L22 4" />
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+            </span>
+            <span class="logo-rieng__chu">
+                <span class="logo-rieng__ten">
+                    <span class="logo-rieng__xanh">Edu</span><span class="logo-rieng__cam">Quiz</span>
+                </span>
+                <span class="logo-rieng__phu">Khoa Toán – Tin • UED</span>
+            </span>
         </a>
 
         {{-- Nút mở menu trên điện thoại --}}
@@ -21,7 +32,7 @@
             </svg>
         </button>
 
-        {{-- Thanh điều hướng 1 hàng giữa header --}}
+        {{-- Thanh điều hướng gọn 1 hàng --}}
         <nav id="dieu-huong-chinh" class="dieu-huong-moi" aria-label="Menu chính">
             @php
                 $nhomHeThong = $dsHocPhanHeader->whereIn('ma_hp', ['IT101', 'IT102', 'IT103', 'IT104']);
@@ -45,47 +56,59 @@
                         <span>Hệ thống &amp; An toàn</span>
                         <svg class="chevron-nho" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
-                    <ul class="menu-tha-card" role="menu">
-                        @foreach ($nhomHeThong as $hp)
-                            <li role="none">
-                                <a href="{{ route('hoc-phan.chi-tiet', $hp->slug) }}" class="menu-tha-card__link" role="menuitem">
-                                    {{ $hp->ten }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
+                    <div class="bang-tha-menu" role="menu">
+                        <div class="bang-tha-menu__tieu-de">Học phần nền tảng &amp; bảo mật</div>
+                        <ul class="bang-tha-menu__ds">
+                            @foreach ($nhomHeThong as $hp)
+                                <li role="none">
+                                    <a href="{{ route('hoc-phan.chi-tiet', $hp->slug) }}" class="bang-tha-menu__link" role="menuitem">
+                                        <span>{{ $hp->ten }}</span>
+                                        <span class="bang-tha-menu__tag">{{ $hp->chuongs_count ?? 2 }} chương</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </li>
 
                 <li class="muc-ngang muc-ngang--co-con" data-dropdown>
                     <button type="button" class="nut-ngang" aria-expanded="false" data-dropdown-toggle>
-                        <span>Lập trình &amp; CSDL</span>
+                        <span>Lập trình &amp; Dữ liệu</span>
                         <svg class="chevron-nho" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
-                    <ul class="menu-tha-card" role="menu">
-                        @foreach ($nhomLapTrinh as $hp)
-                            <li role="none">
-                                <a href="{{ route('hoc-phan.chi-tiet', $hp->slug) }}" class="menu-tha-card__link" role="menuitem">
-                                    {{ $hp->ten }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
+                    <div class="bang-tha-menu" role="menu">
+                        <div class="bang-tha-menu__tieu-de">Lập trình &amp; Cơ sở dữ liệu</div>
+                        <ul class="bang-tha-menu__ds">
+                            @foreach ($nhomLapTrinh as $hp)
+                                <li role="none">
+                                    <a href="{{ route('hoc-phan.chi-tiet', $hp->slug) }}" class="bang-tha-menu__link" role="menuitem">
+                                        <span>{{ $hp->ten }}</span>
+                                        <span class="bang-tha-menu__tag">{{ $hp->chuongs_count ?? 2 }} chương</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </li>
 
                 <li class="muc-ngang muc-ngang--co-con" data-dropdown>
                     <button type="button" class="nut-ngang" aria-expanded="false" data-dropdown-toggle>
-                        <span>Công nghệ &amp; IoT</span>
+                        <span>Công nghệ số &amp; IoT</span>
                         <svg class="chevron-nho" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
-                    <ul class="menu-tha-card" role="menu">
-                        @foreach ($nhomCongNghe as $hp)
-                            <li role="none">
-                                <a href="{{ route('hoc-phan.chi-tiet', $hp->slug) }}" class="menu-tha-card__link" role="menuitem">
-                                    {{ $hp->ten }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
+                    <div class="bang-tha-menu" role="menu">
+                        <div class="bang-tha-menu__tieu-de">Công nghệ ứng dụng</div>
+                        <ul class="bang-tha-menu__ds">
+                            @foreach ($nhomCongNghe as $hp)
+                                <li role="none">
+                                    <a href="{{ route('hoc-phan.chi-tiet', $hp->slug) }}" class="bang-tha-menu__link" role="menuitem">
+                                        <span>{{ $hp->ten }}</span>
+                                        <span class="bang-tha-menu__tag">{{ $hp->chuongs_count ?? 2 }} chương</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </li>
 
                 <li class="muc-ngang muc-ngang--co-con" data-dropdown>
@@ -93,31 +116,18 @@
                         <span>Bài kiểm tra</span>
                         <svg class="chevron-nho" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
-                    <ul class="menu-tha-card" role="menu">
-                        @foreach ($dsHocPhanHeader->take(5) as $hp)
-                            <li role="none">
-                                <a href="{{ route('hoc-phan.chi-tiet', ['slug' => $hp->slug, 'muc' => 'bai-kiem-tra']) }}" class="menu-tha-card__link" role="menuitem">
-                                    Đề thi {{ $hp->ten }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </li>
-
-                <li class="muc-ngang muc-ngang--co-con" data-dropdown>
-                    <button type="button" class="nut-ngang" aria-expanded="false" data-dropdown-toggle>
-                        <span>Tất cả học phần</span>
-                        <svg class="chevron-nho" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </button>
-                    <ul class="menu-tha-card" role="menu">
-                        @foreach ($dsHocPhanHeader as $hp)
-                            <li role="none">
-                                <a href="{{ route('hoc-phan.chi-tiet', $hp->slug) }}" class="menu-tha-card__link" role="menuitem">
-                                    {{ $hp->ten }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
+                    <div class="bang-tha-menu" role="menu">
+                        <div class="bang-tha-menu__tieu-de">Phòng thi theo học phần</div>
+                        <ul class="bang-tha-menu__ds">
+                            @foreach ($dsHocPhanHeader->take(5) as $hp)
+                                <li role="none">
+                                    <a href="{{ route('hoc-phan.chi-tiet', ['slug' => $hp->slug, 'muc' => 'bai-kiem-tra']) }}" class="bang-tha-menu__link" role="menuitem">
+                                        <span>Thi {{ $hp->ten }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </li>
             </ul>
 
@@ -149,7 +159,7 @@
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('dang-nhap') }}" class="nut-dang-nhap-moi">
+                    <a href="{{ route('dang-nhap') }}" class="nut-dang-nhap-rieng">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
                             <polyline points="10 17 15 12 10 7"/>

@@ -1,4 +1,4 @@
-# IT-EDU — Hệ thống Thi Trắc Nghiệm Trực Tuyến Cho Lớp Học (Đề tài LTW11 — Nhóm 02)
+# EduQuiz UED — Hệ thống Thi Trắc Nghiệm Trực Tuyến Cho Lớp Học (Đề tài LTW11 — Nhóm 02)
 
 > **Mã đề tài:** `LTW11` — *Thi trắc nghiệm trực tuyến cho lớp học*  
 > **Học phần:** Thiết kế và Lập trình Web — Học kỳ 1, năm học 2026–2027 (Khoa Toán – Tin, Trường ĐH Sư phạm – ĐH Đà Nẵng)  

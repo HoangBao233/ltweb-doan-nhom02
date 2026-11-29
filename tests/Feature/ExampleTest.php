@@ -18,7 +18,7 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('IT-EDU');
+        $response->assertSee('EduQuiz');
         $response->assertSee('Kiến trúc máy tính');
         $response->assertSee('Hệ điều hành');
         $response->assertSee('An toàn thông tin');
