@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="IT-EDU - Hệ thống thi trắc nghiệm trực tuyến cho lớp học (Đề tài LTW11)">
+    <meta name="description" content="EduQuiz - Hệ thống thi trắc nghiệm trực tuyến cho lớp học">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Trang chủ') | IT-EDU Trắc Nghiệm</title>
+    <title>@yield('title', 'Trang chủ') | EduQuiz UED</title>
     <link rel="stylesheet" href="{{ asset('css/giao-dien.css') }}">
 </head>
 <body class="trang">

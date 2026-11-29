@@ -23,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
             try {
                 if (Schema::hasTable('hoc_phan')) {
                     $dsHocPhanHeader = HocPhan::query()
+                        ->withCount('chuongs')
                         ->where('hien_tren_header', true)
                         ->orderBy('thu_tu')
                         ->get();
