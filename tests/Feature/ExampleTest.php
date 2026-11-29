@@ -23,8 +23,6 @@ class ExampleTest extends TestCase
         $response->assertSee('Hệ điều hành');
         $response->assertSee('An toàn thông tin');
         $response->assertSee('Bài kiểm tra');
-        $response->assertSee('Tiếng Việt (vi)');
-        $response->assertSee('Bạn chưa đăng nhập.');
         $response->assertSee('Đăng nhập');
         $response->assertDontSee('Đăng ký');
 
@@ -51,7 +49,7 @@ class ExampleTest extends TestCase
         $homeAuth->assertStatus(200);
         $homeAuth->assertSee('Nguyễn Cảnh Tấn');
         $homeAuth->assertSee('Sinh viên');
-        $homeAuth->assertDontSee('Bạn chưa đăng nhập.');
+        $homeAuth->assertDontSee('Đăng ký');
 
         $this->post('/dang-xuat')->assertRedirect('/');
         $this->assertGuest();
