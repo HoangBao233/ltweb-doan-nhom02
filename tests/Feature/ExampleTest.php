@@ -4,13 +4,14 @@ namespace Tests\Feature;
 
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_trang_chu_tai_thanh_cong_va_co_header_bao_mat(): void
+    public function test_header_tieng_viet_khong_co_dang_ky_va_du_header_bao_mat(): void
     {
         $this->seed(DatabaseSeeder::class);
 
@@ -18,23 +19,27 @@ class ExampleTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('IT-EDU');
+        $response->assertSee('Kiến trúc máy tính');
+        $response->assertSee('Hệ điều hành');
+        $response->assertSee('An toàn thông tin');
+        $response->assertSee('Bài kiểm tra');
+        $response->assertSee('Tiếng Việt (vi)');
         $response->assertSee('Bạn chưa đăng nhập.');
+        $response->assertSee('Đăng nhập');
         $response->assertDontSee('Đăng ký');
+
         $response->assertHeader('Content-Security-Policy');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
 
-    public function test_dang_nhap_va_dang_xuat_dung_phuong_thuc(): void
+    public function test_dang_nhap_va_dang_xuat_hien_thi_ten_nguoi_dung_tren_header(): void
     {
         $this->seed(DatabaseSeeder::class);
 
-        // Không có route đăng ký
         $this->get('/dang-ky')->assertStatus(404);
-
-        // GET /dang-xuat phải trả 405
         $this->get('/dang-xuat')->assertStatus(405)->assertHeader('Allow', 'POST');
 
-        // Đăng nhập thành công với tài khoản sinh viên Tấn
         $resLogin = $this->post('/dang-nhap', [
             'email' => 'tan@ued.vn',
             'mat_khau' => 'matkhau123',
@@ -42,12 +47,57 @@ class ExampleTest extends TestCase
         $resLogin->assertRedirect('/');
         $this->assertAuthenticated();
 
-        // Trang chủ hiển thị tên người dùng thay vì nút đăng nhập
-        $this->get('/')->assertStatus(200)->assertSee('Nguyễn Cảnh Tấn');
+        $homeAuth = $this->get('/');
+        $homeAuth->assertStatus(200);
+        $homeAuth->assertSee('Nguyễn Cảnh Tấn');
+        $homeAuth->assertSee('Sinh viên');
+        $homeAuth->assertDontSee('Bạn chưa đăng nhập.');
 
-        // Đăng xuất qua POST
         $this->post('/dang-xuat')->assertRedirect('/');
         $this->assertGuest();
+    }
+
+    public function test_brute_force_5_lan_sai_tra_429(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/dang-nhap', [
+                'email' => 'tan@ued.vn',
+                'mat_khau' => 'sai-mat-khau',
+            ]);
+        }
+
+        $resKhoa = $this->post('/dang-nhap', [
+            'email' => 'tan@ued.vn',
+            'mat_khau' => 'matkhau123',
+        ]);
+        $resKhoa->assertStatus(429);
+        $this->assertGuest();
+    }
+
+    public function test_chong_tham_so_mang_va_xem_trang_hoc_phan(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->get('/?q[]=ao')->assertStatus(200);
+        $this->get('/hoc-phan/an-toan-thong-tin?muc=bai-kiem-tra')->assertStatus(200)->assertSee('Kiểm tra giữa kỳ');
+        $this->get('/hoc-phan/an-toan-thong-tin?muc[]=x')->assertStatus(200);
+        $this->post('/dang-nhap', ['email' => ['tan'], 'mat_khau' => ['123']])->assertSessionHasErrors('email');
+    }
+
+    public function test_khong_co_inline_script_onclick_hoac_inline_style_trong_blade(): void
+    {
+        $bladeFiles = File::allFiles(resource_path('views'));
+        foreach ($bladeFiles as $file) {
+            if ($file->getFilename() === 'welcome.blade.php') {
+                continue;
+            }
+            $content = File::get($file->getPathname());
+            $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bsrc=)[^>]*>/i', $content, $file->getRelativePathname());
+            $this->assertDoesNotMatchRegularExpression('/\son\w+\s*=/i', $content, $file->getRelativePathname());
+            $this->assertDoesNotMatchRegularExpression('/\sstyle\s*=/i', $content, $file->getRelativePathname());
+        }
     }
 
     public function test_api_hoc_phan_tra_json_dung_ma_http(): void
