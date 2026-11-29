@@ -1,0 +1,17 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HomeController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [HomeController::class, 'index'])->name('trang-chu');
+Route::get('/hoc-phan/{slug}', [HomeController::class, 'hocPhan'])->name('hoc-phan.chi-tiet');
+
+// Xác thực: CHỈ hỗ trợ Đăng nhập & Đăng xuất (Admin tạo tài khoản, không có đăng ký)
+Route::get('/dang-nhap', [AuthController::class, 'showLogin'])->name('dang-nhap');
+Route::post('/dang-nhap', [AuthController::class, 'login'])->name('dang-nhap.xu-ly');
+
+Route::post('/dang-xuat', [AuthController::class, 'logout'])->name('dang-xuat');
+Route::match(['get', 'head'], '/dang-xuat', function () {
+    return response()->view('errors.405', [], 405, ['Allow' => 'POST']);
+});

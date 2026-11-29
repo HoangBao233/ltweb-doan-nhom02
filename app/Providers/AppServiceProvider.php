@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\HocPhan;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+use Throwable;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        Schema::defaultStringLength(191);
+
+        View::composer(['partials.header', 'trang-chu'], function ($view): void {
+            try {
+                if (Schema::hasTable('hoc_phan')) {
+                    $dsHocPhanHeader = HocPhan::query()
+                        ->where('hien_tren_header', true)
+                        ->orderBy('thu_tu')
+                        ->get();
+                } else {
+                    $dsHocPhanHeader = collect();
+                }
+            } catch (Throwable) {
+                $dsHocPhanHeader = collect();
+            }
+
+            $view->with('dsHocPhanHeader', $dsHocPhanHeader);
+        });
+    }
+}

@@ -1,82 +1,23 @@
-# api.http — Kiểm thử REST API (Dùng với VS Code REST Client extension)
-# Bấm "Send Request" trên từng request bên dưới để kiểm thử các mã trạng thái HTTP
-#
-# Chọn URL gốc phù hợp với cách chạy của bạn (bỏ dấu # trước dòng tương ứng):
-# - Nếu chạy XAMPP (Apache):
-@goc = http://localhost/ltweb-doan-nhom02
-# - Nếu chạy bằng lệnh `php -S localhost:8000` (theo README):
-# @goc = http://localhost:8000
+# api.http — Kiểm thử REST API trên Laravel (LTW11: Thi trắc nghiệm trực tuyến)
+# Mở bằng VS Code extension REST Client, chọn @goc phù hợp:
+@goc = http://127.0.0.1:8000
+# Nếu chạy qua Apache XAMPP:
+# @goc = http://localhost/ltweb-doan-nhom02
 
-# Điền PHPSESSID từ response của request ### 0 (Set-Cookie) và giá trị trong thẻ <meta name="csrf-token">
-@phpsessid = THAY_BANG_PHPSESSID_SAU_KHI_CHAY_MUC_0
-@csrf = THAY_BANG_MA_CSRF_TRONG_META_TOKEN
+### 1. Lấy danh sách toàn bộ học phần → 200 JSON
+GET {{goc}}/api/hoc-phan
 
-### 0. Mở trang chủ để lấy cookie PHPSESSID và mã <meta name="csrf-token">
-GET {{goc}}/index.php
+### 2. Tìm kiếm học phần theo từ khóa → 200 JSON
+GET {{goc}}/api/hoc-phan?q=Python
 
-### 1. Tìm kiếm giáo án hợp lệ → 200 {"du_lieu": [...]}
-GET {{goc}}/api/giao-an.php?q=python
+### 3. Xem chi tiết một học phần kèm danh sách chương → 200 JSON
+GET {{goc}}/api/hoc-phan/4
 
-### 2. Xem chi tiết giáo án hợp lệ → 200 {"du_lieu": {...}}
-GET {{goc}}/api/giao-an.php?id=1
+### 4. Học phần không tồn tại → 404 JSON
+GET {{goc}}/api/hoc-phan/999999
 
-### 3. Giáo án không tồn tại → 404 {"loi": "Không tìm thấy giáo án"}
-GET {{goc}}/api/giao-an.php?id=999999
+### 5. ID học phần không hợp lệ → 400 JSON
+GET {{goc}}/api/hoc-phan/abc
 
-### 4. ID giáo án không hợp lệ → 400 {"loi": "ID giáo án không hợp lệ"}
-GET {{goc}}/api/giao-an.php?id=abc
-
-### 5. Thêm giáo án vào giỏ hàng thành công → 200 {"thanh_cong": true, "so_mon": ...}
-POST {{goc}}/api/gio-hang.php
-Content-Type: application/json
-Cookie: PHPSESSID={{phpsessid}}
-X-CSRF-Token: {{csrf}}
-
-{"id": 1, "sl": 1}
-
-### 6. Xem danh sách giỏ hàng hiện tại qua GET → 200 {"so_mon": ..., "gio_hang": ...}
-GET {{goc}}/api/gio-hang.php
-Cookie: PHPSESSID={{phpsessid}}
-
-### 7. Thân request sai định dạng JSON → 400 {"loi": "Dữ liệu yêu cầu phải là JSON hợp lệ"}
-POST {{goc}}/api/gio-hang.php
-Content-Type: application/json
-Cookie: PHPSESSID={{phpsessid}}
-X-CSRF-Token: {{csrf}}
-
-{id: 1}
-
-### 8. Số lượng âm → 422 {"loi": "Số lượng phải là số nguyên dương lớn hơn 0"}
-POST {{goc}}/api/gio-hang.php
-Content-Type: application/json
-Cookie: PHPSESSID={{phpsessid}}
-X-CSRF-Token: {{csrf}}
-
-{"id": 1, "sl": -3}
-
-### 9. Thêm mặt hàng không tồn tại vào giỏ → 404 {"loi": "Giáo án không tồn tại"}
-POST {{goc}}/api/gio-hang.php
-Content-Type: application/json
-Cookie: PHPSESSID={{phpsessid}}
-X-CSRF-Token: {{csrf}}
-
-{"id": 999999, "sl": 1}
-
-### 10. Thêm số lượng vượt quá tồn kho → 422 {"loi": "Số lượng yêu cầu vượt quá tồn kho..."}
-POST {{goc}}/api/gio-hang.php
-Content-Type: application/json
-Cookie: PHPSESSID={{phpsessid}}
-X-CSRF-Token: {{csrf}}
-
-{"id": 2, "sl": 99999}
-
-### 11. Sai phương thức HTTP → 405 Method Not Allowed (Kèm header Allow: GET, POST)
-DELETE {{goc}}/api/gio-hang.php
-
-### 12. POST thiếu X-CSRF-Token → 403 JSON (kiểm tra sau khi bật chặn CSRF trong inc/config.php)
-POST {{goc}}/api/gio-hang.php
-Content-Type: application/json
-Cookie: PHPSESSID={{phpsessid}}
-
-{"id": 1, "sl": 1}
-
+### 6. Kiểm tra truy cập GET /dang-xuat → 405 Method Not Allowed (Allow: POST)
+GET {{goc}}/dang-xuat

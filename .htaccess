@@ -1,19 +1,20 @@
-# .htaccess — Thư mục gốc dự án (Apache / XAMPP / Hosting)
-# Không liệt kê nội dung thư mục
+# .htaccess — Thư mục gốc dự án Laravel (Apache / XAMPP)
 Options -Indexes
 
-# Tệp và thư mục ẩn (.env, .git...) — chừa .well-known
+# 1. Chặn tệp và thư mục ẩn (.env, .git...) — chừa .well-known
 RedirectMatch 404 /\.(?!well-known/)
 
-# Thư mục nội bộ của dự án
-RedirectMatch 404 /(inc|src|vendor|database|logs|storage|tests)(/|$)
+# 2. Chặn thư mục nội bộ (Laravel & legacy)
+RedirectMatch 404 ^.*/(app|bootstrap|config|database|resources|routes|storage|vendor|tests|inc|src|logs|kiemtra)(/|$)
 
-# Chặn tệp SQL, log, sao lưu, cấu hình và tệp khóa Composer
-<FilesMatch "\.(sql|log|bak|ini|lock)$|^composer\.json$">
+# 3. Chặn tệp SQL, log, cấu hình, khóa Composer, artisan
+<FilesMatch "\.(sql|log|bak|ini|lock|phar)$|^(composer\.json|package\.json|package-lock\.json|vite\.config\.js|phpunit\.xml|artisan|\.env.*)$">
     Require all denied
 </FilesMatch>
 
-# Khi triển khai lên hosting có HTTPS, bỏ dấu # ở ba dòng dưới:
-# RewriteEngine On
-# RewriteCond %{HTTPS} !=on
-# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# 4. Chuyển tiếp toàn bộ yêu cầu hợp lệ vào thư mục public/ của Laravel
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
