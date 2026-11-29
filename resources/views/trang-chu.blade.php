@@ -5,7 +5,6 @@
 @section('content')
 <div class="khung-chinh khoi-trang-chu">
     <section class="banner-chao-mung">
-        <span class="nhan-de-tai">Đề tài LTW11 • Laravel 12</span>
         <h1>Hệ thống Thi Trắc Nghiệm Trực Tuyến Cho Lớp Học</h1>
         <p class="mo-ta-banner">
             Tìm kiếm học phần, ôn tập bài giảng và tham gia kiểm tra trắc nghiệm trực tuyến theo lớp học phần.
@@ -57,7 +56,6 @@
                 @foreach ($dsHocPhan as $hp)
                     <article class="the-hoc-phan">
                         <div class="the-hoc-phan__dau">
-                            <span class="ma-hoc-phan">{{ $hp->ma_hp }}</span>
                             <span class="so-chuong">{{ $hp->chuongs_count }} chương</span>
                         </div>
                         <h3 class="the-hoc-phan__ten">
