@@ -19,6 +19,7 @@ class ExampleTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('ClassQuiz');
+        $response->assertSee('id="nut-mo-tim-kiem"', false);
         $response->assertSee('Tìm kiếm học phần...');
         $response->assertSee('Kiến trúc máy tính');
         $response->assertSee('Hệ điều hành');
