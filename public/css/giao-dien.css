@@ -418,13 +418,13 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   3. HERO GIỚI THIỆU TRANG WEB & NỘI DUNG TRANG CHỦ
+   3. HERO GIỚI THIỆU TRANG WEB (Đồng bộ màu Trắng - Xanh lam - Cam của ClassQuiz)
    -------------------------------------------------------------------------- */
 .gioi-thieu-hero {
-    background: linear-gradient(135deg, #0b131e 0%, #101b27 60%, #0d2329 100%);
-    color: #f8fafc;
-    padding: 48px 0 44px;
-    border-bottom: 1px solid #1e293b;
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #fff7ed 100%);
+    color: var(--chu-chinh);
+    padding: 44px 0 40px;
+    border-bottom: 1px solid var(--vien);
 }
 
 .gioi-thieu-hero__luoi {
@@ -441,7 +441,7 @@ body {
     }
 
     .gioi-thieu-hero__minh-hoa {
-        max-width: 340px;
+        max-width: 360px;
         margin: 0 auto;
     }
 }
@@ -450,26 +450,34 @@ body {
     display: inline-block;
     padding: 5px 14px;
     border-radius: 999px;
-    border: 1px solid rgba(94, 234, 212, 0.35);
-    background-color: rgba(20, 184, 166, 0.12);
-    color: #5eead4;
+    border: 1px solid #bfdbfe;
+    background-color: #eff6ff;
+    color: #1d4ed8;
     font-size: 12.5px;
     font-weight: 600;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .gioi-thieu-hero__tieu-de {
-    margin: 0 0 16px;
-    font-size: clamp(28px, 3.8vw, 42px);
+    margin: 0 0 14px;
+    font-size: clamp(26px, 3.5vw, 40px);
     font-weight: 800;
-    line-height: 1.18;
-    color: #ffffff;
+    line-height: 1.22;
+    color: #0f172a;
     letter-spacing: -0.5px;
+}
+
+.chu-nhan-xanh {
+    color: #1e40af;
+}
+
+.chu-nhan-cam {
+    color: var(--cam);
 }
 
 .gioi-thieu-hero__mo-ta {
     margin: 0 0 22px;
-    color: #94a3b8;
+    color: #475569;
     font-size: 15px;
     line-height: 1.65;
     max-width: 580px;
@@ -482,43 +490,44 @@ body {
     margin-bottom: 20px;
 }
 
-.nut-ngoc-bich {
+.nut-chinh-cam {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 11px 22px;
-    background-color: #5eead4;
-    color: #0f172a;
-    border-radius: 8px;
+    background-color: var(--cam);
+    color: #ffffff;
+    border-radius: 999px;
     font-weight: 700;
     font-size: 14.5px;
     text-decoration: none;
+    box-shadow: 0 4px 12px rgba(243, 112, 33, 0.24);
     transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
-.nut-ngoc-bich:hover {
-    background-color: #2dd4bf;
+.nut-chinh-cam:hover {
+    background-color: var(--cam-dam);
     transform: translateY(-1px);
 }
 
-.nut-vien-sang {
+.nut-phu-xanh {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 11px 20px;
-    border: 1px solid #334155;
-    background-color: rgba(255, 255, 255, 0.04);
-    color: #e2e8f0;
-    border-radius: 8px;
+    padding: 11px 22px;
+    border: 1.5px solid #1e40af;
+    background-color: #ffffff;
+    color: #1e40af;
+    border-radius: 999px;
     font-weight: 600;
     font-size: 14.5px;
     text-decoration: none;
-    transition: border-color 0.18s ease, background-color 0.18s ease;
+    transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.nut-vien-sang:hover {
-    border-color: #5eead4;
-    background-color: rgba(94, 234, 212, 0.08);
+.nut-phu-xanh:hover {
+    background-color: #1e40af;
+    color: #ffffff;
 }
 
 .gioi-thieu-hero__tu-khoa {
@@ -527,32 +536,34 @@ body {
     flex-wrap: wrap;
     gap: 8px;
     font-size: 13px;
-    color: #94a3b8;
-    margin-bottom: 26px;
+    color: #64748b;
+    margin-bottom: 24px;
 }
 
 .the-tu-khoa {
-    padding: 4px 11px;
+    padding: 4px 12px;
     border-radius: 999px;
-    border: 1px solid #334155;
-    background-color: rgba(255, 255, 255, 0.04);
-    color: #cbd5e1;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: #334155;
     font-size: 12.5px;
+    font-weight: 500;
     text-decoration: none;
-    transition: border-color 0.15s ease, color 0.15s ease;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
 .the-tu-khoa:hover {
-    border-color: #5eead4;
-    color: #5eead4;
+    border-color: #1e40af;
+    background-color: #eff6ff;
+    color: #1d4ed8;
 }
 
 .gioi-thieu-hero__diem-manh {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
-    padding-top: 22px;
-    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    padding-top: 20px;
+    border-top: 1px solid #cbd5e1;
 }
 
 @media (max-width: 600px) {
@@ -569,13 +580,13 @@ body {
 }
 
 .diem-manh-item strong {
-    font-size: 16px;
-    color: #ffffff;
+    font-size: 15px;
+    color: #1e3a8a;
 }
 
 .diem-manh-item span {
     font-size: 12.5px;
-    color: #94a3b8;
+    color: #64748b;
 }
 
 .svg-hero-quiz {
