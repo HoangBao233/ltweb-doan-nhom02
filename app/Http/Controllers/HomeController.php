@@ -49,13 +49,37 @@ class HomeController extends Controller
         ])->where('slug', $slug)->firstOrFail();
 
         $mucRaw = $request->query('muc');
-        $muc = is_string($mucRaw) && in_array($mucRaw, ['bai-giang', 'tai-lieu', 'bai-kiem-tra', 'ket-qua'], true)
-            ? $mucRaw
-            : 'bai-giang';
+        $mucMap = [
+            'bai-giang' => 'tai-lieu',
+            'tai-lieu' => 'tai-lieu',
+            'bai-kiem-tra' => 'bai-kiem-tra',
+            'ket-qua' => 'diem-so',
+            'diem-so' => 'diem-so',
+        ];
+        $muc = is_string($mucRaw) && isset($mucMap[$mucRaw])
+            ? $mucMap[$mucRaw]
+            : 'tat-ca';
 
         return view('hoc-phan', [
             'hocPhan' => $hocPhan,
             'muc' => $muc,
+        ]);
+    }
+
+    public function chuong(string $slug, int $thuTu): View
+    {
+        $hocPhan = HocPhan::with([
+            'giangVien',
+            'chuongs' => fn ($q) => $q->withCount('cauHois'),
+            'lops.baiKiemTras',
+        ])->where('slug', $slug)->firstOrFail();
+
+        $chuong = $hocPhan->chuongs->firstWhere('thu_tu', $thuTu);
+        abort_if($chuong === null, 404);
+
+        return view('chuong-tai-lieu', [
+            'hocPhan' => $hocPhan,
+            'chuong' => $chuong,
         ]);
     }
 }

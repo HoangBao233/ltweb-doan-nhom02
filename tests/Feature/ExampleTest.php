@@ -25,7 +25,7 @@ class ExampleTest extends TestCase
         $response->assertSee('Kiến trúc máy tính');
         $response->assertSee('Hệ điều hành');
         $response->assertSee('An toàn thông tin');
-        $response->assertSee('Bài kiểm tra');
+        $response->assertSee('Danh mục Học phần');
         $response->assertSee('Đăng nhập');
         $response->assertSee('Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng | Nhóm 02');
         $response->assertDontSee('Đăng ký');

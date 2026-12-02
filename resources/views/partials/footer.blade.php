@@ -45,24 +45,28 @@
                 </div>
             </div>
 
-            {{-- Cột 2: Nền tảng & Về chúng tôi --}}
+            {{-- Cột 2: Nền tảng --}}
             <div class="chan-trang-toi__cot">
                 <h3 class="chan-trang-toi__tieu-de">Nền tảng</h3>
                 <ul class="chan-trang-toi__ds">
-                    <li><a href="{{ route('trang-chu') }}">Trang chủ ClassQuiz</a></li>
                     <li><a href="{{ route('ve-chung-toi') }}">Về chúng tôi</a></li>
-                    <li><a href="{{ route('dang-nhap') }}">Cổng đăng nhập</a></li>
                 </ul>
             </div>
 
-            {{-- Cột 3: Giải pháp & Tài nguyên --}}
+            {{-- Cột 3: Tài nguyên --}}
             <div class="chan-trang-toi__cot">
-                <h3 class="chan-trang-toi__tieu-de">Giải pháp &amp; Tài nguyên</h3>
+                <h3 class="chan-trang-toi__tieu-de">Tài nguyên</h3>
                 <ul class="chan-trang-toi__ds">
-                    <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'an-toan-thong-tin', 'muc' => 'bai-kiem-tra']) }}">Thi trắc nghiệm trực tuyến</a></li>
-                    <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'lap-trinh-python-co-ban']) }}">Ôn tập kiến thức theo chương</a></li>
-                    <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'lap-trinh-nang-cao', 'muc' => 'tai-lieu']) }}">Kho đề thi &amp; tài liệu</a></li>
-                    <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'he-dieu-hanh', 'muc' => 'bai-giang']) }}">Bài giảng môn học</a></li>
+                    <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'he-dieu-hanh', 'muc' => 'tai-lieu']) }}">Tài liệu môn học</a></li>
+                </ul>
+            </div>
+
+            {{-- Cột 4: Chính sách --}}
+            <div class="chan-trang-toi__cot">
+                <h3 class="chan-trang-toi__tieu-de">Chính sách</h3>
+                <ul class="chan-trang-toi__ds">
+                    <li><a href="{{ route('dieu-khoan') }}">Điều khoản sử dụng</a></li>
+                    <li><a href="{{ route('chinh-sach-bao-mat') }}">Chính sách bảo mật</a></li>
                 </ul>
             </div>
         </div>
@@ -72,11 +76,6 @@
                 <strong>ClassQuiz — Nền tảng Thi trắc nghiệm trực tuyến cho lớp học</strong>
                 <p>Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng | Nhóm 02</p>
                 <p class="chan-trang-toi__ban-quyen">&copy; 2026 ClassQuiz | Nhóm 02</p>
-            </div>
-
-            <div class="chan-trang-toi__phap-ly">
-                <a href="{{ route('dieu-khoan') }}">Điều khoản sử dụng</a>
-                <a href="{{ route('chinh-sach-bao-mat') }}">Chính sách bảo mật</a>
             </div>
         </div>
     </div>

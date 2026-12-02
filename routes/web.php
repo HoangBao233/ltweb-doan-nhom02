@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('trang-chu');
 Route::get('/hoc-phan/{slug}', [HomeController::class, 'hocPhan'])->name('hoc-phan.chi-tiet');
+Route::get('/hoc-phan/{slug}/tai-lieu/chuong-{thuTu}', [HomeController::class, 'chuong'])
+    ->whereNumber('thuTu')
+    ->name('hoc-phan.chuong');
 Route::view('/ve-chung-toi', 've-chung-toi')->name('ve-chung-toi');
 Route::view('/dieu-khoan', 'dieu-khoan')->name('dieu-khoan');
 Route::view('/chinh-sach-bao-mat', 'chinh-sach-bao-mat')->name('chinh-sach-bao-mat');

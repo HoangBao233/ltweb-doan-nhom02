@@ -227,6 +227,118 @@ function khoiTaoGiaoDienMuot() {
         dongTatCaDropdown();
     });
     capNhatHeaderCuon();
+
+    // Tương tác menu bên trái trang học phần (đóng mở cây mục & thu gọn thanh bên mượt)
+    const khungHaiCot = document.getElementById('khung-hoc-phan-2-cot');
+    const nutAnThanhBen = document.getElementById('nut-an-thanh-ben');
+    const nutThuGonTatCa = document.getElementById('nut-thu-gon-tat-ca');
+    const cacNhomCay = document.querySelectorAll('[data-cay-nhom]');
+    const KHOA_CAY_MENU = 'classquiz.cayMenuMon';
+
+    function luuTrangThaiCay() {
+        if (cacNhomCay.length === 0) return;
+        const trangThai = {};
+        cacNhomCay.forEach((nhom) => {
+            const khoa = nhom.getAttribute('data-cay-nhom');
+            if (khoa) {
+                trangThai[khoa] = nhom.classList.contains('mo');
+            }
+        });
+        try {
+            localStorage.setItem(KHOA_CAY_MENU, JSON.stringify(trangThai));
+        } catch {
+            // Bỏ qua nếu trình duyệt chặn localStorage
+        }
+    }
+
+    function khoiPhucTrangThaiCay() {
+        if (cacNhomCay.length === 0) return;
+        let daLuu = null;
+        try {
+            const raw = localStorage.getItem(KHOA_CAY_MENU);
+            if (raw) {
+                daLuu = JSON.parse(raw);
+            }
+        } catch {
+            daLuu = null;
+        }
+        if (!daLuu || typeof daLuu !== 'object') return;
+
+        cacNhomCay.forEach((nhom) => {
+            const khoa = nhom.getAttribute('data-cay-nhom');
+            if (!khoa || typeof daLuu[khoa] !== 'boolean') return;
+            const dangMo = daLuu[khoa];
+            nhom.classList.toggle('mo', dangMo);
+            const nutMuiTen = nhom.querySelector('[data-cay-toggle]');
+            if (nutMuiTen) {
+                nutMuiTen.setAttribute('aria-expanded', dangMo ? 'true' : 'false');
+            }
+        });
+    }
+
+    khoiPhucTrangThaiCay();
+
+    cacNhomCay.forEach((nhom) => {
+        const nutMuiTen = nhom.querySelector('[data-cay-toggle]');
+        if (!nutMuiTen) return;
+
+        nutMuiTen.addEventListener('click', () => {
+            const seMo = !nhom.classList.contains('mo');
+            nhom.classList.toggle('mo', seMo);
+            nutMuiTen.setAttribute('aria-expanded', seMo ? 'true' : 'false');
+            luuTrangThaiCay();
+        });
+    });
+
+    if (nutThuGonTatCa && cacNhomCay.length > 0) {
+        nutThuGonTatCa.addEventListener('click', () => {
+            const coMucDangMo = Array.from(cacNhomCay).some((nhom) => nhom.classList.contains('mo'));
+            const trangThaiMoi = !coMucDangMo;
+            cacNhomCay.forEach((nhom) => {
+                nhom.classList.toggle('mo', trangThaiMoi);
+                const nutMuiTen = nhom.querySelector('[data-cay-toggle]');
+                if (nutMuiTen) {
+                    nutMuiTen.setAttribute('aria-expanded', trangThaiMoi ? 'true' : 'false');
+                }
+            });
+            luuTrangThaiCay();
+        });
+    }
+
+    if (khungHaiCot && nutAnThanhBen) {
+        const KHOA_THU_GON = 'classquiz.sidebarMonThuGon';
+        const noiDungThanhBen = document.getElementById('thanh-ben-noi-dung');
+
+        function apDungTrangThaiThanhBen(thuGon, luu = true) {
+            khungHaiCot.classList.toggle('thu-gon', thuGon);
+            nutAnThanhBen.setAttribute('aria-expanded', thuGon ? 'false' : 'true');
+            if (noiDungThanhBen) {
+                noiDungThanhBen.setAttribute('aria-hidden', thuGon ? 'true' : 'false');
+            }
+            if (luu) {
+                try {
+                    localStorage.setItem(KHOA_THU_GON, thuGon ? '1' : '0');
+                } catch {
+                    // Bỏ qua nếu trình duyệt chặn localStorage
+                }
+            }
+        }
+
+        try {
+            if (localStorage.getItem(KHOA_THU_GON) === '1') {
+                khungHaiCot.classList.add('khong-chuyen-dong');
+                apDungTrangThaiThanhBen(true, false);
+                void khungHaiCot.offsetWidth;
+                khungHaiCot.classList.remove('khong-chuyen-dong');
+            }
+        } catch {
+            // Bỏ qua nếu trình duyệt chặn localStorage
+        }
+
+        nutAnThanhBen.addEventListener('click', () => {
+            apDungTrangThaiThanhBen(!khungHaiCot.classList.contains('thu-gon'), true);
+        });
+    }
 }
 
 if (document.readyState === 'loading') {
