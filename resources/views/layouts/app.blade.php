@@ -6,7 +6,7 @@
     <meta name="description" content="EduQuiz - Hệ thống thi trắc nghiệm trực tuyến cho lớp học">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Trang chủ') | EduQuiz</title>
-    <link rel="stylesheet" href="{{ asset('css/giao-dien.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/giao-dien.css') }}?v={{ filemtime(public_path('css/giao-dien.css')) }}">
 </head>
 <body class="trang">
     @include('partials.header')
@@ -16,6 +16,6 @@
     </main>
 
     @include('partials.footer')
-    <script src="{{ asset('js/header.js') }}" defer></script>
+    <script src="{{ asset('js/header.js') }}?v={{ filemtime(public_path('js/header.js')) }}" defer></script>
 </body>
 </html>

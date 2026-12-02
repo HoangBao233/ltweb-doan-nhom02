@@ -43,6 +43,7 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    padding-top: 71px;
 }
 
 .noi-dung-chinh {
@@ -70,9 +71,12 @@ body {
    1. HEADER EDUQUIZ (Thanh 1 hàng riêng biệt: Logo ô tích xanh + Menu pill + Nút xanh pill)
    -------------------------------------------------------------------------- */
 .header-eduquiz {
-    position: sticky;
+    position: fixed;
     top: 0;
-    z-index: 100;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 1000;
     background-color: #ffffff;
     border-bottom: 1px solid #e2e8f0;
     box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
@@ -433,6 +437,11 @@ body {
 }
 
 @media (max-width: 991px) {
+    .header-eduquiz {
+        max-height: 100vh;
+        overflow-y: auto;
+    }
+
     .header-mot-hang {
         flex-wrap: wrap;
         padding-top: 10px;
