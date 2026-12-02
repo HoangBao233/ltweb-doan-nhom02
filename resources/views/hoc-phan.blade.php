@@ -14,7 +14,6 @@
         <div>
             <span class="ma-hoc-phan">{{ $hocPhan->ma_hp }} • {{ $hocPhan->so_tin_chi }} tín chỉ</span>
             <h1>{{ $hocPhan->ten }}</h1>
-            <p class="mo-ta-hp">{{ $hocPhan->mo_ta }}</p>
             @if ($hocPhan->giangVien)
                 <p class="giang-vien-hp">Giảng viên phụ trách: <strong>{{ $hocPhan->giangVien->ho_ten }}</strong></p>
             @endif
