@@ -27,7 +27,15 @@
     box-sizing: border-box;
 }
 
-html,
+html {
+    margin: 0;
+    padding: 0;
+    background-color: #0f1225;
+    overscroll-behavior: none;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+}
+
 body {
     margin: 0;
     padding: 0;
@@ -36,6 +44,7 @@ body {
     line-height: 1.55;
     color: var(--chu-chinh);
     background-color: var(--nen-xam-nhat);
+    overscroll-behavior: none;
     overflow-x: clip;
 }
 
@@ -409,10 +418,178 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   3. NỘI DUNG TRANG CHỦ, HỌC PHẦN & ĐĂNG NHẬP
+   3. HERO GIỚI THIỆU TRANG WEB & NỘI DUNG TRANG CHỦ
    -------------------------------------------------------------------------- */
+.gioi-thieu-hero {
+    background: linear-gradient(135deg, #0b131e 0%, #101b27 60%, #0d2329 100%);
+    color: #f8fafc;
+    padding: 48px 0 44px;
+    border-bottom: 1px solid #1e293b;
+}
+
+.gioi-thieu-hero__luoi {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 36px;
+}
+
+@media (max-width: 900px) {
+    .gioi-thieu-hero__luoi {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .gioi-thieu-hero__minh-hoa {
+        max-width: 340px;
+        margin: 0 auto;
+    }
+}
+
+.gioi-thieu-hero__nhan {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(94, 234, 212, 0.35);
+    background-color: rgba(20, 184, 166, 0.12);
+    color: #5eead4;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.gioi-thieu-hero__tieu-de {
+    margin: 0 0 16px;
+    font-size: clamp(28px, 3.8vw, 42px);
+    font-weight: 800;
+    line-height: 1.18;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+}
+
+.gioi-thieu-hero__mo-ta {
+    margin: 0 0 22px;
+    color: #94a3b8;
+    font-size: 15px;
+    line-height: 1.65;
+    max-width: 580px;
+}
+
+.gioi-thieu-hero__hanh-dong {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.nut-ngoc-bich {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 22px;
+    background-color: #5eead4;
+    color: #0f172a;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14.5px;
+    text-decoration: none;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.nut-ngoc-bich:hover {
+    background-color: #2dd4bf;
+    transform: translateY(-1px);
+}
+
+.nut-vien-sang {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    border: 1px solid #334155;
+    background-color: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14.5px;
+    text-decoration: none;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.nut-vien-sang:hover {
+    border-color: #5eead4;
+    background-color: rgba(94, 234, 212, 0.08);
+}
+
+.gioi-thieu-hero__tu-khoa {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 26px;
+}
+
+.the-tu-khoa {
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid #334155;
+    background-color: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    font-size: 12.5px;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.the-tu-khoa:hover {
+    border-color: #5eead4;
+    color: #5eead4;
+}
+
+.gioi-thieu-hero__diem-manh {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+@media (max-width: 600px) {
+    .gioi-thieu-hero__diem-manh {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+.diem-manh-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.diem-manh-item strong {
+    font-size: 16px;
+    color: #ffffff;
+}
+
+.diem-manh-item span {
+    font-size: 12.5px;
+    color: #94a3b8;
+}
+
+.svg-hero-quiz {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
 .khoi-trang-chu {
-    padding-top: 28px;
+    padding-top: 32px;
+}
+
+.khoi-danh-muc {
+    scroll-margin-top: 86px;
 }
 
 .banner-chao-mung {
