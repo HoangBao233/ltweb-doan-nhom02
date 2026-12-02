@@ -1062,14 +1062,6 @@ body {
     font-size: 12.5px;
 }
 
-.ma-hoc-phan {
-    background-color: #ecfdf5;
-    color: var(--xanh-la-dam);
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-weight: 700;
-}
-
 .so-chuong {
     color: var(--chu-phu);
 }
@@ -1177,7 +1169,7 @@ body {
 }
 
 .dau-hoc-phan h1 {
-    margin: 8px 0 6px;
+    margin: 0 0 6px;
     font-size: 24px;
 }
 
