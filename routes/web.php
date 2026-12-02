@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('trang-chu');
 Route::get('/hoc-phan/{slug}', [HomeController::class, 'hocPhan'])->name('hoc-phan.chi-tiet');
+Route::view('/ve-chung-toi', 've-chung-toi')->name('ve-chung-toi');
+Route::view('/dieu-khoan', 'dieu-khoan')->name('dieu-khoan');
+Route::view('/chinh-sach-bao-mat', 'chinh-sach-bao-mat')->name('chinh-sach-bao-mat');
 
 // Xác thực: CHỈ hỗ trợ Đăng nhập & Đăng xuất (Admin tạo tài khoản, không có đăng ký)
 Route::get('/dang-nhap', [AuthController::class, 'showLogin'])->name('dang-nhap');

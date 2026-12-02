@@ -1454,7 +1454,7 @@ body {
 
 .chan-trang-toi__luoi {
     display: grid;
-    grid-template-columns: 1.35fr 1fr 1fr 1fr;
+    grid-template-columns: 1.4fr 1fr 1fr;
     gap: 32px;
     padding-bottom: 34px;
     border-bottom: 1px solid rgba(148, 163, 184, 0.16);
@@ -1668,4 +1668,110 @@ body {
         transition: none !important;
         animation: none !important;
     }
+}
+
+
+/* Các trang thông tin từ Footer (Về chúng tôi, Điều khoản, Bảo mật) */
+.trang-tinh {
+    padding: 40px 0 64px;
+}
+
+.trang-tinh__hop {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 10px 25px -12px rgba(15, 23, 42, 0.08);
+}
+
+.trang-tinh__tieu-de {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 10px;
+}
+
+.trang-tinh__phu-de {
+    color: #475569;
+    margin: 0 0 28px;
+    line-height: 1.6;
+}
+
+.trang-tinh__muc + .trang-tinh__muc {
+    margin-top: 24px;
+}
+
+.trang-tinh__muc h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 8px;
+}
+
+.trang-tinh__muc p,
+.trang-tinh__muc li {
+    color: #334155;
+    line-height: 1.65;
+}
+
+.luoi-thanh-vien {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 24px;
+}
+
+@media (max-width: 767px) {
+    .trang-tinh__hop {
+        padding: 20px;
+    }
+
+    .luoi-thanh-vien {
+        grid-template-columns: 1fr;
+    }
+}
+
+.the-thanh-vien {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.the-thanh-vien__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.125rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.the-thanh-vien__ten {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 4px;
+}
+
+.the-thanh-vien__mssv {
+    font-size: 0.85rem;
+    color: #2563eb;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.the-thanh-vien__vai-tro {
+    font-size: 0.9rem;
+    color: #475569;
+    margin: 0;
+    line-height: 1.5;
 }
