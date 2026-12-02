@@ -36,7 +36,7 @@ body {
     line-height: 1.55;
     color: var(--chu-chinh);
     background-color: var(--nen-xam-nhat);
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .trang {
@@ -533,21 +533,15 @@ body {
 }
 
 .banner-chao-mung h1 {
-    margin: 0 0 10px;
+    margin: 0 0 20px;
     font-size: clamp(22px, 3vw, 32px);
     color: var(--chu-chinh);
-}
-
-.mo-ta-banner {
-    margin: 0 auto 22px;
-    max-width: 640px;
-    color: var(--chu-phu);
 }
 
 .form-tim-hoc-phan {
     display: flex;
     max-width: 620px;
-    margin: 0 auto 24px;
+    margin: 0 auto;
     gap: 8px;
 }
 

@@ -24,7 +24,11 @@ class ExampleTest extends TestCase
         $response->assertSee('An toàn thông tin');
         $response->assertSee('Bài kiểm tra');
         $response->assertSee('Đăng nhập');
+        $response->assertSee('Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng | Nhóm 02');
         $response->assertDontSee('Đăng ký');
+        $response->assertDontSee('EduQuiz UED');
+        $response->assertDontSee('Học phần đang mở');
+        $response->assertDontSee('ví dụ: Python');
 
         $response->assertHeader('Content-Security-Policy');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
