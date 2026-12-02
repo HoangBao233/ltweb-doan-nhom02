@@ -1,7 +1,7 @@
 <header class="header-eduquiz">
     <div class="khung-chinh header-mot-hang">
         {{-- Logo thương hiệu riêng: Biểu tượng trắc nghiệm + EduQuiz (Khoa Toán - Tin) --}}
-        <a href="{{ route('trang-chu') }}" class="logo-rieng" aria-label="EduQuiz UED Trang chủ">
+        <a href="{{ route('trang-chu') }}" class="logo-rieng" aria-label="EduQuiz Trang chủ">
             <span class="logo-rieng__bieu-tuong" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 11l3 3L22 4" />
@@ -12,7 +12,6 @@
                 <span class="logo-rieng__ten">
                     <span class="logo-rieng__xanh">Edu</span><span class="logo-rieng__cam">Quiz</span>
                 </span>
-                <span class="logo-rieng__phu">Khoa Toán – Tin • UED</span>
             </span>
         </a>
 

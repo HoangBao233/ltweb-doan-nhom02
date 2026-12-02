@@ -6,9 +6,6 @@
 <div class="khung-chinh khoi-trang-chu">
     <section class="banner-chao-mung">
         <h1>Hệ thống Thi Trắc Nghiệm Trực Tuyến Cho Lớp Học</h1>
-        <p class="mo-ta-banner">
-            Tìm kiếm học phần, ôn tập bài giảng và tham gia kiểm tra trắc nghiệm trực tuyến theo lớp học phần.
-        </p>
 
         <form method="get" action="{{ route('trang-chu') }}" class="form-tim-hoc-phan" role="search">
             <label for="o-tim-kiem" class="an-man-hinh">Tìm kiếm học phần</label>
@@ -17,26 +14,11 @@
                 type="search"
                 name="q"
                 value="{{ $tuKhoa }}"
-                placeholder="Tìm tên học phần hoặc mã học phần (ví dụ: Python, IT104)..."
+                placeholder="Tìm kiếm học phần..."
                 class="o-tim-kiem"
             >
             <button type="submit" class="nut-cam">Tìm kiếm</button>
         </form>
-
-        <div class="chi-so-nhanh">
-            <div class="the-chi-so">
-                <strong>{{ $dsHocPhan->count() }}</strong>
-                <span>Học phần đang mở</span>
-            </div>
-            <div class="the-chi-so">
-                <strong>{{ $tongCauHoi }}</strong>
-                <span>Câu hỏi ngân hàng</span>
-            </div>
-            <div class="the-chi-so">
-                <strong>{{ $tongBaiKiemTra }}</strong>
-                <span>Bài kiểm tra trực tuyến</span>
-            </div>
-        </div>
     </section>
 
     <section class="danh-sach-hoc-phan" aria-labelledby="tieu-de-hoc-phan">
