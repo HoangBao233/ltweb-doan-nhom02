@@ -707,18 +707,6 @@ body {
     }
 }
 
-.gioi-thieu-hero__nhan {
-    display: inline-block;
-    padding: 5px 14px;
-    border-radius: 999px;
-    border: 1px solid #bfdbfe;
-    background-color: #eff6ff;
-    color: #1d4ed8;
-    font-size: 12.5px;
-    font-weight: 600;
-    margin-bottom: 14px;
-}
-
 .gioi-thieu-hero__tieu-de {
     margin: 0 0 14px;
     font-size: clamp(26px, 3.5vw, 40px);

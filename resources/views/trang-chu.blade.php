@@ -7,8 +7,6 @@
 <section class="gioi-thieu-hero" aria-labelledby="tieu-de-gioi-thieu">
     <div class="khung-chinh gioi-thieu-hero__luoi">
         <div class="gioi-thieu-hero__noi-dung">
-            <span class="gioi-thieu-hero__nhan">Giải pháp kiểm tra đánh giá cho lớp học phần</span>
-
             <h1 id="tieu-de-gioi-thieu" class="gioi-thieu-hero__tieu-de">
                 Tổ chức và làm bài <span class="chu-nhan-xanh">trắc nghiệm trực tuyến</span> hiệu quả cùng <span class="chu-nhan-cam">ClassQuiz</span>
             </h1>
