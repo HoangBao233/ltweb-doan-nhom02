@@ -18,7 +18,7 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('EduQuiz');
+        $response->assertSee('ClassQuiz');
         $response->assertSee('Kiến trúc máy tính');
         $response->assertSee('Hệ điều hành');
         $response->assertSee('An toàn thông tin');
@@ -26,7 +26,11 @@ class ExampleTest extends TestCase
         $response->assertSee('Đăng nhập');
         $response->assertSee('Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng | Nhóm 02');
         $response->assertDontSee('Đăng ký');
-        $response->assertDontSee('EduQuiz UED');
+        $response->assertDontSee('EduQuiz');
+        $response->assertDontSee('Mô hình đối tác');
+        $response->assertDontSee('Công ty &amp; Hợp tác');
+        $response->assertDontSee('Cẩm nang sử dụng');
+        $response->assertDontSee('Nhãn hiệu');
         $response->assertDontSee('Học phần đang mở');
         $response->assertDontSee('ví dụ: Python');
 
