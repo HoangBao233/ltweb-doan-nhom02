@@ -4,26 +4,9 @@
 
 @section('content')
 <div class="khung-chinh khoi-trang-chu">
-    <section class="banner-chao-mung">
-        <h1>Hệ thống Thi Trắc Nghiệm Trực Tuyến Cho Lớp Học</h1>
-
-        <form method="get" action="{{ route('trang-chu') }}" class="form-tim-hoc-phan" role="search">
-            <label for="o-tim-kiem" class="an-man-hinh">Tìm kiếm học phần</label>
-            <input
-                id="o-tim-kiem"
-                type="search"
-                name="q"
-                value="{{ $tuKhoa }}"
-                placeholder="Tìm kiếm học phần..."
-                class="o-tim-kiem"
-            >
-            <button type="submit" class="nut-cam">Tìm kiếm</button>
-        </form>
-    </section>
-
     <section class="danh-sach-hoc-phan" aria-labelledby="tieu-de-hoc-phan">
         <div class="dau-muc">
-            <h2 id="tieu-de-hoc-phan">Danh mục Học phần</h2>
+            <h1 id="tieu-de-hoc-phan" class="tieu-de-danh-muc">Danh mục Học phần</h1>
             @if ($tuKhoa !== '')
                 <a href="{{ route('trang-chu') }}" class="lien-ket-xoa-loc">Xem tất cả học phần</a>
             @endif
@@ -40,9 +23,9 @@
                         <div class="the-hoc-phan__dau">
                             <span class="so-chuong">{{ $hp->chuongs_count }} chương</span>
                         </div>
-                        <h3 class="the-hoc-phan__ten">
+                        <h2 class="the-hoc-phan__ten">
                             <a href="{{ route('hoc-phan.chi-tiet', $hp->slug) }}">{{ $hp->ten }}</a>
-                        </h3>
+                        </h2>
                         <p class="the-hoc-phan__mo-ta">{{ $hp->mo_ta }}</p>
                         <div class="the-hoc-phan__chan">
                             <a href="{{ route('hoc-phan.chi-tiet', ['slug' => $hp->slug, 'muc' => 'bai-giang']) }}" class="link-nhanh">Bài giảng</a>
