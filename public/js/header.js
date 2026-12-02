@@ -1,10 +1,11 @@
-/* public/js/header.js — Tương tác Header IT-EDU thuần JavaScript (Tuân thủ CSP, 0 inline JS) */
+/* public/js/header.js — Tương tác Header ClassQuiz thuần JavaScript (Tuân thủ CSP, 0 inline JS) */
 document.documentElement.classList.add('js');
 
 function khoiTaoHeader() {
-    const nutMoMenu = document.getElementById('nut-mo-menu');
-    const dieuHuongChinh = document.getElementById('dieu-huong-chinh');
     const tatCaDropdown = document.querySelectorAll('[data-dropdown]');
+    const hopTimHeader = document.getElementById('hop-tim-header');
+    const nutMoTimKiem = document.getElementById('nut-mo-tim-kiem');
+    const oTimKiemHeader = document.getElementById('o-tim-kiem-header');
 
     function dongTatCaDropdown(truPhanTu = null) {
         tatCaDropdown.forEach((hop) => {
@@ -18,10 +19,16 @@ function khoiTaoHeader() {
         });
     }
 
-    if (nutMoMenu && dieuHuongChinh) {
-        nutMoMenu.addEventListener('click', () => {
-            const dangMo = dieuHuongChinh.classList.toggle('mo');
-            nutMoMenu.setAttribute('aria-expanded', dangMo ? 'true' : 'false');
+    if (nutMoTimKiem && hopTimHeader && oTimKiemHeader) {
+        nutMoTimKiem.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dongTatCaDropdown();
+            const dangMo = hopTimHeader.classList.toggle('mo');
+            nutMoTimKiem.setAttribute('aria-expanded', dangMo ? 'true' : 'false');
+            if (dangMo) {
+                oTimKiemHeader.focus();
+                oTimKiemHeader.select();
+            }
         });
     }
 
@@ -42,17 +49,26 @@ function khoiTaoHeader() {
         if (!e.target.closest('[data-dropdown]')) {
             dongTatCaDropdown();
         }
+        if (
+            hopTimHeader &&
+            nutMoTimKiem &&
+            oTimKiemHeader &&
+            hopTimHeader.classList.contains('mo') &&
+            !e.target.closest('#hop-tim-header') &&
+            oTimKiemHeader.value.trim() === ''
+        ) {
+            hopTimHeader.classList.remove('mo');
+            nutMoTimKiem.setAttribute('aria-expanded', 'false');
+        }
     });
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             dongTatCaDropdown();
-            if (dieuHuongChinh && dieuHuongChinh.classList.contains('mo')) {
-                dieuHuongChinh.classList.remove('mo');
-                if (nutMoMenu) {
-                    nutMoMenu.setAttribute('aria-expanded', 'false');
-                    nutMoMenu.focus();
-                }
+            if (hopTimHeader && nutMoTimKiem && hopTimHeader.classList.contains('mo')) {
+                hopTimHeader.classList.remove('mo');
+                nutMoTimKiem.setAttribute('aria-expanded', 'false');
+                nutMoTimKiem.focus();
             }
         }
     });
