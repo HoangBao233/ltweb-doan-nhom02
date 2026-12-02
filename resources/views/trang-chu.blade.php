@@ -3,30 +3,30 @@
 @section('title', 'Trang chủ')
 
 @section('content')
-{{-- Phần giới thiệu trang web (Hero nền tối hiện đại) --}}
+{{-- Phần giới thiệu ClassQuiz đồng bộ tông Sáng - Xanh lam - Cam của toàn trang --}}
 <section class="gioi-thieu-hero" aria-labelledby="tieu-de-gioi-thieu">
     <div class="khung-chinh gioi-thieu-hero__luoi">
         <div class="gioi-thieu-hero__noi-dung">
-            <span class="gioi-thieu-hero__nhan">Hệ thống thi trắc nghiệm lớp học • ClassQuiz</span>
+            <span class="gioi-thieu-hero__nhan">Giải pháp kiểm tra đánh giá cho lớp học phần</span>
 
             <h1 id="tieu-de-gioi-thieu" class="gioi-thieu-hero__tieu-de">
-                Trắc nghiệm online có đáp án cho mọi lớp, mọi kỳ thi
+                Tổ chức và làm bài <span class="chu-nhan-xanh">trắc nghiệm trực tuyến</span> hiệu quả cùng <span class="chu-nhan-cam">ClassQuiz</span>
             </h1>
 
             <p class="gioi-thieu-hero__mo-ta">
-                Nền tảng hỗ trợ giảng viên xây dựng ngân hàng câu hỏi theo chương, sinh đề thi theo ma trận ngẫu nhiên và giúp sinh viên làm bài kiểm tra trực tuyến với đồng hồ máy chủ, tự lưu từng đáp án và chấm điểm tức thì.
+                ClassQuiz kết nối giảng viên và sinh viên trong từng lớp học phần: chuẩn hóa ngân hàng câu hỏi theo chương, sinh đề thi theo ma trận ngẫu nhiên, theo dõi thời gian làm bài từ máy chủ và tự động lưu đáp án an toàn.
             </p>
 
             <div class="gioi-thieu-hero__hanh-dong">
-                <a href="#danh-muc-hoc-phan" class="nut-ngoc-bich">Khám phá học phần</a>
+                <a href="#danh-muc-hoc-phan" class="nut-chinh-cam">Xem danh mục học phần</a>
                 @guest
-                    <a href="{{ route('dang-nhap') }}" class="nut-vien-sang">Đăng nhập vào lớp</a>
+                    <a href="{{ route('dang-nhap') }}" class="nut-phu-xanh">Đăng nhập vào lớp</a>
                 @endguest
             </div>
 
             <div class="gioi-thieu-hero__tu-khoa">
-                <span>Môn tiêu biểu:</span>
-                @foreach ($dsHocPhan->take(5) as $hpNhanh)
+                <span>Học phần nổi bật:</span>
+                @foreach ($dsHocPhan->take(4) as $hpNhanh)
                     <a href="{{ route('hoc-phan.chi-tiet', $hpNhanh->slug) }}" class="the-tu-khoa">
                         {{ $hpNhanh->ten }}
                     </a>
@@ -35,78 +35,72 @@
 
             <div class="gioi-thieu-hero__diem-manh">
                 <div class="diem-manh-item">
-                    <strong>Ma trận chuẩn</strong>
-                    <span>Sinh đề ngẫu nhiên theo chương &amp; mức độ</span>
+                    <strong>Ngân hàng theo chương</strong>
+                    <span>Hỗ trợ câu một đáp án &amp; nhiều đáp án</span>
                 </div>
                 <div class="diem-manh-item">
-                    <strong>Tự lưu bài làm</strong>
-                    <span>Đồng bộ đáp án liên tục không lo mất bài</span>
+                    <strong>Đề thi ma trận riêng</strong>
+                    <span>Xáo câu hỏi và đáp án cho từng sinh viên</span>
                 </div>
                 <div class="diem-manh-item">
-                    <strong>Chấm điểm ngay</strong>
-                    <span>Xem kết quả và thống kê từng câu hỏi</span>
+                    <strong>Tự lưu &amp; Chấm ngay</strong>
+                    <span>Đồng bộ liên tục, thống kê kết quả tức thì</span>
                 </div>
             </div>
         </div>
 
+        {{-- Minh họa giao diện phòng thi ClassQuiz thiết kế riêng --}}
         <div class="gioi-thieu-hero__minh-hoa" aria-hidden="true">
-            <svg viewBox="0 0 420 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="svg-hero-quiz">
-                {{-- Giá sách tài liệu học phần --}}
-                <rect x="132" y="28" width="215" height="175" rx="14" fill="#0d4f49" stroke="#1b7a70" stroke-width="2" />
-                <rect x="148" y="42" width="183" height="82" rx="6" fill="#083834" />
-                <rect x="158" y="52" width="28" height="66" rx="4" fill="#34d399" />
-                <rect x="192" y="48" width="28" height="70" rx="4" fill="#5eead4" />
-                <rect x="226" y="55" width="28" height="63" rx="4" fill="#2dd4bf" />
-                <rect x="260" y="50" width="28" height="68" rx="4" fill="#6ee7b7" />
-                <rect x="294" y="56" width="28" height="62" rx="4" fill="#14b8a6" />
-                <circle cx="172" cy="100" r="5" fill="#064e3b" />
-                <circle cx="206" cy="100" r="5" fill="#064e3b" />
-                <circle cx="240" cy="100" r="5" fill="#064e3b" />
-                <circle cx="274" cy="100" r="5" fill="#064e3b" />
-                <circle cx="308" cy="100" r="5" fill="#064e3b" />
+            <svg viewBox="0 0 440 340" fill="none" xmlns="http://www.w3.org/2000/svg" class="svg-hero-quiz">
+                {{-- Vòng tròn nền dịu nhẹ đồng bộ màu web --}}
+                <circle cx="235" cy="170" r="145" fill="#DBEAFE" fill-opacity="0.65" />
+                <circle cx="330" cy="90" r="55" fill="#FFEDD5" fill-opacity="0.85" />
 
-                {{-- Tập phiếu trắc nghiệm bên trái --}}
-                <rect x="44" y="128" width="110" height="126" rx="10" fill="#cbd5e1" transform="rotate(-12 44 128)" />
-                <rect x="52" y="114" width="112" height="130" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" transform="rotate(-8 52 114)" />
-                <circle cx="76" cy="144" r="6" fill="#fb923c" />
-                <rect x="90" y="140" width="52" height="7" rx="3.5" fill="#cbd5e1" />
-                <circle cx="80" cy="168" r="6" fill="#14b8a6" />
-                <rect x="94" y="164" width="52" height="7" rx="3.5" fill="#cbd5e1" />
-                <circle cx="84" cy="192" r="6" fill="#fb923c" />
-                <rect x="98" y="188" width="52" height="7" rx="3.5" fill="#cbd5e1" />
+                {{-- Thẻ giao diện phòng thi trực tuyến ClassQuiz --}}
+                <rect x="44" y="34" width="332" height="248" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+                {{-- Thanh đầu thẻ bài thi --}}
+                <rect x="44" y="34" width="332" height="48" rx="16" fill="#1E40AF" />
+                <rect x="44" y="64" width="332" height="18" fill="#1E40AF" />
+                <circle cx="68" cy="58" r="5" fill="#93C5FD" />
+                <rect x="82" y="53" width="142" height="10" rx="5" fill="#FFFFFF" />
+                {{-- Huy hiệu đồng hồ máy chủ góc phải --}}
+                <rect x="282" y="45" width="76" height="26" rx="13" fill="#F37021" />
+                <circle cx="297" cy="58" r="6" stroke="#FFFFFF" stroke-width="1.8" />
+                <path d="M297 55v3l2 1.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+                <rect x="309" y="54" width="38" height="8" rx="4" fill="#FFFFFF" />
 
-                {{-- Laptop làm bài thi trắc nghiệm --}}
-                <rect x="136" y="132" width="166" height="106" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
-                <rect x="145" y="140" width="148" height="90" rx="6" fill="#ffffff" />
-                <rect x="162" y="154" width="90" height="9" rx="4.5" fill="#cbd5e1" />
-                <rect x="162" y="169" width="66" height="7" rx="3.5" fill="#e2e8f0" />
-                <rect x="160" y="187" width="24" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" />
-                <rect x="192" y="187" width="24" height="24" rx="5" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
-                <path d="M198 199l4 4 8-8" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                <rect x="224" y="187" width="24" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" />
-                <rect x="256" y="187" width="24" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" />
-                {{-- Bàn phím laptop --}}
-                <path d="M126 240h186l18 42a8 8 0 0 1-7.4 11H115.4a8 8 0 0 1-7.4-11l18-42z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
-                <rect x="148" y="250" width="142" height="18" rx="4" fill="#475569" />
-                <rect x="194" y="274" width="50" height="12" rx="3" fill="#cbd5e1" />
+                {{-- Nội dung câu hỏi mẫu --}}
+                <rect x="68" y="100" width="72" height="18" rx="9" fill="#EFF6FF" />
+                <rect x="78" y="106" width="52" height="6" rx="3" fill="#1D4ED8" />
+                <rect x="68" y="128" width="276" height="11" rx="5.5" fill="#1E293B" />
+                <rect x="68" y="146" width="210" height="9" rx="4.5" fill="#64748B" />
 
-                {{-- Đồng hồ đếm ngược thời gian thi --}}
-                <circle cx="348" cy="202" r="40" fill="#fde68a" stroke="#f59e0b" stroke-width="4" />
-                <circle cx="348" cy="202" r="31" fill="#ffffff" />
-                <rect x="342" y="150" width="12" height="10" rx="2" fill="#f59e0b" />
-                <line x1="348" y1="202" x2="348" y2="180" stroke="#1e293b" stroke-width="3" stroke-linecap="round" />
-                <line x1="348" y1="202" x2="365" y2="210" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" />
-                <circle cx="348" cy="202" r="3.5" fill="#1e293b" />
+                {{-- 3 phương án trắc nghiệm (1 phương án được chọn màu xanh) --}}
+                <rect x="68" y="170" width="284" height="30" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+                <circle cx="86" cy="185" r="7" stroke="#94A3B8" stroke-width="1.6" />
+                <rect x="104" y="181" width="150" height="8" rx="4" fill="#94A3B8" />
 
-                {{-- Kính lúp tra cứu --}}
-                <circle cx="308" cy="252" r="22" fill="#ccfbf1" fill-opacity="0.7" stroke="#0d9488" stroke-width="4" />
-                <line x1="292" y1="268" x2="274" y2="286" stroke="#0f766e" stroke-width="6" stroke-linecap="round" />
+                <rect x="68" y="208" width="284" height="32" rx="8" fill="#EFF6FF" stroke="#1E40AF" stroke-width="1.8" />
+                <circle cx="86" cy="224" r="8" fill="#1E40AF" />
+                <path d="M82.5 224l2.5 2.5 5-5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="104" y="220" width="184" height="8" rx="4" fill="#1E3A8A" />
+
+                <rect x="68" y="248" width="284" height="24" rx="7" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+                <circle cx="86" cy="260" r="6.5" stroke="#94A3B8" stroke-width="1.6" />
+                <rect x="104" y="256" width="128" height="7" rx="3.5" fill="#94A3B8" />
+
+                {{-- Thẻ nổi chấm điểm & lưu tự động bên góc dưới phải --}}
+                <rect x="242" y="252" width="166" height="62" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+                <circle cx="268" cy="283" r="15" fill="#FFF7ED" stroke="#F37021" stroke-width="1.5" />
+                <path d="M262 283l4 4 8-8" stroke="#F37021" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="292" y="270" width="96" height="9" rx="4.5" fill="#1E293B" />
+                <rect x="292" y="286" width="68" height="7" rx="3.5" fill="#1D4ED8" />
             </svg>
         </div>
     </div>
 </section>
 
-{{-- Danh mục học phần được đẩy xuống dưới phần giới thiệu --}}
+{{-- Danh mục học phần nằm bên dưới phần giới thiệu --}}
 <div id="danh-muc-hoc-phan" class="khung-chinh khoi-trang-chu khoi-danh-muc">
     <section class="danh-sach-hoc-phan" aria-labelledby="tieu-de-hoc-phan">
         <div class="dau-muc">
