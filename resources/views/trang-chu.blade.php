@@ -19,18 +19,6 @@
 
             <div class="gioi-thieu-hero__hanh-dong">
                 <a href="#danh-muc-hoc-phan" class="nut-chinh-cam">Xem danh mục học phần</a>
-                @guest
-                    <a href="{{ route('dang-nhap') }}" class="nut-phu-xanh">Đăng nhập vào lớp</a>
-                @endguest
-            </div>
-
-            <div class="gioi-thieu-hero__tu-khoa">
-                <span>Học phần nổi bật:</span>
-                @foreach ($dsHocPhan->take(4) as $hpNhanh)
-                    <a href="{{ route('hoc-phan.chi-tiet', $hpNhanh->slug) }}" class="the-tu-khoa">
-                        {{ $hpNhanh->ten }}
-                    </a>
-                @endforeach
             </div>
 
             <div class="gioi-thieu-hero__diem-manh">
