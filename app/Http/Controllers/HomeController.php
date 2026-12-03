@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BaiKiemTra;
+use App\Models\BaiLam;
 use App\Models\CauHoi;
 use App\Models\HocPhan;
 use Illuminate\Http\Request;
@@ -49,13 +50,67 @@ class HomeController extends Controller
         ])->where('slug', $slug)->firstOrFail();
 
         $mucRaw = $request->query('muc');
-        $muc = is_string($mucRaw) && in_array($mucRaw, ['bai-giang', 'tai-lieu', 'bai-kiem-tra', 'ket-qua'], true)
-            ? $mucRaw
-            : 'bai-giang';
+        $mucMap = [
+            'bai-giang' => 'tai-lieu',
+            'tai-lieu' => 'tai-lieu',
+            'bai-kiem-tra' => 'bai-kiem-tra',
+            'ket-qua' => 'diem-so',
+            'diem-so' => 'diem-so',
+        ];
+        $muc = is_string($mucRaw) && isset($mucMap[$mucRaw])
+            ? $mucMap[$mucRaw]
+            : 'tat-ca';
+
+        $dsBaiKTIds = $hocPhan->lops->flatMap->baiKiemTras->pluck('id');
+        $dsDiemCaNhan = collect();
+        $dsDiemLop = collect();
+        $user = $request->user();
+
+        if ($user !== null && $dsBaiKTIds->isNotEmpty()) {
+            $dsDiemCaNhan = BaiLam::with(['baiKiemTra.lop'])
+                ->where('sinh_vien_id', $user->id)
+                ->whereIn('bai_kiem_tra_id', $dsBaiKTIds)
+                ->orderByDesc('bat_dau')
+                ->orderByDesc('lan_thu')
+                ->get();
+
+            $laGiangVienMon = $user->laQuanTri()
+                || ($user->laGiangVien() && (
+                    $hocPhan->giang_vien_id === $user->id
+                    || $hocPhan->lops->contains('giang_vien_id', $user->id)
+                ));
+
+            if ($laGiangVienMon) {
+                $dsDiemLop = BaiLam::with(['sinhVien', 'baiKiemTra.lop'])
+                    ->whereIn('bai_kiem_tra_id', $dsBaiKTIds)
+                    ->orderByDesc('nop_luc')
+                    ->orderByDesc('bat_dau')
+                    ->get();
+            }
+        }
 
         return view('hoc-phan', [
             'hocPhan' => $hocPhan,
             'muc' => $muc,
+            'dsDiemCaNhan' => $dsDiemCaNhan,
+            'dsDiemLop' => $dsDiemLop,
+        ]);
+    }
+
+    public function chuong(string $slug, int $thuTu): View
+    {
+        $hocPhan = HocPhan::with([
+            'giangVien',
+            'chuongs' => fn ($q) => $q->withCount('cauHois'),
+            'lops.baiKiemTras',
+        ])->where('slug', $slug)->firstOrFail();
+
+        $chuong = $hocPhan->chuongs->firstWhere('thu_tu', $thuTu);
+        abort_if($chuong === null, 404);
+
+        return view('chuong-tai-lieu', [
+            'hocPhan' => $hocPhan,
+            'chuong' => $chuong,
         ]);
     }
 }

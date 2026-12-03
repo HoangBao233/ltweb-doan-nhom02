@@ -102,20 +102,19 @@
             </div>
         @else
             <div class="luoi-hoc-phan">
+                @php
+                    $dsMauThe = ['xanh', 'cam', 'cham', 'la'];
+                @endphp
                 @foreach ($dsHocPhan as $hp)
-                    <article class="the-hoc-phan">
-                        <div class="the-hoc-phan__dau">
-                            <span class="so-chuong">{{ $hp->chuongs_count }} chương</span>
+                    @php
+                        $lopMau = $dsMauThe[$loop->index % count($dsMauThe)];
+                    @endphp
+                    <a href="{{ route('hoc-phan.chi-tiet', $hp->slug) }}" class="the-hoc-phan the-hoc-phan--{{ $lopMau }}">
+                        <div class="the-hoc-phan__bia" aria-hidden="true"></div>
+                        <div class="the-hoc-phan__than">
+                            <h3 class="the-hoc-phan__ten">{{ $hp->ten }}</h3>
                         </div>
-                        <h3 class="the-hoc-phan__ten">
-                            <a href="{{ route('hoc-phan.chi-tiet', $hp->slug) }}">{{ $hp->ten }}</a>
-                        </h3>
-                        <p class="the-hoc-phan__mo-ta">{{ $hp->mo_ta }}</p>
-                        <div class="the-hoc-phan__chan">
-                            <a href="{{ route('hoc-phan.chi-tiet', ['slug' => $hp->slug, 'muc' => 'bai-giang']) }}" class="link-nhanh">Bài giảng</a>
-                            <a href="{{ route('hoc-phan.chi-tiet', ['slug' => $hp->slug, 'muc' => 'bai-kiem-tra']) }}" class="link-nhanh link-nhanh--cam">Bài kiểm tra</a>
-                        </div>
-                    </article>
+                    </a>
                 @endforeach
             </div>
         @endif

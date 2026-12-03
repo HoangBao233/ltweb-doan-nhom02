@@ -33,10 +33,10 @@
                 </ul>
 
                 <div class="chan-trang-toi__mxh">
-                    <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="nut-mxh" aria-label="Facebook ClassQuiz" title="Facebook">
+                    <a href="https://www.facebook.com/baohoang.z" target="_blank" rel="noopener noreferrer" class="nut-mxh" aria-label="Facebook - Lê Hoàng Bảo" title="Facebook - Lê Hoàng Bảo">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg>
                     </a>
-                    <a href="https://zalo.me" target="_blank" rel="noopener noreferrer" class="nut-mxh" aria-label="Zalo ClassQuiz" title="Zalo">
+                    <a href="https://zalo.me/0825020006" target="_blank" rel="noopener noreferrer" class="nut-mxh" aria-label="Zalo - Lê Hoàng Bảo" title="Zalo - Lê Hoàng Bảo">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                             <rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/>
                             <text x="12" y="15" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" font-weight="700" fill="#0f172a">Zalo</text>
@@ -45,24 +45,28 @@
                 </div>
             </div>
 
-            {{-- Cột 2: Nền tảng & Về chúng tôi --}}
+            {{-- Cột 2: Nền tảng --}}
             <div class="chan-trang-toi__cot">
                 <h3 class="chan-trang-toi__tieu-de">Nền tảng</h3>
                 <ul class="chan-trang-toi__ds">
-                    <li><a href="{{ route('trang-chu') }}">Trang chủ ClassQuiz</a></li>
                     <li><a href="{{ route('ve-chung-toi') }}">Về chúng tôi</a></li>
-                    <li><a href="{{ route('dang-nhap') }}">Cổng đăng nhập</a></li>
                 </ul>
             </div>
 
-            {{-- Cột 3: Giải pháp & Tài nguyên --}}
+            {{-- Cột 3: Tài nguyên --}}
             <div class="chan-trang-toi__cot">
-                <h3 class="chan-trang-toi__tieu-de">Giải pháp &amp; Tài nguyên</h3>
+                <h3 class="chan-trang-toi__tieu-de">Tài nguyên</h3>
                 <ul class="chan-trang-toi__ds">
-                    <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'an-toan-thong-tin', 'muc' => 'bai-kiem-tra']) }}">Thi trắc nghiệm trực tuyến</a></li>
-                    <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'lap-trinh-python-co-ban']) }}">Ôn tập kiến thức theo chương</a></li>
-                    <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'lap-trinh-nang-cao', 'muc' => 'tai-lieu']) }}">Kho đề thi &amp; tài liệu</a></li>
-                    <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'he-dieu-hanh', 'muc' => 'bai-giang']) }}">Bài giảng môn học</a></li>
+                    <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'he-dieu-hanh', 'muc' => 'tai-lieu']) }}">Tài liệu môn học</a></li>
+                </ul>
+            </div>
+
+            {{-- Cột 4: Chính sách --}}
+            <div class="chan-trang-toi__cot">
+                <h3 class="chan-trang-toi__tieu-de">Chính sách</h3>
+                <ul class="chan-trang-toi__ds">
+                    <li><a href="{{ route('dieu-khoan') }}">Điều khoản sử dụng</a></li>
+                    <li><a href="{{ route('chinh-sach-bao-mat') }}">Chính sách bảo mật</a></li>
                 </ul>
             </div>
         </div>
@@ -72,11 +76,6 @@
                 <strong>ClassQuiz — Nền tảng Thi trắc nghiệm trực tuyến cho lớp học</strong>
                 <p>Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng | Nhóm 02</p>
                 <p class="chan-trang-toi__ban-quyen">&copy; 2026 ClassQuiz | Nhóm 02</p>
-            </div>
-
-            <div class="chan-trang-toi__phap-ly">
-                <a href="{{ route('dieu-khoan') }}">Điều khoản sử dụng</a>
-                <a href="{{ route('chinh-sach-bao-mat') }}">Chính sách bảo mật</a>
             </div>
         </div>
     </div>
