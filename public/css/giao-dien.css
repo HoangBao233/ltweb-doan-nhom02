@@ -2316,7 +2316,7 @@ body {
 
 .khung-bang-responsive {
     overflow-x: auto;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1;
     border-radius: 12px;
     background-color: #ffffff;
 }
@@ -2324,21 +2324,41 @@ body {
 .bang-du-lieu {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13.5px;
+    font-size: 13px;
 }
 
 .bang-du-lieu th,
 .bang-du-lieu td {
-    padding: 12px 14px;
+    padding: 11px 12px;
     text-align: left;
-    border-bottom: 1px solid #f1f5f9;
-    white-space: nowrap;
+    border-bottom: 1px solid #cbd5e1;
+    border-right: 1px solid #cbd5e1;
+    vertical-align: middle;
+}
+
+.bang-du-lieu th:last-child,
+.bang-du-lieu td:last-child {
+    border-right: none;
 }
 
 .bang-du-lieu th {
-    background-color: #f8fafc;
+    background-color: #f1f5f9;
     font-weight: 700;
-    color: #334155;
+    color: #1e293b;
+    border-bottom: 1.5px solid #94a3b8;
+    white-space: nowrap;
+}
+
+.bang-du-lieu td:not(:first-child) {
+    white-space: nowrap;
+}
+
+.bang-du-lieu tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+.bang-du-lieu tbody tr:hover {
+    background-color: #eff6ff;
 }
 
 .bang-du-lieu tbody tr:last-child td {
