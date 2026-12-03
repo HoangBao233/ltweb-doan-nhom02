@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BaiKiemTra;
+use App\Models\BaiLam;
 use App\Models\CauHoi;
 use App\Models\HocPhan;
 use Illuminate\Http\Request;
@@ -60,9 +61,39 @@ class HomeController extends Controller
             ? $mucMap[$mucRaw]
             : 'tat-ca';
 
+        $dsBaiKTIds = $hocPhan->lops->flatMap->baiKiemTras->pluck('id');
+        $dsDiemCaNhan = collect();
+        $dsDiemLop = collect();
+        $user = $request->user();
+
+        if ($user !== null && $dsBaiKTIds->isNotEmpty()) {
+            $dsDiemCaNhan = BaiLam::with(['baiKiemTra.lop'])
+                ->where('sinh_vien_id', $user->id)
+                ->whereIn('bai_kiem_tra_id', $dsBaiKTIds)
+                ->orderByDesc('bat_dau')
+                ->orderByDesc('lan_thu')
+                ->get();
+
+            $laGiangVienMon = $user->laQuanTri()
+                || ($user->laGiangVien() && (
+                    $hocPhan->giang_vien_id === $user->id
+                    || $hocPhan->lops->contains('giang_vien_id', $user->id)
+                ));
+
+            if ($laGiangVienMon) {
+                $dsDiemLop = BaiLam::with(['sinhVien', 'baiKiemTra.lop'])
+                    ->whereIn('bai_kiem_tra_id', $dsBaiKTIds)
+                    ->orderByDesc('nop_luc')
+                    ->orderByDesc('bat_dau')
+                    ->get();
+            }
+        }
+
         return view('hoc-phan', [
             'hocPhan' => $hocPhan,
             'muc' => $muc,
+            'dsDiemCaNhan' => $dsDiemCaNhan,
+            'dsDiemLop' => $dsDiemLop,
         ]);
     }
 

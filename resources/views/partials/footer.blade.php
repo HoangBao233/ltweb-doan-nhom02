@@ -33,10 +33,10 @@
                 </ul>
 
                 <div class="chan-trang-toi__mxh">
-                    <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="nut-mxh" aria-label="Facebook ClassQuiz" title="Facebook">
+                    <a href="https://www.facebook.com/baohoang.z" target="_blank" rel="noopener noreferrer" class="nut-mxh" aria-label="Facebook - Lê Hoàng Bảo" title="Facebook - Lê Hoàng Bảo">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg>
                     </a>
-                    <a href="https://zalo.me" target="_blank" rel="noopener noreferrer" class="nut-mxh" aria-label="Zalo ClassQuiz" title="Zalo">
+                    <a href="https://zalo.me/0825020006" target="_blank" rel="noopener noreferrer" class="nut-mxh" aria-label="Zalo - Lê Hoàng Bảo" title="Zalo - Lê Hoàng Bảo">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                             <rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/>
                             <text x="12" y="15" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" font-weight="700" fill="#0f172a">Zalo</text>

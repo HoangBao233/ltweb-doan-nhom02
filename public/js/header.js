@@ -339,6 +339,22 @@ function khoiTaoGiaoDienMuot() {
             apDungTrangThaiThanhBen(!khungHaiCot.classList.contains('thu-gon'), true);
         });
     }
+
+    document.querySelectorAll('[data-toggle-password]').forEach((nut) => {
+        nut.addEventListener('click', () => {
+            const idInput = nut.getAttribute('data-toggle-password');
+            const oNhap = idInput ? document.getElementById(idInput) : null;
+            if (!oNhap) return;
+            const dangAn = oNhap.getAttribute('type') === 'password';
+            oNhap.setAttribute('type', dangAn ? 'text' : 'password');
+            nut.classList.toggle('dang-hien', dangAn);
+            nut.setAttribute('aria-pressed', dangAn ? 'true' : 'false');
+            nut.setAttribute('aria-label', dangAn ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+            if (!nut.querySelector('svg')) {
+                nut.textContent = dangAn ? 'Ẩn' : 'Hiện';
+            }
+        });
+    });
 }
 
 if (document.readyState === 'loading') {

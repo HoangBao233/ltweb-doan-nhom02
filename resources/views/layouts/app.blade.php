@@ -17,5 +17,6 @@
 
     @include('partials.footer')
     <script src="{{ asset('js/header.js') }}?v={{ filemtime(public_path('js/header.js')) }}" defer></script>
+    @stack('scripts')
 </body>
 </html>

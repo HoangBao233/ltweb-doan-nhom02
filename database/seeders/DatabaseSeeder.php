@@ -217,6 +217,7 @@ class DatabaseSeeder extends Seeder
             'mo_luc' => now()->subDay(),
             'dong_luc' => now()->addDays(14),
             'so_lan_toi_da' => 2,
+            'mat_khau_phong' => 'ATTT2026',
             'cho_xem_dap_an' => true,
             'xao_cau' => true,
             'xao_dap_an' => true,

@@ -55,4 +55,31 @@ class BaiKiemTra extends Model
     {
         return $this->hasMany(BaiLam::class, 'bai_kiem_tra_id');
     }
+
+    /**
+     * Kiểm tra bài kiểm tra có yêu cầu mật khẩu phòng thi hay không.
+     */
+    public function yeuCauMatKhau(): bool
+    {
+        return trim((string) $this->mat_khau_phong) !== '';
+    }
+
+    /**
+     * Kiểm tra bài kiểm tra đang nằm trong khung giờ mở làm bài.
+     */
+    public function dangMo(): bool
+    {
+        $bayGio = now();
+
+        return $bayGio->greaterThanOrEqualTo($this->mo_luc)
+            && $bayGio->lessThanOrEqualTo($this->dong_luc);
+    }
+
+    /**
+     * Tổng số câu hỏi cấu hình theo ma trận của bài kiểm tra.
+     */
+    public function tongSoCauTheoMaTran(): int
+    {
+        return (int) $this->maTrans->sum('so_cau');
+    }
 }

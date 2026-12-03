@@ -22,7 +22,11 @@
 
         <div id="thanh-ben-noi-dung" class="thanh-ben-mon__noi-dung">
             <div class="thanh-ben-mon__dau">
-            <h2 class="thanh-ben-mon__ten" title="{{ $hocPhan->ten }}">{{ $hocPhan->ten }}</h2>
+            <h2 class="thanh-ben-mon__ten" title="{{ $hocPhan->ten }}">
+                <a href="{{ route('hoc-phan.chi-tiet', $hocPhan->slug) }}" @if ($muc === 'tat-ca') aria-current="page" @endif>
+                    {{ $hocPhan->ten }}
+                </a>
+            </h2>
             <div class="thanh-ben-mon__cong-cu">
                 <button
                     type="button"
@@ -112,8 +116,8 @@
                         @forelse ($dsBaiKT as $bkt)
                             <li>
                                 <a
-                                    href="{{ $muc === 'tat-ca' ? '#bkt-' . $bkt->id : route('hoc-phan.chi-tiet', ['slug' => $hocPhan->slug, 'muc' => 'bai-kiem-tra']) . '#bkt-' . $bkt->id }}"
-                                    class="nhom-cay-menu__muc-con"
+                                    href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}"
+                                    class="nhom-cay-menu__muc-con {{ request()->routeIs('bai-kiem-tra.*') ? 'dang-chon' : '' }}"
                                     title="{{ $bkt->tieu_de }}"
                                 >
                                     {{ $bkt->tieu_de }}

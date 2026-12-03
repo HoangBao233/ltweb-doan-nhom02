@@ -62,7 +62,6 @@
                                                 class="item-chuong item-chuong--link"
                                             >
                                                 <strong>{{ $chuong->ten }}</strong>
-                                                <span class="item-chuong__mui-ten" aria-hidden="true">&rarr;</span>
                                             </a>
                                         </li>
                                     @endforeach
@@ -80,11 +79,17 @@
                                 <div class="danh-sach-bai-kt">
                                     @foreach ($dsBaiKT as $bkt)
                                         <div id="bkt-{{ $bkt->id }}" class="the-bai-kt">
-                                            <h3>{{ $bkt->tieu_de }}</h3>
-                                            <p>{{ $bkt->mo_ta }}</p>
-                                            <div class="thong-so-kt">
-                                                <span>Thời lượng: <strong>{{ $bkt->thoi_gian_phut }} phút</strong></span>
-                                                <span>Số lần tối đa: <strong>{{ $bkt->so_lan_toi_da }}</strong></span>
+                                            <div class="the-bai-kt__noi-dung">
+                                                <h3>{{ $bkt->tieu_de }}</h3>
+                                                <div class="thong-so-kt">
+                                                    <span>Thời lượng: <strong>{{ $bkt->thoi_gian_phut }} phút</strong></span>
+                                                    <span>Số lần tối đa: <strong>{{ $bkt->so_lan_toi_da }}</strong></span>
+                                                </div>
+                                            </div>
+                                            <div class="the-bai-kt__hanh-dong">
+                                                <a href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}" class="nut-chinh-cam">
+                                                    Vào phòng thi
+                                                </a>
                                             </div>
                                         </div>
                                     @endforeach
@@ -96,13 +101,157 @@
                     @if ($muc === 'tat-ca' || $muc === 'diem-so')
                         <section id="muc-diem-so" class="phan-noi-dung-mon">
                             <h2>Điểm số</h2>
-                            <div class="hop-trong">
-                                @auth
-                                    Chức năng xem bảng điểm và thống kê chi tiết đang được các thành viên trong nhóm hoàn thiện.
-                                @else
+                            @guest
+                                <div class="hop-trong">
                                     Vui lòng <a href="{{ route('dang-nhap') }}">đăng nhập</a> bằng tài khoản do Giảng viên/Quản trị viên cấp để xem kết quả học tập.
-                                @endauth
-                            </div>
+                                </div>
+                            @else
+                                @php
+                                    $dsDiemCaNhan = $dsDiemCaNhan ?? collect();
+                                    $dsDiemLop = $dsDiemLop ?? collect();
+                                    $dsDaChamCaNhan = $dsDiemCaNhan->whereNotNull('diem');
+                                    $diemCaoNhat = $dsDaChamCaNhan->max('diem');
+                                @endphp
+
+                                @if ($dsDiemCaNhan->isNotEmpty())
+                                    <div class="tom-tat-diem-mon">
+                                        <div class="the-chi-so-diem">
+                                            <span>Số lượt đã làm</span>
+                                            <strong>{{ $dsDiemCaNhan->count() }} lần</strong>
+                                        </div>
+                                        <div class="the-chi-so-diem">
+                                            <span>Bài đã chấm điểm</span>
+                                            <strong>{{ $dsDaChamCaNhan->count() }} bài</strong>
+                                        </div>
+                                        <div class="the-chi-so-diem">
+                                            <span>Điểm cao nhất</span>
+                                            <strong>{{ $diemCaoNhat !== null ? number_format((float) $diemCaoNhat, 2) : '—' }}</strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="khung-bang-responsive">
+                                        <table class="bang-du-lieu">
+                                            <thead>
+                                                <tr>
+                                                    <th>Bài kiểm tra</th>
+                                                    <th>Lần</th>
+                                                    <th>Trạng thái</th>
+                                                    <th>Bắt đầu</th>
+                                                    <th>Nộp lúc</th>
+                                                    <th>Số câu đúng</th>
+                                                    <th>Điểm</th>
+                                                    <th>Thao tác</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($dsDiemCaNhan as $bl)
+                                                    @php
+                                                        $tenTrangThai = match ($bl->trang_thai) {
+                                                            'dang_lam' => 'Đang làm',
+                                                            'het_gio' => 'Hết giờ',
+                                                            default => 'Đã nộp',
+                                                        };
+                                                    @endphp
+                                                    <tr>
+                                                        <td><strong>{{ $bl->baiKiemTra?->tieu_de ?? 'Bài kiểm tra' }}</strong></td>
+                                                        <td>Lần {{ $bl->lan_thu }}</td>
+                                                        <td>
+                                                            <span class="nhan-attempt nhan-attempt--{{ $bl->trang_thai }}">
+                                                                {{ $tenTrangThai }}
+                                                            </span>
+                                                        </td>
+                                                        <td>{{ $bl->bat_dau->format('d/m/Y, h:i:s A') }}</td>
+                                                        <td>{{ $bl->nop_luc ? $bl->nop_luc->format('d/m/Y, h:i:s A') : '—' }}</td>
+                                                        <td>
+                                                            {{ $bl->trang_thai === 'dang_lam' ? '—' : $bl->so_cau_dung . ' / ' . $bl->tong_so_cau }}
+                                                        </td>
+                                                        <td>
+                                                            <strong>{{ $bl->diem !== null ? number_format((float) $bl->diem, 2) : '—' }}</strong>
+                                                        </td>
+                                                        <td>
+                                                            @if ($bl->trang_thai === 'dang_lam')
+                                                                <a href="{{ route('bai-kiem-tra.lam-bai', $bl->id) }}" class="nut-phu-nho">Tiếp tục</a>
+                                                            @else
+                                                                <a href="{{ route('bai-kiem-tra.ket-qua', $bl->id) }}" class="nut-phu-nho">Xem kết quả</a>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                @endif
+
+                                @if ($dsDiemLop->isNotEmpty())
+                                    <div class="khoi-bang-diem-lop">
+                                        <h3>Kết quả làm bài của sinh viên trong học phần</h3>
+                                        <div class="khung-bang-responsive">
+                                            <table class="bang-du-lieu">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Sinh viên</th>
+                                                        <th>Lớp</th>
+                                                        <th>Bài kiểm tra</th>
+                                                        <th>Lần</th>
+                                                        <th>Trạng thái</th>
+                                                        <th>Nộp lúc</th>
+                                                        <th>Số câu đúng</th>
+                                                        <th>Điểm</th>
+                                                        <th>Thao tác</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach ($dsDiemLop as $bl)
+                                                        @php
+                                                            $tenTrangThai = match ($bl->trang_thai) {
+                                                                'dang_lam' => 'Đang làm',
+                                                                'het_gio' => 'Hết giờ',
+                                                                default => 'Đã nộp',
+                                                            };
+                                                        @endphp
+                                                        <tr>
+                                                            <td>
+                                                                <strong>{{ $bl->sinhVien?->ho_ten ?? '—' }}</strong>
+                                                                @if ($bl->sinhVien?->ma_so)
+                                                                    <span class="ma-sv-phu">({{ $bl->sinhVien->ma_so }})</span>
+                                                                @endif
+                                                            </td>
+                                                            <td>{{ $bl->baiKiemTra?->lop?->ma_lop ?? '—' }}</td>
+                                                            <td>{{ $bl->baiKiemTra?->tieu_de ?? 'Bài kiểm tra' }}</td>
+                                                            <td>Lần {{ $bl->lan_thu }}</td>
+                                                            <td>
+                                                                <span class="nhan-attempt nhan-attempt--{{ $bl->trang_thai }}">
+                                                                    {{ $tenTrangThai }}
+                                                                </span>
+                                                            </td>
+                                                            <td>{{ $bl->nop_luc ? $bl->nop_luc->format('d/m/Y, h:i:s A') : '—' }}</td>
+                                                            <td>
+                                                                {{ $bl->trang_thai === 'dang_lam' ? '—' : $bl->so_cau_dung . ' / ' . $bl->tong_so_cau }}
+                                                            </td>
+                                                            <td>
+                                                                <strong>{{ $bl->diem !== null ? number_format((float) $bl->diem, 2) : '—' }}</strong>
+                                                            </td>
+                                                            <td>
+                                                                @if ($bl->trang_thai !== 'dang_lam')
+                                                                    <a href="{{ route('bai-kiem-tra.ket-qua', $bl->id) }}" class="nut-phu-nho">Xem bài</a>
+                                                                @else
+                                                                    —
+                                                                @endif
+                                                            </td>
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if ($dsDiemCaNhan->isEmpty() && $dsDiemLop->isEmpty())
+                                    <div class="hop-trong">
+                                        Bạn chưa có kết quả làm bài nào trong học phần này.
+                                    </div>
+                                @endif
+                            @endguest
                         </section>
                     @endif
                 </div>
