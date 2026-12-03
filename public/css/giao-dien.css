@@ -538,14 +538,6 @@ body {
     transform: scale(0.97);
 }
 
-.chevron-nho {
-    transition: transform 0.26s var(--ease-muot);
-}
-
-.menu-tha-tien-ich.mo .chevron-nho {
-    transform: rotate(180deg);
-}
-
 .avatar-tron-moi {
     width: 28px;
     height: 28px;
