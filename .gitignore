@@ -30,6 +30,8 @@
 /uploads/*
 !/uploads/.htaccess
 !/uploads/.gitkeep
+/public/uploads/*
+!/public/uploads/.gitkeep
 /vendor
 Homestead.json
 Homestead.yaml

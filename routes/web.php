@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BaiKiemTraController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\TaiKhoanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('trang-chu');
@@ -43,4 +44,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/bai-lam/{baiLam}/ket-qua', [BaiKiemTraController::class, 'ketQua'])
         ->whereNumber('baiLam')
         ->name('bai-kiem-tra.ket-qua');
+
+    // Khu vực tài khoản cá nhân & mục theo vai trò
+    Route::get('/tai-khoan/ho-so', [TaiKhoanController::class, 'hoSo'])
+        ->name('tai-khoan.ho-so');
+    Route::get('/tai-khoan/cai-dat', [TaiKhoanController::class, 'caiDat'])
+        ->name('tai-khoan.cai-dat');
+    Route::post('/tai-khoan/cai-dat/thong-tin', [TaiKhoanController::class, 'capNhatThongTin'])
+        ->name('tai-khoan.cap-nhat-thong-tin');
+    Route::post('/tai-khoan/cai-dat/mat-khau', [TaiKhoanController::class, 'doiMatKhau'])
+        ->name('tai-khoan.doi-mat-khau');
+    Route::post('/tai-khoan/cai-dat/tuy-chon', [TaiKhoanController::class, 'capNhatTuyChon'])
+        ->name('tai-khoan.cap-nhat-tuy-chon');
+    Route::get('/tai-khoan/lich-su-lam-bai', [TaiKhoanController::class, 'lichSuLamBai'])
+        ->name('tai-khoan.lich-su-lam-bai');
+    Route::get('/tai-khoan/quan-ly-bai-kiem-tra', [TaiKhoanController::class, 'quanLyBaiKiemTra'])
+        ->middleware('role:giang_vien,quan_tri')
+        ->name('tai-khoan.quan-ly-bai-kiem-tra');
+    Route::get('/tai-khoan/quan-tri', [TaiKhoanController::class, 'quanTri'])
+        ->middleware('role:quan_tri')
+        ->name('tai-khoan.quan-tri');
 });
