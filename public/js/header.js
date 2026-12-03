@@ -355,6 +355,33 @@ function khoiTaoGiaoDienMuot() {
             }
         });
     });
+
+    document.querySelectorAll('[data-preview-avatar]').forEach((input) => {
+        input.addEventListener('change', () => {
+            const khungId = input.getAttribute('data-preview-avatar');
+            const khung = khungId ? document.getElementById(khungId) : null;
+            const tep = input.files && input.files[0];
+            if (!khung || !tep) return;
+
+            const nhanTen = document.getElementById('ten-tep-anh-chon');
+            if (nhanTen) {
+                nhanTen.textContent = tep.name;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const ketQua = ev.target ? ev.target.result : '';
+                if (typeof ketQua !== 'string' || !ketQua.startsWith('data:image/')) return;
+                khung.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = ketQua;
+                img.alt = 'Ảnh đại diện xem trước';
+                img.className = 'avatar-ho-so__anh';
+                khung.appendChild(img);
+            };
+            reader.readAsDataURL(tep);
+        });
+    });
 }
 
 if (document.readyState === 'loading') {
