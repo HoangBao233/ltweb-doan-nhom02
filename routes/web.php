@@ -15,9 +15,16 @@ Route::view('/ve-chung-toi', 've-chung-toi')->name('ve-chung-toi');
 Route::view('/dieu-khoan', 'dieu-khoan')->name('dieu-khoan');
 Route::view('/chinh-sach-bao-mat', 'chinh-sach-bao-mat')->name('chinh-sach-bao-mat');
 
-// Xác thực: CHỈ hỗ trợ Đăng nhập & Đăng xuất (Admin tạo tài khoản, không có đăng ký)
+// Xác thực: Đăng nhập, Quên mật khẩu & Đăng xuất (Admin tạo tài khoản, không mở tự đăng ký)
 Route::get('/dang-nhap', [AuthController::class, 'showLogin'])->name('dang-nhap');
 Route::post('/dang-nhap', [AuthController::class, 'login'])->name('dang-nhap.xu-ly');
+
+Route::get('/quen-mat-khau', [AuthController::class, 'showForgotPassword'])->name('quen-mat-khau');
+Route::post('/quen-mat-khau', [AuthController::class, 'sendResetLink'])->name('quen-mat-khau.gui');
+Route::get('/dat-lai-mat-khau/{token}', [AuthController::class, 'showResetPassword'])
+    ->where('token', '[A-Za-z0-9]+')
+    ->name('dat-lai-mat-khau');
+Route::post('/dat-lai-mat-khau', [AuthController::class, 'resetPassword'])->name('dat-lai-mat-khau.cap-nhat');
 
 Route::post('/dang-xuat', [AuthController::class, 'logout'])->name('dang-xuat');
 Route::match(['get', 'head'], '/dang-xuat', function () {
