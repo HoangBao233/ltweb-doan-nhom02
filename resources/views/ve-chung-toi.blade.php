@@ -6,12 +6,11 @@
 <section class="trang-tinh trang-tinh--gioi-thieu">
     <div class="khung-chinh">
         <div class="trang-tinh__hop trang-tinh__hop--gioi-thieu">
-            <span class="trang-tinh__nhan" data-xuat-hien="len">Đồ án Thiết kế &amp; Lập trình Web &bull; Đề tài LTW11</span>
             <h1 class="trang-tinh__tieu-de trang-tinh__tieu-de--gioi-thieu" data-xuat-hien="len">
                 Về chúng tôi — <span class="chu-nhan-xanh">Nhóm 02</span>
             </h1>
             <p class="trang-tinh__phu-de" data-xuat-hien="len">
-                <strong>ClassQuiz</strong> là đồ án học phần <em>Thiết kế và Lập trình Web</em> (Đề tài <strong>LTW11</strong> — Thi trắc nghiệm trực tuyến cho lớp học),
+                <strong>ClassQuiz</strong> là đồ án học phần <em>Thiết kế và Lập trình Web</em>,
                 được xây dựng bởi sinh viên <strong>Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng</strong>.
             </p>
 
