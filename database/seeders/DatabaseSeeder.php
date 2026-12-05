@@ -19,48 +19,141 @@ class DatabaseSeeder extends Seeder
     {
         $matKhau = Hash::make('matkhau123');
 
-        // 1. Tài khoản mẫu đủ 3 vai trò (Admin tạo tài khoản, không tự đăng ký)
+        // 1. Tài khoản mẫu đủ 3 vai trò (Admin tạo tài khoản, không mở tự đăng ký)
         $admin = User::create([
             'ma_so' => 'QT001',
+            'ho' => 'Quản trị viên',
+            'ten_dem_va_ten' => 'Hệ thống',
             'ho_ten' => 'Quản trị viên Hệ thống',
             'email' => 'admin@ued.vn',
+            'email_khoi_phuc' => 'admin.classquiz@ued.vn',
+            'quoc_gia' => 'VN',
+            'mui_gio' => 'Asia/Ho_Chi_Minh',
+            'don_vi' => 'Khoa Toán – Tin, Trường ĐH Sư phạm – ĐH Đà Nẵng',
             'mat_khau' => $matKhau,
             'vai_tro' => 'quan_tri',
+            'hoat_dong' => true,
         ]);
 
         $giangVien = User::create([
             'ma_so' => 'GV001',
+            'ho' => 'Nguyễn',
+            'ten_dem_va_ten' => 'Minh Đức',
             'ho_ten' => 'Giảng viên Khoa Toán - Tin',
             'email' => 'gv@ued.vn',
+            'email_khoi_phuc' => 'gv.toantin@ued.vn',
+            'quoc_gia' => 'VN',
+            'mui_gio' => 'Asia/Ho_Chi_Minh',
+            'don_vi' => 'Khoa Toán – Tin, Trường ĐH Sư phạm – ĐH Đà Nẵng',
             'mat_khau' => $matKhau,
             'vai_tro' => 'giang_vien',
+            'hoat_dong' => true,
+        ]);
+
+        $bao = User::create([
+            'ma_so' => '3120124003',
+            'ho' => 'Lê',
+            'ten_dem_va_ten' => 'Hoàng Bảo',
+            'ho_ten' => 'Lê Hoàng Bảo',
+            'email' => 'bao@ued.vn',
+            'email_khoi_phuc' => 'bao.le@ued.vn',
+            'quoc_gia' => 'VN',
+            'mui_gio' => 'Asia/Ho_Chi_Minh',
+            'don_vi' => 'Lớp 24CNTT, Khoa Toán – Tin',
+            'mat_khau' => $matKhau,
+            'vai_tro' => 'sinh_vien',
+            'hoat_dong' => true,
+        ]);
+
+        $chau = User::create([
+            'ma_so' => '3120124006',
+            'ho' => 'Lê Thị',
+            'ten_dem_va_ten' => 'Xuân Châu',
+            'ho_ten' => 'Lê Thị Xuân Châu',
+            'email' => 'chau@ued.vn',
+            'email_khoi_phuc' => 'chau.xuanchau@ued.vn',
+            'quoc_gia' => 'VN',
+            'mui_gio' => 'Asia/Ho_Chi_Minh',
+            'don_vi' => 'Lớp 24CNTT, Khoa Toán – Tin',
+            'mat_khau' => $matKhau,
+            'vai_tro' => 'sinh_vien',
+            'hoat_dong' => true,
         ]);
 
         $tan = User::create([
             'ma_so' => '3120124027',
+            'ho' => 'Nguyễn',
+            'ten_dem_va_ten' => 'Cảnh Tấn',
             'ho_ten' => 'Nguyễn Cảnh Tấn',
             'email' => 'tan@ued.vn',
+            'email_khoi_phuc' => 'tan.recovery@ued.vn',
+            'quoc_gia' => 'VN',
+            'mui_gio' => 'Asia/Ho_Chi_Minh',
+            'don_vi' => 'Lớp 24CNTT, Khoa Toán – Tin',
             'mat_khau' => $matKhau,
             'vai_tro' => 'sinh_vien',
+            'hoat_dong' => true,
+        ]);
+
+        $thinh = User::create([
+            'ma_so' => '3120222126',
+            'ho' => 'Nguyễn',
+            'ten_dem_va_ten' => 'Tiến Thịnh',
+            'ho_ten' => 'Nguyễn Tiến Thịnh',
+            'email' => 'thinh@ued.vn',
+            'email_khoi_phuc' => 'thinh.nguyen@ued.vn',
+            'quoc_gia' => 'VN',
+            'mui_gio' => 'Asia/Ho_Chi_Minh',
+            'don_vi' => 'Lớp 22CNTT, Khoa Toán – Tin',
+            'mat_khau' => $matKhau,
+            'vai_tro' => 'sinh_vien',
+            'hoat_dong' => true,
         ]);
 
         $lan = User::create([
             'ma_so' => '3120124011',
+            'ho' => 'Nguyễn Thị',
+            'ten_dem_va_ten' => 'Lan',
             'ho_ten' => 'Nguyễn Thị Lan',
             'email' => 'lan@ued.vn',
+            'email_khoi_phuc' => 'lan.nguyen@ued.vn',
+            'quoc_gia' => 'VN',
+            'mui_gio' => 'Asia/Ho_Chi_Minh',
             'mat_khau' => $matKhau,
             'vai_tro' => 'sinh_vien',
+            'hoat_dong' => true,
         ]);
 
         $an = User::create([
             'ma_so' => '3120124012',
+            'ho' => 'Trần Văn',
+            'ten_dem_va_ten' => 'An',
             'ho_ten' => 'Trần Văn An',
             'email' => 'an@ued.vn',
+            'email_khoi_phuc' => 'an.tran@ued.vn',
+            'quoc_gia' => 'VN',
+            'mui_gio' => 'Asia/Ho_Chi_Minh',
             'mat_khau' => $matKhau,
             'vai_tro' => 'sinh_vien',
+            'hoat_dong' => true,
         ]);
 
-        // 2. 10 Học phần bằng Tiếng Việt (khớp cấu trúc menu Header IT-EDU)
+        // Tài khoản bị tạm khóa để kiểm thử từ chối đăng nhập / khôi phục
+        User::create([
+            'ma_so' => 'SV_KHOA',
+            'ho' => 'Tài khoản',
+            'ten_dem_va_ten' => 'Tạm khóa',
+            'ho_ten' => 'Tài khoản Tạm khóa',
+            'email' => 'khoa@ued.vn',
+            'email_khoi_phuc' => 'khoa.tam@ued.vn',
+            'quoc_gia' => 'VN',
+            'mui_gio' => 'Asia/Ho_Chi_Minh',
+            'mat_khau' => $matKhau,
+            'vai_tro' => 'sinh_vien',
+            'hoat_dong' => false,
+        ]);
+
+        // 2. 10 Học phần bằng Tiếng Việt (khớp cấu trúc menu Header ClassQuiz)
         $dsHocPhan = [
             ['IT101', 'Kiến trúc máy tính', 'kien-truc-may-tinh', 'Tổng quan về cấu trúc CPU, bộ nhớ, tập lệnh và tổ chức máy tính.', 3, 1],
             ['IT102', 'Hệ điều hành', 'he-dieu-hanh', 'Tiến trình, luồng, định thời CPU, quản lý bộ nhớ và hệ thống tệp.', 3, 2],
@@ -106,7 +199,7 @@ class DatabaseSeeder extends Seeder
             $mapChuong[$ma] = [$c1, $c2];
         }
 
-        // 3. Tạo ít nhất 36 câu hỏi trắc nghiệm thật (đạt >= 30 dòng thực thể chính)
+        // 3. Tạo 45 câu hỏi trắc nghiệm thật (>= 30 dòng thực thể chính theo yêu cầu đồ án)
         $nganHangMau = [
             // Kiến trúc máy tính (IT101)
             ['IT101', 0, 'mot_dap_an', 'nhan_biet', 'Bộ phận nào trong CPU thực hiện các phép toán số học và logic?', ['ALU (Arithmetic Logic Unit)', 'Control Unit (CU)', 'Thanh ghi MAR', 'Bộ nhớ đệm L3'], [0]],
@@ -126,10 +219,13 @@ class DatabaseSeeder extends Seeder
             ['IT103', 1, 'mot_dap_an', 'nhan_biet', 'Trong Linux, lệnh nào liệt kê chi tiết quyền truy cập tệp và thư mục ẩn?', ['ls -la', 'cd ..', 'pwd', 'touch'], [0]],
             ['IT103', 1, 'nhieu_dap_an', 'van_dung', 'Quy trình chuẩn Git theo nhánh tính năng gồm các bước nào?', ['Tạo nhánh mới từ main', 'Commit thay đổi trên nhánh tính năng', 'Hợp nhất (merge) vào main sau khi kiểm thử', 'Xóa kho lưu trữ cũ mỗi tuần'], [0, 1, 2]],
 
-            // An toàn thông tin (IT104)
+            // An toàn thông tin (IT104) — đủ câu cho xáo đề ngẫu nhiên nhiều lần làm
             ['IT104', 0, 'mot_dap_an', 'nhan_biet', 'Cờ Cookie nào ngăn không cho mã JavaScript đọc được `document.cookie`?', ['HttpOnly', 'Domain', 'Path', 'Max-Age'], [0]],
+            ['IT104', 0, 'mot_dap_an', 'nhan_biet', 'Hàm nào trong PHP dùng để băm mật khẩu an toàn kèm muối ngẫu nhiên (Salt)?', ['password_hash()', 'md5()', 'sha1()', 'base64_encode()'], [0]],
             ['IT104', 0, 'mot_dap_an', 'thong_hieu', 'Biện pháp hiệu quả nhất để chống lỗ hổng SQL Injection trong PHP PDO là gì?', ['Sử dụng Prepared Statement với tham số ràng buộc', 'Chỉ lọc dấu nháy đơn bằng str_replace', 'Ẩn thông báo lỗi bằng @', 'Tắt JavaScript trên trình duyệt'], [0]],
+            ['IT104', 0, 'mot_dap_an', 'thong_hieu', 'Vì sao mã đặt lại mật khẩu lưu trong bảng `password_reset_tokens` phải được băm trước khi lưu?', ['Ngăn kẻ xấu dùng trực tiếp token nếu lộ dữ liệu đọc bảng', 'Giúp tăng tốc độ gửi email SMTP', 'Để rút ngắn chuỗi URL gửi người dùng', 'Thay thế hoàn toàn kiểm tra hết hạn'], [0]],
             ['IT104', 1, 'nhieu_dap_an', 'van_dung', 'Các header bảo mật HTTP nào giúp chống XSS và giả mạo kiểu nội dung?', ['Content-Security-Policy', 'X-Content-Type-Options: nosniff', 'X-Powered-By: PHP', 'Access-Control-Allow-Origin: *'], [0, 1]],
+            ['IT104', 1, 'nhieu_dap_an', 'van_dung', 'Những biện pháp nào giúp bảo vệ luồng Quên mật khẩu an toàn?', ['Trả về thông báo chung không tiết lộ email có tồn tại hay không', 'Token có thời hạn sử dụng ngắn và tự xóa sau khi dùng', 'Hiển thị trực tiếp mật khẩu cũ cho người dùng xem lại', 'Gửi token dạng số 4 chữ số không giới hạn số lần thử'], [0, 1]],
             ['IT104', 1, 'mot_dap_an', 'thong_hieu', 'Mã trạng thái HTTP 403 dùng để biểu thị điều gì?', ['Từ chối truy cập do thiếu quyền hoặc sai mã CSRF', 'Không tìm thấy trang', 'Lỗi cú pháp SQL', 'Chuyển hướng tạm thời'], [0]],
 
             // Lập trình nâng cao (IT105)
@@ -140,9 +236,11 @@ class DatabaseSeeder extends Seeder
 
             // Hệ quản trị CSDL (IT106)
             ['IT106', 0, 'mot_dap_an', 'nhan_biet', 'Mã lỗi MySQL 1451 thường xảy ra khi nào?', ['Xóa hoặc cập nhật bản ghi cha đang bị khóa ngoại tham chiếu', 'Chèn trùng giá trị cột UNIQUE', 'Sai tên bảng CSDL', 'Vượt quá giới hạn ký tự VARCHAR'], [0]],
+            ['IT106', 0, 'mot_dap_an', 'nhan_biet', 'Điều kiện tiên quyết để một bảng đạt dạng chuẩn 3 (3NF) là gì?', ['Đạt 2NF và không có phụ thuộc bắc cầu vào khóa chính', 'Không cần khóa chính', 'Mọi cột đều cho phép giá trị NULL', 'Gộp nhiều bảng thành một bảng duy nhất'], [0]],
             ['IT106', 0, 'mot_dap_an', 'thong_hieu', 'Nhóm lệnh `beginTransaction()`, `commit()`, `rollBack()` dùng để đảm bảo tính chất nào?', ['Tính nguyên tử (Atomicity) của giao dịch', 'Tăng kích thước ổ cứng', 'Tự động sao lưu sang GitHub', 'Mã hóa mật khẩu người dùng'], [0]],
             ['IT106', 1, 'mot_dap_an', 'van_dung', 'Câu lệnh nào đảm bảo trừ tồn kho an toàn khi 2 người mua cùng lúc?', ['UPDATE san_pham SET ton_kho = ton_kho - 1 WHERE id = ? AND ton_kho >= 1', 'SELECT ton_kho rồi sau đó mới UPDATE không có điều kiện WHERE', 'DELETE FROM san_pham rồi INSERT lại', 'Dùng biến session kiểm tra trước'], [0]],
             ['IT106', 1, 'nhieu_dap_an', 'nhan_biet', 'Các ràng buộc toàn vẹn chuẩn trong CSDL quan hệ gồm những gì?', ['PRIMARY KEY', 'FOREIGN KEY', 'UNIQUE và CHECK', 'BORDER-RADIUS'], [0, 1, 2]],
+            ['IT106', 1, 'mot_dap_an', 'thong_hieu', 'Mục đích chính của ràng buộc CHECK trong MySQL / MariaDB là gì?', ['Kiểm tra điều kiện hợp lệ miền giá trị của dữ liệu trước khi lưu', 'Tăng kích thước bộ nhớ đệm query cache', 'Tự động tạo giao diện biểu mẫu HTML', 'Thay thế hoàn toàn khóa ngoại'], [0]],
 
             // Lập trình Python cơ bản (IT107)
             ['IT107', 0, 'mot_dap_an', 'nhan_biet', 'Kiểu dữ liệu nào trong Python là bất biến (immutable)?', ['tuple', 'list', 'dict', 'set'], [0]],
@@ -159,10 +257,14 @@ class DatabaseSeeder extends Seeder
             // Công nghệ số cơ bản (IT109)
             ['IT109', 0, 'mot_dap_an', 'nhan_biet', 'Mô hình điện toán đám mây SaaS viết tắt của cụm từ nào?', ['Software as a Service', 'Storage as a Server', 'Security as a System', 'Script as a Service'], [0]],
             ['IT109', 0, 'mot_dap_an', 'thong_hieu', 'Xác thực hai yếu tố (2FA) giúp tăng cường bảo mật tài khoản bằng cách nào?', ['Yêu cầu thêm lớp xác minh ngoài mật khẩu (OTP, ứng dụng, khóa vật lý)', 'Lưu mật khẩu dạng văn bản thuần', 'Đặt mật khẩu 4 ký tự dễ nhớ', 'Tắt kết nối HTTPS'], [0]],
+            ['IT109', 1, 'mot_dap_an', 'van_dung', 'Hành động nào giúp phòng tránh rủi ro lừa đảo giả mạo (Phishing) hiệu quả nhất?', ['Kiểm tra kỹ tên miền URL chính xác trước khi nhập mật khẩu', 'Nhấp vào mọi liên kết rút gọn nhận qua tin nhắn lạ', 'Dùng chung một mật khẩu cho mọi tài khoản', 'Gửi mã OTP qua chat cho người lạ tự xưng quản trị viên'], [0]],
+            ['IT109', 1, 'nhieu_dap_an', 'nhan_biet', 'Những công cụ nào hỗ trợ lưu trữ và đồng bộ tài liệu đám mây phổ biến?', ['Google Drive', 'Microsoft OneDrive', 'Notepad cục bộ không đồng bộ', 'Máy in nhiệt'], [0, 1]],
 
             // Python phân tích dữ liệu (IT110)
             ['IT110', 0, 'mot_dap_an', 'nhan_biet', 'Thư viện Python nào cung cấp cấu trúc DataFrame để xử lý bảng dữ liệu?', ['Pandas', 'Requests', 'Pygame', 'Tkinter'], [0]],
+            ['IT110', 0, 'mot_dap_an', 'thong_hieu', 'Thư viện NumPy trong Python tối ưu đặc biệt cho cấu trúc dữ liệu nào?', ['Mảng nhiều chiều đồng nhất (ndarray)', 'Cây DOM HTML', 'Tệp cấu hình Apache .htaccess', 'Bảng phân giải tên miền DNS'], [0]],
             ['IT110', 1, 'mot_dap_an', 'thong_hieu', 'Phương thức nào trong Pandas dùng để loại bỏ các dòng chứa giá trị thiếu (NaN)?', ['df.dropna()', 'df.describe()', 'df.head()', 'df.to_csv()'], [0]],
+            ['IT110', 1, 'mot_dap_an', 'van_dung', 'Hàm nào trong Pandas dùng để gom nhóm và tính tổng hợp dữ liệu theo một cột phân loại?', ['df.groupby()', 'df.rename()', 'df.sample()', 'df.drop_duplicates()'], [0]],
         ];
 
         foreach ($nganHangMau as [$maHp, $idxChuong, $loai, $mucDo, $noiDung, $dsLuaChon, $dapAnDung]) {
@@ -205,8 +307,8 @@ class DatabaseSeeder extends Seeder
             'nam_hoc' => '2026-2027',
         ]);
 
-        $lopATTT->sinhViens()->attach([$tan->id, $lan->id, $an->id]);
-        $lopCSDL->sinhViens()->attach([$tan->id, $lan->id]);
+        $lopATTT->sinhViens()->attach([$bao->id, $chau->id, $tan->id, $thinh->id, $lan->id, $an->id]);
+        $lopCSDL->sinhViens()->attach([$chau->id, $tan->id, $lan->id]);
 
         $baiKT = BaiKiemTra::create([
             'lop_id' => $lopATTT->id,
@@ -238,6 +340,40 @@ class DatabaseSeeder extends Seeder
         MaTran::create([
             'bai_kiem_tra_id' => $baiKT->id,
             'chuong_id' => $mapChuong['IT104'][1]->id,
+            'muc_do' => 'van_dung',
+            'so_cau' => 1,
+        ]);
+
+        $baiKTCSDL = BaiKiemTra::create([
+            'lop_id' => $lopCSDL->id,
+            'giang_vien_id' => $giangVien->id,
+            'tieu_de' => 'Luyện tập SQL, Chuẩn hóa 3NF & Giao dịch',
+            'mo_ta' => 'Bài kiểm tra ôn tập học phần Hệ quản trị CSDL theo ma trận chương.',
+            'thoi_gian_phut' => 20,
+            'mo_luc' => now()->subDay(),
+            'dong_luc' => now()->addDays(14),
+            'so_lan_toi_da' => 3,
+            'mat_khau_phong' => 'CSDL2026',
+            'cho_xem_dap_an' => true,
+            'xao_cau' => true,
+            'xao_dap_an' => true,
+        ]);
+
+        MaTran::create([
+            'bai_kiem_tra_id' => $baiKTCSDL->id,
+            'chuong_id' => $mapChuong['IT106'][0]->id,
+            'muc_do' => 'nhan_biet',
+            'so_cau' => 1,
+        ]);
+        MaTran::create([
+            'bai_kiem_tra_id' => $baiKTCSDL->id,
+            'chuong_id' => $mapChuong['IT106'][1]->id,
+            'muc_do' => 'thong_hieu',
+            'so_cau' => 1,
+        ]);
+        MaTran::create([
+            'bai_kiem_tra_id' => $baiKTCSDL->id,
+            'chuong_id' => $mapChuong['IT106'][1]->id,
             'muc_do' => 'van_dung',
             'so_cau' => 1,
         ]);
