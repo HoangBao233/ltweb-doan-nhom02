@@ -228,6 +228,56 @@ function khoiTaoGiaoDienMuot() {
     });
     capNhatHeaderCuon();
 
+    // Hiệu ứng xuất hiện hiện đại khi lướt tới từng phần trên trang chủ
+    const coHeroTrangChu = Boolean(document.querySelector('.gioi-thieu-hero'));
+    if (coHeroTrangChu) {
+        const footerCot = Array.from(document.querySelectorAll('.chan-trang-toi__luoi > div, .chan-trang-toi__day'));
+        footerCot.forEach((el) => {
+            if (!el.hasAttribute('data-xuat-hien')) {
+                el.setAttribute('data-xuat-hien', 'len');
+            }
+        });
+    }
+
+    const phanTuXuatHien = Array.from(document.querySelectorAll('[data-xuat-hien]'));
+    if (phanTuXuatHien.length > 0 && 'IntersectionObserver' in window) {
+        phanTuXuatHien.forEach((el) => el.classList.add('cho-xuat-hien'));
+
+        // Ép trình duyệt tính toán trạng thái ẩn ban đầu trước khi quan sát để không bao giờ bị nuốt animation
+        void document.body.offsetHeight;
+
+        const boQuanSat = new IntersectionObserver(
+            (entries) => {
+                let thuTuTrongDot = 0;
+
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+
+                    const mucTieu = entry.target;
+                    boQuanSat.unobserve(mucTieu);
+
+                    const doTre = Math.min(thuTuTrongDot * 85, 340);
+                    thuTuTrongDot += 1;
+
+                    setTimeout(() => {
+                        requestAnimationFrame(() => {
+                            mucTieu.classList.remove('cho-xuat-hien');
+                            mucTieu.classList.add('da-xuat-hien');
+                        });
+                    }, doTre);
+                });
+            },
+            {
+                threshold: 0.1,
+                rootMargin: '0px 0px -48px 0px',
+            }
+        );
+
+        requestAnimationFrame(() => {
+            phanTuXuatHien.forEach((el) => boQuanSat.observe(el));
+        });
+    }
+
     // Tương tác menu bên trái trang học phần (đóng mở cây mục & thu gọn thanh bên mượt)
     const khungHaiCot = document.getElementById('khung-hoc-phan-2-cot');
     const nutAnThanhBen = document.getElementById('nut-an-thanh-ben');
