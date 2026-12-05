@@ -239,12 +239,16 @@ function khoiTaoGiaoDienMuot() {
         });
     }
 
+    const laTrangGioiThieu = Boolean(document.querySelector('.trang-tinh--gioi-thieu'));
     const phanTuXuatHien = Array.from(document.querySelectorAll('[data-xuat-hien]'));
     if (phanTuXuatHien.length > 0 && 'IntersectionObserver' in window) {
         phanTuXuatHien.forEach((el) => el.classList.add('cho-xuat-hien'));
 
         // Ép trình duyệt tính toán trạng thái ẩn ban đầu trước khi quan sát để không bao giờ bị nuốt animation
         void document.body.offsetHeight;
+
+        const buocTreXuatHien = laTrangGioiThieu ? 95 : 85;
+        const tranTreXuatHien = laTrangGioiThieu ? 1400 : 340;
 
         const boQuanSat = new IntersectionObserver(
             (entries) => {
@@ -256,7 +260,7 @@ function khoiTaoGiaoDienMuot() {
                     const mucTieu = entry.target;
                     boQuanSat.unobserve(mucTieu);
 
-                    const doTre = Math.min(thuTuTrongDot * 85, 340);
+                    const doTre = Math.min(thuTuTrongDot * buocTreXuatHien, tranTreXuatHien);
                     thuTuTrongDot += 1;
 
                     setTimeout(() => {
@@ -268,8 +272,8 @@ function khoiTaoGiaoDienMuot() {
                 });
             },
             {
-                threshold: 0.1,
-                rootMargin: '0px 0px -48px 0px',
+                threshold: laTrangGioiThieu ? 0.02 : 0.1,
+                rootMargin: laTrangGioiThieu ? '0px 0px 0px 0px' : '0px 0px -48px 0px',
             }
         );
 
