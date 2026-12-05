@@ -136,6 +136,214 @@ textarea {
     }
 }
 
+@keyframes heroTruotLen {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+            filter: blur(4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+    }
+
+    @keyframes heroTruotPhai {
+        from {
+            opacity: 0;
+            transform: translateX(42px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+    }
+
+    @keyframes noiNheHero {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-7px);
+        }
+    }
+
+    @keyframes heroSvgPhongTo {
+        from {
+            opacity: 0;
+            transform: scale(0.84);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes heroSvgLuaChon {
+        from {
+            opacity: 0;
+            transform: translateX(-18px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes heroSvgTheNoi {
+        from {
+            opacity: 0;
+            transform: translateY(20px) scale(0.88);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes veDauTich {
+        from {
+            stroke-dashoffset: 24;
+        }
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+
+    .hero-vao {
+        animation: heroTruotLen 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .hero-vao--1 {
+        animation-delay: 0.08s;
+    }
+
+    .hero-vao--2 {
+        animation-delay: 0.2s;
+    }
+
+    .hero-vao--3 {
+        animation-delay: 0.32s;
+    }
+
+    .hero-vao--4 {
+        animation-delay: 0.44s;
+    }
+
+    .hero-vao--5 {
+        animation-delay: 0.56s;
+    }
+
+    .hero-vao--6 {
+        animation-delay: 0.68s;
+    }
+
+    .hero-vao--minh-hoa {
+        animation: heroTruotPhai 0.84s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+    }
+
+    .hero-svg-nen,
+    .hero-svg-khung,
+    .hero-svg-cau-hoi,
+    .hero-svg-lua-chon,
+    .hero-svg-the-noi {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
+    .hero-svg-nen {
+        animation: heroSvgPhongTo 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+    }
+
+    .hero-svg-khung {
+        animation: heroSvgPhongTo 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+    }
+
+    .hero-svg-cau-hoi {
+        animation: heroTruotLen 0.64s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both;
+    }
+
+    .hero-svg-lua-chon--1 {
+        animation: heroSvgLuaChon 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.56s both;
+    }
+
+    .hero-svg-lua-chon--2 {
+        animation: heroSvgLuaChon 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.68s both;
+    }
+
+    .hero-svg-lua-chon--3 {
+        animation: heroSvgLuaChon 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
+    }
+
+    .hero-svg-the-noi {
+        animation: heroSvgTheNoi 0.68s cubic-bezier(0.34, 1.38, 0.64, 1) 0.96s both;
+    }
+
+    .hero-svg-tich {
+        stroke-dasharray: 24;
+        stroke-dashoffset: 24;
+        animation: veDauTich 0.45s var(--ease-muot) 0.88s forwards;
+    }
+
+    .hero-svg-tich--cam {
+        animation-delay: 1.16s;
+    }
+
+    .hero-vao--minh-hoa .svg-hero-quiz {
+        animation: noiNheHero 6s ease-in-out 1.4s infinite;
+    }
+
+    /* Hiệu ứng trượt / xuất hiện khi lướt tới từng phần trên trang chủ */
+    html.js [data-xuat-hien].cho-xuat-hien {
+        opacity: 0;
+        will-change: opacity, transform;
+    }
+
+    html.js [data-xuat-hien="len"].cho-xuat-hien {
+        transform: translateY(36px);
+        filter: blur(4px);
+    }
+
+    html.js [data-xuat-hien="the"].cho-xuat-hien {
+        transform: translateY(44px) scale(0.94);
+    }
+
+    html.js [data-xuat-hien] {
+        transition:
+            opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.76s cubic-bezier(0.16, 1, 0.3, 1),
+            filter 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html.js [data-xuat-hien].da-xuat-hien {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
+        will-change: auto;
+    }
+
+    /* Giữ entrance mượt và phản hồi hover sắc nét cho thẻ học phần */
+    html.js .the-hoc-phan[data-xuat-hien].da-xuat-hien {
+        transition:
+            opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.74s cubic-bezier(0.16, 1, 0.3, 1),
+            box-shadow 0.26s var(--ease-muot),
+            border-color 0.24s var(--ease-muot);
+    }
+
+    html.js .the-hoc-phan[data-xuat-hien].da-xuat-hien:hover,
+    html.js .the-hoc-phan[data-xuat-hien].da-xuat-hien:focus-visible {
+        transform: translateY(-5px);
+        transition-duration: 0.24s;
+    }
+
+    html.js .the-hoc-phan[data-xuat-hien].da-xuat-hien:active {
+        transform: translateY(-1px) scale(0.99);
+        transition-duration: 0.16s;
+    }
+
 html {
     margin: 0;
     padding: 0;
@@ -693,7 +901,7 @@ body {
 .gioi-thieu-hero {
     background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #fff7ed 100%);
     color: var(--chu-chinh);
-    padding: 44px 0 40px;
+    padding: 64px 0 68px;
     border-bottom: 1px solid var(--vien);
 }
 
@@ -2083,7 +2291,7 @@ body {
         scroll-behavior: auto !important;
     }
 
-    *,
+    *:not(.hero-vao):not([class*="hero-svg-"]):not(.svg-hero-quiz):not([data-xuat-hien]),
     *::before,
     *::after {
         transition: none !important;
