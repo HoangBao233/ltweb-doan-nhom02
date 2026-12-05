@@ -13,7 +13,7 @@
     };
 @endphp
 
-<div class="khoi-hoc-phan">
+<div class="khoi-hoc-phan {{ $muc === 'tai-lieu' ? 'khoi-hoc-phan--tai-lieu-muot' : '' }}">
     <div id="khung-hoc-phan-2-cot" class="khung-hoc-phan-2-cot">
         @include('partials.sidebar-mon-hoc', [
             'hocPhan' => $hocPhan,
@@ -38,7 +38,7 @@
                     </nav>
                 </div>
 
-                <div class="dau-hoc-phan">
+                <div class="dau-hoc-phan" @if ($muc === 'tai-lieu') data-xuat-hien="len" @endif>
                     <div>
                         <h1>{{ $hocPhan->ten }}</h1>
                         @if ($hocPhan->giangVien)
@@ -50,13 +50,13 @@
                 <div class="noi-dung-tab">
                     @if ($muc === 'tat-ca' || $muc === 'tai-lieu')
                         <section id="muc-tai-lieu" class="phan-noi-dung-mon">
-                            <h2>Tài liệu môn học</h2>
+                            <h2 @if ($muc === 'tai-lieu') data-xuat-hien="len" @endif>Tài liệu môn học</h2>
                             @if ($hocPhan->chuongs->isEmpty())
-                                <div class="hop-trong">Hiện chưa có chương tài liệu nào cho học phần này.</div>
+                                <div class="hop-trong" @if ($muc === 'tai-lieu') data-xuat-hien="the" @endif>Hiện chưa có chương tài liệu nào cho học phần này.</div>
                             @else
                                 <ul class="danh-sach-chuong">
                                     @foreach ($hocPhan->chuongs as $chuong)
-                                        <li id="chuong-{{ $chuong->id }}" class="item-chuong-boc">
+                                        <li id="chuong-{{ $chuong->id }}" class="item-chuong-boc" @if ($muc === 'tai-lieu') data-xuat-hien="the" @endif>
                                             <a
                                                 href="{{ route('hoc-phan.chuong', ['slug' => $hocPhan->slug, 'thuTu' => $chuong->thu_tu]) }}"
                                                 class="item-chuong item-chuong--link"

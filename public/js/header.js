@@ -239,7 +239,9 @@ function khoiTaoGiaoDienMuot() {
         });
     }
 
-    const laTrangGioiThieu = Boolean(document.querySelector('.trang-tinh--gioi-thieu'));
+    const laTrangGioiThieu = Boolean(
+        document.querySelector('.trang-tinh--gioi-thieu, .trang-tinh--hieu-ung, .khoi-hoc-phan--tai-lieu-muot')
+    );
     const phanTuXuatHien = Array.from(document.querySelectorAll('[data-xuat-hien]'));
     if (phanTuXuatHien.length > 0 && 'IntersectionObserver' in window) {
         phanTuXuatHien.forEach((el) => el.classList.add('cho-xuat-hien'));
