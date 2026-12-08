@@ -377,5 +377,7 @@ class DatabaseSeeder extends Seeder
             'muc_do' => 'van_dung',
             'so_cau' => 1,
         ]);
+
+        $this->call(ThongKeMauSeeder::class);
     }
 }

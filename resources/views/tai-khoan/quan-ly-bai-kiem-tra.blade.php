@@ -4,8 +4,9 @@
 
 @section('content')
 <div class="khung-chinh khoi-tai-khoan">
-    <div class="dau-muc-tai-khoan">
+    <div class="dau-muc-thong-ke">
         <h1>Quản lý bài kiểm tra</h1>
+        <a href="{{ route('tai-khoan.thong-ke') }}" class="nut-chinh-cam">Thống kê &amp; Phổ điểm</a>
     </div>
 
     @if ($dsBaiKiemTra->isEmpty())
@@ -39,7 +40,10 @@
                             <td>{{ $bkt->mo_luc->format('d/m/Y, h:i A') }} – {{ $bkt->dong_luc->format('d/m/Y, h:i A') }}</td>
                             <td>{{ $bkt->bai_lams_count }}</td>
                             <td>
-                                <a href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}" class="nut-phu-nho">Vào phòng thi</a>
+                                <div class="cum-nut-bang">
+                                    <a href="{{ route('tai-khoan.thong-ke.bai-kiem-tra', $bkt->id) }}" class="nut-chinh-cam nut-nho">Phân tích &amp; CSV</a>
+                                    <a href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}" class="nut-phu-nho">Vào phòng thi</a>
+                                </div>
                             </td>
                         </tr>
                     @endforeach
