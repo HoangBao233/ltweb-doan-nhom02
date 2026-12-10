@@ -41,6 +41,9 @@ class BaiKiemTraTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $baiKT = BaiKiemTra::firstOrFail();
         $tan = User::where('email', 'tan@ued.vn')->firstOrFail();
+        $soBaiLamBanDau = BaiLam::where('bai_kiem_tra_id', $baiKT->id)
+            ->where('sinh_vien_id', $tan->id)
+            ->count();
 
         $this->actingAs($tan)
             ->get('/bai-kiem-tra/' . $baiKT->id)
@@ -60,18 +63,24 @@ class BaiKiemTraTest extends TestCase
             ->assertRedirect('/bai-kiem-tra/' . $baiKT->id)
             ->assertSessionHasErrors('mat_khau_phong');
 
-        $this->assertDatabaseCount('bai_lam', 0);
+        $this->assertSame(
+            $soBaiLamBanDau,
+            BaiLam::where('bai_kiem_tra_id', $baiKT->id)->where('sinh_vien_id', $tan->id)->count()
+        );
 
         $resBatDau = $this->actingAs($tan)
             ->post('/bai-kiem-tra/' . $baiKT->id . '/bat-dau', [
                 'mat_khau_phong' => 'ATTT2026',
             ]);
 
-        $baiLam = BaiLam::firstOrFail();
+        $baiLam = BaiLam::where('bai_kiem_tra_id', $baiKT->id)
+            ->where('sinh_vien_id', $tan->id)
+            ->orderByDesc('id')
+            ->firstOrFail();
         $resBatDau->assertRedirect('/bai-lam/' . $baiLam->id);
 
         $this->assertSame('dang_lam', $baiLam->trang_thai);
-        $this->assertSame(1, $baiLam->lan_thu);
+        $this->assertSame($soBaiLamBanDau + 1, $baiLam->lan_thu);
         $this->assertCount(3, $baiLam->chiTiets);
 
         $thuTuLanMot = $baiLam->chiTiets->pluck('thu_tu_lua_chon', 'cau_hoi_id')->all();
@@ -97,7 +106,11 @@ class BaiKiemTraTest extends TestCase
             'mat_khau_phong' => 'ATTT2026',
         ]);
 
-        $baiLam = BaiLam::with('chiTiets.cauHoi.luaChons')->firstOrFail();
+        $baiLam = BaiLam::with('chiTiets.cauHoi.luaChons')
+            ->where('bai_kiem_tra_id', $baiKT->id)
+            ->where('sinh_vien_id', $tan->id)
+            ->orderByDesc('id')
+            ->firstOrFail();
 
         // Sinh viên khác không thể lưu hoặc nộp bài của bạn
         $this->actingAs($lan)
@@ -159,7 +172,10 @@ class BaiKiemTraTest extends TestCase
             'mat_khau_phong' => 'ATTT2026',
         ]);
 
-        $baiLam = BaiLam::firstOrFail();
+        $baiLam = BaiLam::where('bai_kiem_tra_id', $baiKT->id)
+            ->where('sinh_vien_id', $tan->id)
+            ->orderByDesc('id')
+            ->firstOrFail();
 
         DB::table('bai_lam')
             ->where('id', $baiLam->id)
