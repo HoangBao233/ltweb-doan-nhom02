@@ -107,8 +107,8 @@
             </div>
 
             <div class="nhom-truong" data-nhom-loai-tl="bai_giang" @if ($loaiHienTai !== 'bai_giang') hidden @endif>
-                <label for="noi_dung">Nội dung ghi chú bài giảng</label>
-                <textarea id="noi_dung" name="noi_dung" rows="4" class="o-nhap" placeholder="Nhập nội dung kiến thức trọng tâm của chương...">{{ old('noi_dung') }}</textarea>
+                <label for="noi_dung">Nội dung ghi chú</label>
+                <textarea id="noi_dung" name="noi_dung" rows="4" class="o-nhap" placeholder="Nhập nội dung">{{ old('noi_dung') }}</textarea>
             </div>
 
             <div class="nhom-truong">
