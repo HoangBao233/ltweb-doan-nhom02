@@ -16,20 +16,17 @@ class HomeController extends Controller
         $tuKhoa = $request->query('q');
         $tuKhoa = is_string($tuKhoa) ? trim($tuKhoa) : '';
 
-        $query = HocPhan::query()
+        $dsHocPhan = HocPhan::query()
             ->withCount('chuongs')
-            ->orderBy('thu_tu');
+            ->orderBy('thu_tu')
+            ->get();
 
         if ($tuKhoa !== '') {
-            $safeLike = '%' . addcslashes($tuKhoa, '%_\\') . '%';
-            $query->where(function ($q) use ($safeLike): void {
-                $q->where('ten', 'like', $safeLike)
-                  ->orWhere('ma_hp', 'like', $safeLike)
-                  ->orWhere('mo_ta', 'like', $safeLike);
-            });
+            $dsHocPhan = $dsHocPhan
+                ->filter(fn (HocPhan $hp): bool => $hp->khopTuKhoa($tuKhoa, true))
+                ->values();
         }
 
-        $dsHocPhan = $query->get();
         $tongCauHoi = CauHoi::count();
         $tongBaiKiemTra = BaiKiemTra::count();
 

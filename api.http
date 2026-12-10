@@ -1,23 +1,83 @@
-# api.http — Kiểm thử REST API trên Laravel (LTW11: Thi trắc nghiệm trực tuyến)
+# api.http — Kiểm thử REST API trên Laravel (LTW11: ClassQuiz — Thi trắc nghiệm trực tuyến)
 # Mở bằng VS Code extension REST Client, chọn @goc phù hợp:
 @goc = http://127.0.0.1:8000
-# Nếu chạy qua Apache XAMPP:
+# Nếu chạy qua Apache XAMPP, đổi dòng trên thành:
 # @goc = http://localhost/ltweb-doan-nhom02
 
-### 1. Lấy danh sách toàn bộ học phần → 200 JSON
+### 1. Danh sách học phần (GET /api/hoc-phan) -> 200 OK
 GET {{goc}}/api/hoc-phan
+Accept: application/json
 
-### 2. Tìm kiếm học phần theo từ khóa → 200 JSON
-GET {{goc}}/api/hoc-phan?q=Python
+### 2. Tìm kiếm học phần có dấu và không dấu -> 200 OK (hệ điều hành / he dieu hanh)
+GET {{goc}}/api/hoc-phan?q=he%20dieu%20hanh
+Accept: application/json
 
-### 3. Xem chi tiết một học phần kèm danh sách chương → 200 JSON
-GET {{goc}}/api/hoc-phan/4
+### 3. Chi tiết học phần hợp lệ + các chương và bài kiểm tra công bố -> 200 OK
+GET {{goc}}/api/hoc-phan/1
+Accept: application/json
 
-### 4. Học phần không tồn tại → 404 JSON
-GET {{goc}}/api/hoc-phan/999999
-
-### 5. ID học phần không hợp lệ → 400 JSON
+### 4. ID học phần không phải số -> 400 Bad Request
 GET {{goc}}/api/hoc-phan/abc
+Accept: application/json
 
-### 6. Kiểm tra truy cập GET /dang-xuat → 405 Method Not Allowed (Allow: POST)
+### 5. ID học phần không tồn tại -> 404 Not Found
+GET {{goc}}/api/hoc-phan/999999
+Accept: application/json
+
+### 6. Tạo học phần mới chưa đăng nhập -> 401 Unauthorized
+POST {{goc}}/api/hoc-phan
+Accept: application/json
+Content-Type: application/json
+
+{
+  "ma_hp": "IT9999",
+  "ten": "Học phần kiểm thử API"
+}
+
+### 7. Tạo học phần bằng tài khoản Sinh viên (bao@ued.vn:matkhau123) -> 403 Forbidden
+POST {{goc}}/api/hoc-phan
+Accept: application/json
+Content-Type: application/json
+Authorization: Basic YmFvQHVlZC52bjptYXRraGF1MTIz
+
+{
+  "ma_hp": "IT9999",
+  "ten": "Học phần không đủ quyền"
+}
+
+### 8. Tạo học phần với dữ liệu thiếu/sai định dạng (admin@ued.vn:matkhau123) -> 422 Unprocessable Content
+POST {{goc}}/api/hoc-phan
+Accept: application/json
+Content-Type: application/json
+Authorization: Basic YWRtaW5AdWVkLnZuOm1hdGtoYXUxMjM=
+
+{
+  "ma_hp": "",
+  "ten": ""
+}
+
+### 9. Tạo học phần mới hợp lệ (admin@ued.vn:matkhau123) -> 201 Created
+POST {{goc}}/api/hoc-phan
+Accept: application/json
+Content-Type: application/json
+Authorization: Basic YWRtaW5AdWVkLnZuOm1hdGtoYXUxMjM=
+
+{
+  "ma_hp": "IT9901",
+  "ten": "Kiểm thử API ClassQuiz",
+  "mo_ta": "Học phần tạo qua REST API để minh họa POST và DELETE.",
+  "thu_tu": 99
+}
+
+### 10. Xóa học phần đang có chương con (#1) -> 409 Conflict
+DELETE {{goc}}/api/hoc-phan/1
+Accept: application/json
+Authorization: Basic YWRtaW5AdWVkLnZuOm1hdGtoYXUxMjM=
+
+### 11. Xóa học phần vừa tạo (thay ID tương ứng phản hồi bước 9) -> 200 OK
+DELETE {{goc}}/api/hoc-phan/7
+Accept: application/json
+Authorization: Basic YWRtaW5AdWVkLnZuOm1hdGtoYXUxMjM=
+
+### 12. Truy cập GET /dang-xuat -> 405 Method Not Allowed (Allow: POST)
 GET {{goc}}/dang-xuat

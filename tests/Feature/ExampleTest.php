@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\HocPhan;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -130,5 +131,57 @@ class ExampleTest extends TestCase
         $this->get('/api/hoc-phan?q=Python')->assertStatus(200)->assertJsonStructure(['du_lieu']);
         $this->get('/api/hoc-phan/abc')->assertStatus(400);
         $this->get('/api/hoc-phan/999999')->assertStatus(404);
+    }
+
+    public function test_tim_kiem_hoc_phan_co_dau_va_khong_dau(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->get('/?q=he+dieu+hanh')
+            ->assertStatus(200)
+            ->assertSee('Hệ điều hành');
+
+        $this->getJson('/api/hoc-phan?q=he+dieu+hanh')
+            ->assertStatus(200)
+            ->assertJsonFragment(['ma_hp' => 'IT102']);
+    }
+
+    public function test_api_hoc_phan_them_va_xoa_phan_quyen(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->postJson('/api/hoc-phan', [
+            'ma_hp' => 'IT9901',
+            'ten' => 'Học phần kiểm thử',
+        ])->assertStatus(401);
+
+        $sinhVienHeaders = ['Authorization' => 'Basic ' . base64_encode('bao@ued.vn:matkhau123')];
+        $this->postJson('/api/hoc-phan', [
+            'ma_hp' => 'IT9901',
+            'ten' => 'Học phần kiểm thử',
+        ], $sinhVienHeaders)->assertStatus(403);
+
+        $adminHeaders = ['Authorization' => 'Basic ' . base64_encode('admin@ued.vn:matkhau123')];
+        $this->postJson('/api/hoc-phan', [
+            'ma_hp' => '',
+            'ten' => '',
+        ], $adminHeaders)->assertStatus(422);
+
+        $createResponse = $this->postJson('/api/hoc-phan', [
+            'ma_hp' => 'IT9901',
+            'ten' => 'Kiểm thử API ClassQuiz',
+            'mo_ta' => 'Kiểm thử thêm/xóa qua API',
+            'thu_tu' => 99,
+        ], $adminHeaders);
+
+        $createResponse->assertStatus(201)->assertJsonPath('du_lieu.ma_hp', 'IT9901');
+        $newId = $createResponse->json('du_lieu.id');
+        $this->assertDatabaseHas('hoc_phan', ['id' => $newId, 'ma_hp' => 'IT9901']);
+
+        $hocPhanCoChuongId = HocPhan::has('chuongs')->value('id');
+        $this->deleteJson('/api/hoc-phan/' . $hocPhanCoChuongId, [], $adminHeaders)->assertStatus(409);
+
+        $this->deleteJson('/api/hoc-phan/' . $newId, [], $adminHeaders)->assertStatus(200);
+        $this->assertDatabaseMissing('hoc_phan', ['id' => $newId]);
     }
 }

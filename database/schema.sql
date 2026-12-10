@@ -2,7 +2,7 @@
 -- Học phần: Thiết kế và Lập trình Web — Học kỳ 1, năm học 2026–2027 (Khoa Toán – Tin, ĐH Sư phạm – ĐH Đà Nẵng)
 -- Phụ trách thiết kế & chuẩn hóa CSDL: Lê Thị Xuân Châu (MSSV: 3120124006)
 -- Chú ý: Tệp này đồng bộ hoàn toàn với Laravel Migrations (database/migrations/).
---       Bao gồm 13 bảng nghiệp vụ (yêu cầu >= 8 bảng), đầy đủ quan hệ 1-n và n-n,
+--       Bao gồm 14 bảng nghiệp vụ (yêu cầu >= 8 bảng), đầy đủ quan hệ 1-n và n-n,
 --       khóa chính, khóa ngoại, UNIQUE, CHECK và chỉ mục tối ưu.
 
 SET NAMES utf8mb4;
@@ -263,6 +263,28 @@ CREATE TABLE chi_tiet_bai_lam (
   CONSTRAINT fk_ctbl_bai_lam FOREIGN KEY (bai_lam_id) REFERENCES bai_lam(id) ON DELETE CASCADE,
   CONSTRAINT fk_ctbl_cau_hoi FOREIGN KEY (cau_hoi_id) REFERENCES cau_hoi(id),
   CONSTRAINT chk_ctbl_thu_tu_cau CHECK (thu_tu_cau >= 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 14. BẢNG TÀI LIỆU MÔN HỌC (tai_lieu)
+-- Lưu slide, tệp đính kèm, liên kết tham khảo hoặc bài giảng ghi chú theo từng chương.
+-- ============================================================================
+CREATE TABLE tai_lieu (
+  id                     BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  chuong_id              BIGINT UNSIGNED NOT NULL,
+  giang_vien_id          BIGINT UNSIGNED NOT NULL,
+  tieu_de                VARCHAR(200) NOT NULL,
+  loai                   ENUM('tep', 'lien_ket', 'bai_giang') NOT NULL DEFAULT 'tep',
+  mo_ta                  TEXT NULL,
+  duong_dan_tep          VARCHAR(255) NULL,
+  ten_tep_goc            VARCHAR(200) NULL,
+  dung_luong             INT UNSIGNED NULL,
+  lien_ket               VARCHAR(500) NULL,
+  noi_dung               TEXT NULL,
+  created_at             TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at             TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_tai_lieu_chuong FOREIGN KEY (chuong_id) REFERENCES chuong(id) ON DELETE CASCADE,
+  CONSTRAINT fk_tai_lieu_gv FOREIGN KEY (giang_vien_id) REFERENCES nguoi_dung(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
