@@ -112,8 +112,8 @@
             </div>
 
             <div class="nhom-truong">
-                <label for="mo_ta">Mô tả ngắn (không bắt buộc)</label>
-                <input id="mo_ta" name="mo_ta" type="text" value="{{ old('mo_ta') }}" class="o-nhap" placeholder="Ghi chú thêm cho sinh viên...">
+                <label for="mo_ta">Mô tả</label>
+                <input id="mo_ta" name="mo_ta" type="text" value="{{ old('mo_ta') }}" class="o-nhap" placeholder="Nhập mô tả">
             </div>
 
             <div class="hang-nut-luu">
