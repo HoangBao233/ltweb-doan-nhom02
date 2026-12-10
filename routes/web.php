@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BaiKiemTraController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\TaiKhoanController;
+use App\Http\Controllers\ThongKeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('trang-chu');
@@ -68,6 +69,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/tai-khoan/quan-ly-bai-kiem-tra', [TaiKhoanController::class, 'quanLyBaiKiemTra'])
         ->middleware('role:giang_vien,quan_tri')
         ->name('tai-khoan.quan-ly-bai-kiem-tra');
+    Route::get('/tai-khoan/thong-ke', [ThongKeController::class, 'tongQuan'])
+        ->middleware('role:giang_vien,quan_tri')
+        ->name('tai-khoan.thong-ke');
+    Route::get('/tai-khoan/bai-kiem-tra/{baiKiemTra}/thong-ke', [ThongKeController::class, 'chiTietBaiKiemTra'])
+        ->whereNumber('baiKiemTra')
+        ->middleware('role:giang_vien,quan_tri')
+        ->name('tai-khoan.thong-ke.bai-kiem-tra');
+    Route::get('/tai-khoan/bai-kiem-tra/{baiKiemTra}/xuat-csv', [ThongKeController::class, 'xuatBangDiemCsv'])
+        ->whereNumber('baiKiemTra')
+        ->middleware('role:giang_vien,quan_tri')
+        ->name('tai-khoan.thong-ke.xuat-csv');
     Route::get('/tai-khoan/quan-tri', [TaiKhoanController::class, 'quanTri'])
         ->middleware('role:quan_tri')
         ->name('tai-khoan.quan-tri');
