@@ -6,11 +6,7 @@
 <div class="khung-chinh khoi-tai-khoan trang-tinh--hieu-ung">
     <div class="dau-muc-thong-ke" data-xuat-hien="len">
         <div>
-            <span class="nhan-chuyen-muc-nho">Phân tích khảo thí · LTW11</span>
             <h1>Thống kê &amp; Phổ điểm lớp học</h1>
-            <p class="mo-ta-dau-muc">
-                Tổng hợp kết quả làm bài, phân bố điểm số và xu hướng dự thi theo khoảng ngày (truy vấn trực tiếp bằng <code>GROUP BY</code>).
-            </p>
         </div>
         <div class="cum-nut-dau-muc">
             <a href="{{ route('tai-khoan.quan-ly-bai-kiem-tra') }}" class="nut-phu-nho">Danh sách bài kiểm tra</a>
@@ -67,7 +63,6 @@
             <div class="hop-bieu-do-tk__dau">
                 <div>
                     <h2 id="tieu-de-pho-diem">Biểu đồ phân bố phổ điểm</h2>
-                    <p>Phân nhóm kết quả theo 5 ngưỡng đánh giá học lực</p>
                 </div>
             </div>
             <div class="khung-canvas-bieu-do">
@@ -109,7 +104,6 @@
         <div class="dau-bang-thong-ke">
             <div>
                 <h2 id="tieu-de-ds-bai-tk">Thống kê theo từng bài kiểm tra</h2>
-                <p class="mo-ta-nho">Chọn một bài kiểm tra để xem phân tích tỷ lệ đúng từng câu, phương án nhiễu và tải bảng điểm CSV.</p>
             </div>
         </div>
 
