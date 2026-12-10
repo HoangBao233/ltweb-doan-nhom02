@@ -26,4 +26,9 @@ class Chuong extends Model
     {
         return $this->hasMany(CauHoi::class, 'chuong_id');
     }
+
+    public function taiLieus(): HasMany
+    {
+        return $this->hasMany(TaiLieu::class, 'chuong_id')->orderByDesc('created_at');
+    }
 }

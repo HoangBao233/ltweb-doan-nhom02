@@ -88,12 +88,9 @@ class TaiKhoanController extends Controller
             'ho' => ['required', 'string', 'min:1', 'max:60'],
             'ten_dem_va_ten' => ['required', 'string', 'min:1', 'max:100'],
             'email_khoi_phuc' => ['nullable', 'email', 'max:191'],
-            'so_dien_thoai' => ['nullable', 'string', 'max:20'],
             'tinh_thanh' => ['nullable', 'string', 'max:120'],
             'quoc_gia' => ['nullable', 'string', Rule::in($dsMaQuocGia)],
             'mui_gio' => ['nullable', 'string', Rule::in($dsMaMuiGio)],
-            'don_vi' => ['nullable', 'string', 'max:150'],
-            'lien_ket_ca_nhan' => ['nullable', 'url', 'max:255'],
             'mo_ta' => ['nullable', 'string', 'max:1000'],
             'anh_dai_dien' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'xoa_anh_dai_dien' => ['nullable', 'boolean'],
@@ -101,7 +98,6 @@ class TaiKhoanController extends Controller
             'ho.required' => 'Vui lòng nhập Họ.',
             'ten_dem_va_ten.required' => 'Vui lòng nhập Tên đệm và tên.',
             'email_khoi_phuc.email' => 'Địa chỉ thư điện tử không đúng định dạng.',
-            'lien_ket_ca_nhan.url' => 'Liên kết cá nhân phải là URL hợp lệ (bắt đầu bằng https:// hoặc http://).',
             'anh_dai_dien.image' => 'Tệp tải lên phải là hình ảnh.',
             'anh_dai_dien.mimes' => 'Chỉ hỗ trợ ảnh định dạng JPG, JPEG, PNG hoặc WEBP.',
             'anh_dai_dien.max' => 'Kích thước ảnh tối đa 2MB.',
@@ -117,12 +113,9 @@ class TaiKhoanController extends Controller
         $user->email_khoi_phuc = filled($duLieu['email_khoi_phuc'] ?? null)
             ? mb_strtolower(trim((string) $duLieu['email_khoi_phuc']))
             : null;
-        $user->so_dien_thoai = filled($duLieu['so_dien_thoai'] ?? null) ? trim((string) $duLieu['so_dien_thoai']) : null;
         $user->tinh_thanh = filled($duLieu['tinh_thanh'] ?? null) ? trim((string) $duLieu['tinh_thanh']) : null;
         $user->quoc_gia = $duLieu['quoc_gia'] ?? 'VN';
         $user->mui_gio = $duLieu['mui_gio'] ?? 'Asia/Ho_Chi_Minh';
-        $user->don_vi = filled($duLieu['don_vi'] ?? null) ? trim((string) $duLieu['don_vi']) : null;
-        $user->lien_ket_ca_nhan = filled($duLieu['lien_ket_ca_nhan'] ?? null) ? trim((string) $duLieu['lien_ket_ca_nhan']) : null;
         $user->mo_ta = filled($duLieu['mo_ta'] ?? null) ? trim((string) $duLieu['mo_ta']) : null;
 
         if ($request->boolean('xoa_anh_dai_dien')) {

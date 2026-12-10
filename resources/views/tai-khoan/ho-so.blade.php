@@ -53,30 +53,14 @@
                 <span>Quốc gia</span>
                 <strong>{{ $tenQuocGia }}</strong>
             </div>
-            <div class="o-thong-tin-ho-so">
-                <span>Số điện thoại</span>
-                <strong>{{ $user->so_dien_thoai ?: '—' }}</strong>
-            </div>
-            <div class="o-thong-tin-ho-so">
-                <span>Đơn vị / Khoa</span>
-                <strong>{{ $user->don_vi ?: '—' }}</strong>
-            </div>
         </div>
 
-        @if ($user->mo_ta || $user->lien_ket_ca_nhan)
+        @if ($user->mo_ta)
             <div class="mo-ta-ho-so">
-                @if ($user->mo_ta)
-                    <div class="mo-ta-ho-so__doan">
-                        <span>Mô tả</span>
-                        <p>{{ $user->mo_ta }}</p>
-                    </div>
-                @endif
-                @if ($user->lien_ket_ca_nhan)
-                    <div class="mo-ta-ho-so__lien-ket">
-                        <span>Liên kết cá nhân:</span>
-                        <a href="{{ $user->lien_ket_ca_nhan }}" target="_blank" rel="noopener noreferrer">{{ $user->lien_ket_ca_nhan }}</a>
-                    </div>
-                @endif
+                <div class="mo-ta-ho-so__doan">
+                    <span>Mô tả</span>
+                    <p>{{ $user->mo_ta }}</p>
+                </div>
             </div>
         @endif
     </section>

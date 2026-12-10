@@ -3,7 +3,10 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BaiKiemTraController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NganHangCauHoiController;
+use App\Http\Controllers\QuanLyBaiKiemTraController;
 use App\Http\Controllers\TaiKhoanController;
+use App\Http\Controllers\TaiLieuController;
 use App\Http\Controllers\ThongKeController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +15,9 @@ Route::get('/hoc-phan/{slug}', [HomeController::class, 'hocPhan'])->name('hoc-ph
 Route::get('/hoc-phan/{slug}/tai-lieu/chuong-{thuTu}', [HomeController::class, 'chuong'])
     ->whereNumber('thuTu')
     ->name('hoc-phan.chuong');
+Route::get('/tai-lieu/{taiLieu}/tai-ve', [TaiLieuController::class, 'taiVe'])
+    ->whereNumber('taiLieu')
+    ->name('tai-lieu.tai-ve');
 Route::view('/ve-chung-toi', 've-chung-toi')->name('ve-chung-toi');
 Route::view('/dieu-khoan', 'dieu-khoan')->name('dieu-khoan');
 Route::view('/chinh-sach-bao-mat', 'chinh-sach-bao-mat')->name('chinh-sach-bao-mat');
@@ -83,4 +89,46 @@ Route::middleware('auth')->group(function () {
     Route::get('/tai-khoan/quan-tri', [TaiKhoanController::class, 'quanTri'])
         ->middleware('role:quan_tri')
         ->name('tai-khoan.quan-tri');
+
+    // Khu vực giảng dạy (Giảng viên & Quản trị viên): Ngân hàng câu hỏi, Nhập CSV, Tạo đề ma trận, Tài liệu
+    Route::middleware('role:giang_vien,quan_tri')->group(function () {
+        Route::get('/tai-khoan/ngan-hang-cau-hoi', [NganHangCauHoiController::class, 'index'])
+            ->name('giang-vien.cau-hoi.index');
+        Route::get('/tai-khoan/ngan-hang-cau-hoi/tao', [NganHangCauHoiController::class, 'create'])
+            ->name('giang-vien.cau-hoi.create');
+        Route::post('/tai-khoan/ngan-hang-cau-hoi', [NganHangCauHoiController::class, 'store'])
+            ->name('giang-vien.cau-hoi.store');
+        Route::get('/tai-khoan/ngan-hang-cau-hoi/{cauHoi}/sua', [NganHangCauHoiController::class, 'edit'])
+            ->whereNumber('cauHoi')
+            ->name('giang-vien.cau-hoi.edit');
+        Route::put('/tai-khoan/ngan-hang-cau-hoi/{cauHoi}', [NganHangCauHoiController::class, 'update'])
+            ->whereNumber('cauHoi')
+            ->name('giang-vien.cau-hoi.update');
+        Route::delete('/tai-khoan/ngan-hang-cau-hoi/{cauHoi}', [NganHangCauHoiController::class, 'destroy'])
+            ->whereNumber('cauHoi')
+            ->name('giang-vien.cau-hoi.destroy');
+        Route::get('/tai-khoan/ngan-hang-cau-hoi/mau-csv', [NganHangCauHoiController::class, 'mauCsv'])
+            ->name('giang-vien.cau-hoi.mau-csv');
+        Route::post('/tai-khoan/ngan-hang-cau-hoi/nhap-csv', [NganHangCauHoiController::class, 'nhapCsv'])
+            ->name('giang-vien.cau-hoi.nhap-csv');
+
+        Route::get('/tai-khoan/bai-kiem-tra/tao', [QuanLyBaiKiemTraController::class, 'create'])
+            ->name('giang-vien.bai-kiem-tra.create');
+        Route::post('/tai-khoan/bai-kiem-tra', [QuanLyBaiKiemTraController::class, 'store'])
+            ->name('giang-vien.bai-kiem-tra.store');
+        Route::get('/tai-khoan/bai-kiem-tra/{baiKiemTra}/sua', [QuanLyBaiKiemTraController::class, 'edit'])
+            ->whereNumber('baiKiemTra')
+            ->name('giang-vien.bai-kiem-tra.edit');
+        Route::put('/tai-khoan/bai-kiem-tra/{baiKiemTra}', [QuanLyBaiKiemTraController::class, 'update'])
+            ->whereNumber('baiKiemTra')
+            ->name('giang-vien.bai-kiem-tra.update');
+
+        Route::get('/tai-khoan/tai-lieu', [TaiLieuController::class, 'index'])
+            ->name('giang-vien.tai-lieu.index');
+        Route::post('/tai-khoan/tai-lieu', [TaiLieuController::class, 'store'])
+            ->name('giang-vien.tai-lieu.store');
+        Route::delete('/tai-khoan/tai-lieu/{taiLieu}', [TaiLieuController::class, 'destroy'])
+            ->whereNumber('taiLieu')
+            ->name('giang-vien.tai-lieu.destroy');
+    });
 });

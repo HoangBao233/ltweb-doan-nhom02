@@ -102,6 +102,14 @@ class TaiKhoanTest extends TestCase
             ->assertSee('Việt Nam')
             ->assertSee('Nhật Bản')
             ->assertSee('Thay đổi ảnh người dùng')
+            ->assertSee('placeholder="Nhập họ"', false)
+            ->assertSee('placeholder="Nhập tên đệm và tên"', false)
+            ->assertSee('placeholder="Nhập địa chỉ thư điện tử"', false)
+            ->assertSee('placeholder="Nhập Tỉnh / Thành phố"', false)
+            ->assertDontSee('Số điện thoại')
+            ->assertDontSee('Đơn vị / Khoa')
+            ->assertDontSee('Liên kết cá nhân')
+            ->assertDontSee('Dùng để nhận mã xác nhận khi quên mật khẩu hoặc thông báo học tập.')
             ->assertDontSee('Cài đặt tài khoản')
             ->assertDontSee('Quản lý tên hiển thị và bảo mật mật khẩu đăng nhập')
             ->assertDontSee('mat_khau_hien_tai');
@@ -116,6 +124,17 @@ class TaiKhoanTest extends TestCase
             ->assertSee('nhan_thong_bao_email')
             ->assertDontSee('ten_dem_va_ten');
 
+        $dsMuiGio = config('quoc-gia.mui_gio', []);
+        $hopLeIana = array_flip(\DateTimeZone::listIdentifiers());
+        $cacMocUtc = [];
+        foreach ($dsMuiGio as $maTz => $nhan) {
+            $this->assertArrayHasKey($maTz, $hopLeIana);
+            preg_match('/^\(UTC[+-]\d{2}:\d{2}\)/', $nhan, $khop);
+            $this->assertNotEmpty($khop, "Múi giờ {$maTz} thiếu tiền tố (UTC±HH:MM).");
+            $this->assertArrayNotHasKey($khop[0], $cacMocUtc, "Bị trùng múi giờ {$khop[0]}.");
+            $cacMocUtc[$khop[0]] = true;
+        }
+
         $anhPng1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         $anhGia = UploadedFile::fake()->createWithContent('avatar-tan.png', $anhPng1x1);
 
@@ -127,9 +146,6 @@ class TaiKhoanTest extends TestCase
                 'tinh_thanh' => 'TP. Đà Nẵng',
                 'quoc_gia' => 'VN',
                 'mui_gio' => 'Asia/Ho_Chi_Minh',
-                'so_dien_thoai' => '0905123456',
-                'don_vi' => 'Khoa Toán - Tin, ĐH Sư phạm Đà Nẵng',
-                'lien_ket_ca_nhan' => 'https://github.com/HoangBao233',
                 'mo_ta' => 'Sinh viên năm 3 ngành CNTT.',
                 'anh_dai_dien' => $anhGia,
             ])

@@ -71,25 +71,68 @@
                     <section class="muc-tai-lieu-mau" aria-labelledby="tieu-de-tep-dinh-kem">
                         <div class="muc-tai-lieu-mau__dau" data-xuat-hien="len">
                             <h2 id="tieu-de-tep-dinh-kem">Tài liệu học tập &amp; Bài tập đính kèm</h2>
+                            @if ($coQuyenQuanLy)
+                                <a
+                                    href="{{ route('giang-vien.tai-lieu.index', ['hoc_phan_id' => $hocPhan->id, 'chuong_id' => $chuong->id]) }}"
+                                    class="nut-chinh-cam nut-nho"
+                                >+ Thêm tài liệu</a>
+                            @endif
                         </div>
 
-                        <div class="ds-tep-mau">
-                            <div class="the-tep-mau" data-xuat-hien="the">
-                                <div>
-                                    <strong>Slide bài giảng — Chương {{ $chuong->thu_tu }}</strong>
-                                    <span>Định dạng PDF / PPTX</span>
-                                </div>
-                                <span class="trang-thai-tep">Chờ cập nhật tệp</span>
-                            </div>
+                        @if (session('thong_bao'))
+                            <div role="status" class="thong-bao-thanh-cong">{{ session('thong_bao') }}</div>
+                        @endif
 
-                            <div class="the-tep-mau" data-xuat-hien="the">
-                                <div>
-                                    <strong>Tài liệu đọc thêm &amp; Bài tập thực hành</strong>
-                                    <span>Định dạng PDF / DOCX</span>
-                                </div>
-                                <span class="trang-thai-tep">Chờ cập nhật tệp</span>
+                        @if ($chuong->taiLieus->isEmpty())
+                            <div class="hop-trong">
+                                Chưa có tài liệu nào được đăng cho Chương {{ $chuong->thu_tu }}.
+                                @if ($coQuyenQuanLy)
+                                    Giảng viên có thể bấm <strong>+ Thêm tài liệu</strong> để tải tệp hoặc gắn liên kết học tập.
+                                @endif
                             </div>
-                        </div>
+                        @else
+                            <div class="ds-tep-mau">
+                                @foreach ($chuong->taiLieus as $tl)
+                                    <article class="the-tep-mau the-tai-lieu-chuong" data-xuat-hien="the">
+                                        <div class="the-tai-lieu-chuong__thong-tin">
+                                            <div class="the-tai-lieu-chuong__nhan">
+                                                <span class="nhan-phan-loai">{{ $tl->tenLoai() }}</span>
+                                                @if ($tl->loai === 'tep' && $tl->dungLuongHienThi() !== '')
+                                                    <span class="chu-thich-nho">{{ $tl->ten_tep_goc }} ({{ $tl->dungLuongHienThi() }})</span>
+                                                @endif
+                                            </div>
+                                            <strong>{{ $tl->tieu_de }}</strong>
+                                            @if ($tl->mo_ta)
+                                                <span>{{ $tl->mo_ta }}</span>
+                                            @endif
+                                            @if ($tl->loai === 'bai_giang' && $tl->noi_dung)
+                                                <div class="noi-dung-bai-giang">{!! nl2br(e($tl->noi_dung)) !!}</div>
+                                            @endif
+                                        </div>
+
+                                        <div class="the-tai-lieu-chuong__hanh-dong">
+                                            @if ($tl->loai === 'tep')
+                                                <a href="{{ route('tai-lieu.tai-ve', $tl->id) }}" class="nut-chinh-xanh nut-nho">Tải xuống</a>
+                                            @elseif ($tl->loai === 'lien_ket')
+                                                <a href="{{ route('tai-lieu.tai-ve', $tl->id) }}" target="_blank" rel="noopener noreferrer" class="nut-chinh-xanh nut-nho">Mở liên kết</a>
+                                            @endif
+
+                                            @if ($coQuyenQuanLy)
+                                                <form
+                                                    method="post"
+                                                    action="{{ route('giang-vien.tai-lieu.destroy', $tl->id) }}"
+                                                    data-xac-nhan="Bạn chắc chắn muốn xoá tài liệu '{{ $tl->tieu_de }}'?"
+                                                >
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="nut-nguy-hiem nut-nho">Xoá</button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </article>
+                                @endforeach
+                            </div>
+                        @endif
                     </section>
                 </div>
             </div>
@@ -97,3 +140,7 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/giang-vien.js') }}?v={{ filemtime(public_path('js/giang-vien.js')) }}" defer></script>
+@endpush

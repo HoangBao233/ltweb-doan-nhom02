@@ -101,16 +101,26 @@ class HomeController extends Controller
     {
         $hocPhan = HocPhan::with([
             'giangVien',
-            'chuongs' => fn ($q) => $q->withCount('cauHois'),
+            'chuongs' => fn ($q) => $q->withCount('cauHois')->with('taiLieus'),
             'lops.baiKiemTras',
         ])->where('slug', $slug)->firstOrFail();
 
         $chuong = $hocPhan->chuongs->firstWhere('thu_tu', $thuTu);
         abort_if($chuong === null, 404);
 
+        $user = auth()->user();
+        $coQuyenQuanLy = $user !== null && (
+            $user->laQuanTri()
+            || ($user->laGiangVien() && (
+                $hocPhan->giang_vien_id === $user->id
+                || $hocPhan->lops->contains('giang_vien_id', $user->id)
+            ))
+        );
+
         return view('chuong-tai-lieu', [
             'hocPhan' => $hocPhan,
             'chuong' => $chuong,
+            'coQuyenQuanLy' => $coQuyenQuanLy,
         ]);
     }
 }

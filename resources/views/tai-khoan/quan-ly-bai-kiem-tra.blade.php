@@ -6,8 +6,17 @@
 <div class="khung-chinh khoi-tai-khoan">
     <div class="dau-muc-thong-ke">
         <h1>Quản lý bài kiểm tra</h1>
-        <a href="{{ route('tai-khoan.thong-ke') }}" class="nut-chinh-cam">Thống kê &amp; Phổ điểm</a>
+        <div class="cum-nut-hanh-dong">
+            <a href="{{ route('giang-vien.bai-kiem-tra.create') }}" class="nut-chinh-cam">+ Tạo bài kiểm tra</a>
+            <a href="{{ route('giang-vien.cau-hoi.index') }}" class="nut-phu-ql">Ngân hàng câu hỏi</a>
+            <a href="{{ route('giang-vien.tai-lieu.index') }}" class="nut-phu-ql">Tài liệu môn học</a>
+            <a href="{{ route('tai-khoan.thong-ke') }}" class="nut-phu-ql">Thống kê &amp; Phổ điểm</a>
+        </div>
     </div>
+
+    @if (session('thong_bao'))
+        <div role="status" class="thong-bao-thanh-cong">{{ session('thong_bao') }}</div>
+    @endif
 
     @if ($dsBaiKiemTra->isEmpty())
         <div class="hop-trong">Hiện chưa có bài kiểm tra nào thuộc quyền phụ trách của bạn.</div>
@@ -41,6 +50,7 @@
                             <td>{{ $bkt->bai_lams_count }}</td>
                             <td>
                                 <div class="cum-nut-bang">
+                                    <a href="{{ route('giang-vien.bai-kiem-tra.edit', $bkt->id) }}" class="nut-phu-nho">Sửa / Ma trận</a>
                                     <a href="{{ route('tai-khoan.thong-ke.bai-kiem-tra', $bkt->id) }}" class="nut-chinh-cam nut-nho">Phân tích &amp; CSV</a>
                                     <a href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}" class="nut-phu-nho">Vào phòng thi</a>
                                 </div>

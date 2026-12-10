@@ -108,7 +108,7 @@
                                     value="{{ old('ho', $user->hoMacDinh()) }}"
                                     required
                                     maxlength="60"
-                                    placeholder="Ví dụ: Nguyễn"
+                                    placeholder="Nhập họ"
                                 >
                             </div>
 
@@ -121,7 +121,7 @@
                                     value="{{ old('ten_dem_va_ten', $user->tenDemVaTenMacDinh()) }}"
                                     required
                                     maxlength="100"
-                                    placeholder="Ví dụ: Cảnh Tấn"
+                                    placeholder="Nhập tên đệm và tên"
                                 >
                             </div>
 
@@ -143,9 +143,8 @@
                                     type="email"
                                     value="{{ old('email_khoi_phuc', $user->email_khoi_phuc) }}"
                                     maxlength="191"
-                                    placeholder="Ví dụ: tenban@gmail.com"
+                                    placeholder="Nhập địa chỉ thư điện tử"
                                 >
-                                <small class="chu-dan-nhap">Dùng để nhận mã xác nhận khi quên mật khẩu hoặc thông báo học tập.</small>
                             </div>
 
                             <div class="nhom-truong">
@@ -156,7 +155,7 @@
                                     type="text"
                                     value="{{ old('tinh_thanh', $user->tinh_thanh) }}"
                                     maxlength="120"
-                                    placeholder="Ví dụ: TP. Đà Nẵng"
+                                    placeholder="Nhập Tỉnh / Thành phố"
                                 >
                             </div>
 
@@ -173,18 +172,6 @@
                             </div>
 
                             <div class="nhom-truong">
-                                <label for="so_dien_thoai">Số điện thoại</label>
-                                <input
-                                    id="so_dien_thoai"
-                                    name="so_dien_thoai"
-                                    type="text"
-                                    value="{{ old('so_dien_thoai', $user->so_dien_thoai) }}"
-                                    maxlength="20"
-                                    placeholder="Ví dụ: 0905xxxxxx"
-                                >
-                            </div>
-
-                            <div class="nhom-truong">
                                 <label for="mui_gio">Múi giờ</label>
                                 @php
                                     $muiGioChon = old('mui_gio', $user->mui_gio ?: 'Asia/Ho_Chi_Minh');
@@ -194,30 +181,6 @@
                                         <option value="{{ $maMG }}" @selected($muiGioChon === $maMG)>{{ $tenMG }}</option>
                                     @endforeach
                                 </select>
-                            </div>
-
-                            <div class="nhom-truong">
-                                <label for="don_vi">Đơn vị / Khoa – Trường</label>
-                                <input
-                                    id="don_vi"
-                                    name="don_vi"
-                                    type="text"
-                                    value="{{ old('don_vi', $user->don_vi) }}"
-                                    maxlength="150"
-                                    placeholder="Ví dụ: Khoa Toán – Tin, ĐH Sư phạm Đà Nẵng"
-                                >
-                            </div>
-
-                            <div class="nhom-truong">
-                                <label for="lien_ket_ca_nhan">Liên kết cá nhân</label>
-                                <input
-                                    id="lien_ket_ca_nhan"
-                                    name="lien_ket_ca_nhan"
-                                    type="url"
-                                    value="{{ old('lien_ket_ca_nhan', $user->lien_ket_ca_nhan) }}"
-                                    maxlength="255"
-                                    placeholder="https://github.com/..."
-                                >
                             </div>
                         </div>
 
