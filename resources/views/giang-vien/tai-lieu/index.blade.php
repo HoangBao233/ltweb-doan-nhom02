@@ -21,7 +21,6 @@
     <div class="dau-muc-thong-ke">
         <div>
             <h1>Quản lý tài liệu môn học</h1>
-            <p class="mo-ta-muc-ql">Tải lên slide bài giảng, tài liệu đính kèm, liên kết tham khảo hoặc ghi chú trực tiếp cho từng chương.</p>
         </div>
         <a href="{{ route('tai-khoan.quan-ly-bai-kiem-tra') }}" class="nut-phu-ql">← Quản lý bài kiểm tra</a>
     </div>
@@ -39,7 +38,7 @@
     @endif
 
     <section class="the-quan-ly" aria-labelledby="tieu-de-them-tai-lieu">
-        <h2 id="tieu-de-them-tai-lieu">+ Thêm tài liệu vào chương</h2>
+        <h2 id="tieu-de-them-tai-lieu">Thêm tài liệu</h2>
 
         <form method="post" action="{{ route('giang-vien.tai-lieu.store') }}" enctype="multipart/form-data" class="form-tai-lieu">
             @csrf
@@ -83,7 +82,7 @@
                         value="{{ old('tieu_de') }}"
                         class="o-nhap"
                         required
-                        placeholder="Ví dụ: Slide Chương 1 — Tổng quan Bảo mật Web"
+                        placeholder="Nhập tiêu đề tài liệu"
                     >
                 </div>
 
@@ -98,7 +97,7 @@
             </div>
 
             <div class="nhom-truong" data-nhom-loai-tl="tep" @if ($loaiHienTai !== 'tep') hidden @endif>
-                <label for="tep_tai_lieu">Chọn tệp tải lên (tối đa 10MB)</label>
+                <label for="tep_tai_lieu">Chọn tệp tải lên</label>
                 <input id="tep_tai_lieu" name="tep_tai_lieu" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.zip" class="o-nhap">
             </div>
 
