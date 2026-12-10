@@ -22,7 +22,6 @@
         <div>
             <h1>Quản lý tài liệu môn học</h1>
         </div>
-        <a href="{{ route('tai-khoan.quan-ly-bai-kiem-tra') }}" class="nut-phu-ql">← Quản lý bài kiểm tra</a>
     </div>
 
     @if (session('thong_bao'))
