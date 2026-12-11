@@ -84,15 +84,6 @@
 
             <button type="submit" class="nut-cam nut-rong">Đăng nhập</button>
         </form>
-
-        <div class="tai-khoan-mau-box">
-            <strong>Tài khoản mẫu kiểm thử (mật khẩu: <code>matkhau123</code>):</strong>
-            <ul>
-                <li>Quản trị viên: <code>admin@ued.vn</code></li>
-                <li>Giảng viên: <code>gv@ued.vn</code></li>
-                <li>Sinh viên: <code>tan@ued.vn</code>, <code>chau@ued.vn</code></li>
-            </ul>
-        </div>
     </div>
 </div>
 @endsection
