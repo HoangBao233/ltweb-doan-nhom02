@@ -15,7 +15,7 @@
             </div>
             <div class="the-ho-so__tom-tat">
                 <h1 id="tieu-de-ho-so">{{ $user->ho_ten }}</h1>
-                <p>{{ $user->email_khoi_phuc ?: $user->email }}</p>
+                <p>{{ $user->email_khoi_phuc ?: ($user->email ?: '@' . $user->ten_tai_khoan) }}</p>
                 <div class="cum-nhan-ho-so">
                     <span class="nhan-vai-tro">{{ $user->tenVaiTro() }}</span>
                     <span class="nhan-attempt {{ $user->hoat_dong ? 'nhan-attempt--da_nop' : 'nhan-attempt--het_gio' }}">
@@ -38,12 +38,16 @@
                 <strong>{{ $user->tenDemVaTenMacDinh() ?: '-' }}</strong>
             </div>
             <div class="o-thong-tin-ho-so">
-                <span>Tài khoản / Mã số</span>
-                <strong>{{ $user->ma_so ?: $user->email }}</strong>
+                <span>Tên tài khoản</span>
+                <strong>{{ $user->ten_tai_khoan }}</strong>
+            </div>
+            <div class="o-thong-tin-ho-so">
+                <span>Mã số</span>
+                <strong>{{ $user->ma_so ?: '-' }}</strong>
             </div>
             <div class="o-thong-tin-ho-so">
                 <span>Địa chỉ thư điện tử</span>
-                <strong>{{ $user->email_khoi_phuc ?: 'Chưa cập nhật' }}</strong>
+                <strong>{{ $user->email_khoi_phuc ?: ($user->email ?: 'Chưa cập nhật') }}</strong>
             </div>
             <div class="o-thong-tin-ho-so">
                 <span>Tỉnh / Thành phố</span>

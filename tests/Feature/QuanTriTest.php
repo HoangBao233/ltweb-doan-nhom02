@@ -1,0 +1,264 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Chuong;
+use App\Models\HocPhan;
+use App\Models\Lop;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class QuanTriTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_chi_quan_tri_vien_duoc_truy_cap_chuc_nang_quan_tri(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $sv = User::where('email', 'tan@ued.vn')->firstOrFail();
+        $gv = User::where('email', 'gv@ued.vn')->firstOrFail();
+
+        $this->actingAs($sv)->get('/tai-khoan/quan-tri')->assertStatus(403);
+        $this->actingAs($gv)->get('/tai-khoan/quan-tri')->assertStatus(403);
+        $this->actingAs($gv)->post('/tai-khoan/quan-tri/hoc-phan', [])->assertStatus(403);
+        $this->actingAs($gv)->post('/tai-khoan/quan-tri/tai-khoan', [])->assertStatus(403);
+        $this->actingAs($gv)->post('/tai-khoan/quan-tri/lop', [])->assertStatus(403);
+    }
+
+    public function test_quan_tri_tao_sua_va_khoa_mo_khoa_tai_khoan(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::where('email', 'admin@ued.vn')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get('/tai-khoan/quan-tri?muc=tai-khoan')
+            ->assertStatus(200)
+            ->assertSee('Cấp phát tài khoản mới')
+            ->assertSee('Tên tài khoản')
+            ->assertSee('Email khôi phục')
+            ->assertSee('placeholder="Nhập mã số"', false)
+            ->assertSee('placeholder="Nhập tên tài khoản"', false)
+            ->assertDontSee('+ Cấp phát tài khoản mới');
+
+        // 1. Tạo tài khoản sinh viên mới tách biệt Tên tài khoản + Mã số (không cần nhập Email khôi phục ban đầu)
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/tai-khoan', [
+                'ten_tai_khoan' => 'sv_tri01',
+                'ho' => 'Phạm',
+                'ten_dem_va_ten' => 'Minh Trí',
+                'ma_so' => '3120124999',
+                'email' => '',
+                'vai_tro' => 'sinh_vien',
+                'mat_khau' => 'MatKhauMoi99',
+                'hoat_dong' => '1',
+            ])
+            ->assertRedirect('/tai-khoan/quan-tri?muc=tai-khoan')
+            ->assertSessionHasNoErrors();
+
+        $moi = User::where('ten_tai_khoan', 'sv_tri01')->firstOrFail();
+        $this->assertSame('Phạm Minh Trí', $moi->ho_ten);
+        $this->assertSame('3120124999', $moi->ma_so);
+        $this->assertNull($moi->email);
+        $this->assertTrue($moi->hoat_dong);
+
+        // 1b. Sinh viên đăng nhập bằng Tên tài khoản (không phải email) và tự thêm Email khôi phục ở Cài đặt
+        $this->post('/dang-xuat');
+        $this->post('/dang-nhap', [
+            'email' => 'sv_tri01',
+            'mat_khau' => 'MatKhauMoi99',
+        ])->assertRedirect('/');
+        $this->assertAuthenticatedAs($moi);
+
+        $this->actingAs($moi)
+            ->post('/tai-khoan/cai-dat/thong-tin', [
+                'ho' => 'Phạm',
+                'ten_dem_va_ten' => 'Minh Trí',
+                'email_khoi_phuc' => 'tri.pham@gmail.com',
+                'quoc_gia' => 'VN',
+                'mui_gio' => 'Asia/Ho_Chi_Minh',
+            ])
+            ->assertRedirect('/tai-khoan/cai-dat?muc=ho-so')
+            ->assertSessionHasNoErrors();
+
+        $moi->refresh();
+        $this->assertSame('tri.pham@gmail.com', $moi->email_khoi_phuc);
+        $this->assertSame('tri.pham@gmail.com', $moi->email);
+
+        // Sinh viên chưa đăng nhập gửi Quên mật khẩu qua email khôi phục vừa thêm -> tạo token reset hợp lệ
+        $this->post('/dang-xuat');
+        $this->post('/quen-mat-khau', ['email' => 'tri.pham@gmail.com'])
+            ->assertSessionHas('thong_bao');
+        $this->assertDatabaseHas('password_reset_tokens', ['email' => 'tri.pham@gmail.com']);
+
+        // 2. Admin sửa vai trò lên giảng viên (vẫn giữ tách biệt tên tài khoản, mã số và email)
+        $this->actingAs($admin)
+            ->put('/tai-khoan/quan-tri/tai-khoan/' . $moi->id, [
+                'ten_tai_khoan' => 'gv_tri01',
+                'ho' => 'Phạm',
+                'ten_dem_va_ten' => 'Minh Trí',
+                'ma_so' => 'GV999',
+                'email' => 'tri.pham@gmail.com',
+                'vai_tro' => 'giang_vien',
+                'hoat_dong' => '1',
+            ])
+            ->assertRedirect('/tai-khoan/quan-tri?muc=tai-khoan')
+            ->assertSessionHasNoErrors();
+
+        $moi->refresh();
+        $this->assertSame('gv_tri01', $moi->ten_tai_khoan);
+        $this->assertSame('giang_vien', $moi->vai_tro);
+        $this->assertSame('GV999', $moi->ma_so);
+
+        // 3. Khóa rồi mở khóa tài khoản
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/tai-khoan/' . $moi->id . '/doi-trang-thai')
+            ->assertRedirect('/tai-khoan/quan-tri?muc=tai-khoan');
+        $this->assertFalse($moi->fresh()->hoat_dong);
+
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/tai-khoan/' . $moi->id . '/doi-trang-thai')
+            ->assertRedirect('/tai-khoan/quan-tri?muc=tai-khoan');
+        $this->assertTrue($moi->fresh()->hoat_dong);
+
+        // 4. Không cho phép tự khóa tài khoản của chính admin
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/tai-khoan/' . $admin->id . '/doi-trang-thai')
+            ->assertSessionHasErrors('chung');
+        $this->assertTrue($admin->fresh()->hoat_dong);
+    }
+
+    public function test_quan_tri_crud_hoc_phan_va_chuong_bat_loi_rang_buoc(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::where('email', 'admin@ued.vn')->firstOrFail();
+        $gv = User::where('email', 'gv@ued.vn')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get('/tai-khoan/quan-tri?muc=hoc-phan')
+            ->assertStatus(200)
+            ->assertSee('Thêm học phần mới');
+
+        // 1. Tạo học phần mới
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/hoc-phan', [
+                'ma_hp' => 'it201',
+                'ten' => 'Lập trình Web Nâng cao',
+                'so_tin_chi' => 3,
+                'thu_tu' => 11,
+                'giang_vien_id' => $gv->id,
+                'hien_tren_header' => '1',
+            ])
+            ->assertRedirect('/tai-khoan/quan-tri?muc=hoc-phan')
+            ->assertSessionHasNoErrors();
+
+        $hp = HocPhan::where('ma_hp', 'IT201')->firstOrFail();
+
+        // 2. Thêm chương 1 cho học phần vừa tạo
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/chuong', [
+                'hoc_phan_id' => $hp->id,
+                'thu_tu' => 1,
+                'ten' => 'Chương 1: Kiến trúc MVC nâng cao',
+            ])
+            ->assertRedirect('/tai-khoan/quan-tri?muc=hoc-phan')
+            ->assertSessionHasNoErrors();
+
+        $chuong = Chuong::where('hoc_phan_id', $hp->id)->firstOrFail();
+
+        // Trùng số thứ tự chương trong cùng học phần bị từ chối
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/chuong', [
+                'hoc_phan_id' => $hp->id,
+                'thu_tu' => 1,
+                'ten' => 'Chương trùng thứ tự',
+            ])
+            ->assertSessionHasErrors('thu_tu');
+
+        // 3. Đang có chương phụ thuộc -> xóa học phần phải báo lỗi thân thiện (không 500)
+        $this->actingAs($admin)
+            ->delete('/tai-khoan/quan-tri/hoc-phan/' . $hp->id)
+            ->assertSessionHasErrors('chung');
+        $this->assertNotNull(HocPhan::find($hp->id));
+
+        // 4. Cập nhật chương, xóa chương rồi xóa học phần sạch sẽ
+        $this->actingAs($admin)
+            ->put('/tai-khoan/quan-tri/chuong/' . $chuong->id, [
+                'hoc_phan_id' => $hp->id,
+                'thu_tu' => 2,
+                'ten' => 'Chương 2: RESTful API & Bảo mật',
+            ])
+            ->assertRedirect('/tai-khoan/quan-tri?muc=hoc-phan')
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->delete('/tai-khoan/quan-tri/chuong/' . $chuong->id)
+            ->assertRedirect('/tai-khoan/quan-tri?muc=hoc-phan');
+        $this->assertNull(Chuong::find($chuong->id));
+
+        $this->actingAs($admin)
+            ->delete('/tai-khoan/quan-tri/hoc-phan/' . $hp->id)
+            ->assertRedirect('/tai-khoan/quan-tri?muc=hoc-phan');
+        $this->assertNull(HocPhan::find($hp->id));
+    }
+
+    public function test_quan_tri_tao_lop_va_gan_go_sinh_vien(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::where('email', 'admin@ued.vn')->firstOrFail();
+        $gv = User::where('email', 'gv@ued.vn')->firstOrFail();
+        $hp = HocPhan::where('ma_hp', 'IT104')->firstOrFail();
+        $tan = User::where('email', 'tan@ued.vn')->firstOrFail();
+        $bao = User::where('email', 'bao@ued.vn')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get('/tai-khoan/quan-tri?muc=lop-hoc')
+            ->assertStatus(200)
+            ->assertSee('Tạo lớp học phần mới');
+
+        // 1. Tạo lớp học phần mới
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/lop', [
+                'hoc_phan_id' => $hp->id,
+                'giang_vien_id' => $gv->id,
+                'ma_lop' => '261it10499',
+                'ten_lop' => 'An toàn thông tin - Lớp Demo',
+                'hoc_ky' => 'HK1',
+                'nam_hoc' => '2026-2027',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $lop = Lop::where('ma_lop', '261IT10499')->firstOrFail();
+
+        // 2. Gán sinh viên vào lớp (lặp lại vẫn an toàn không trùng khóa)
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/lop/' . $lop->id . '/sinh-vien', [
+                'sinh_vien_ids' => [$tan->id, $bao->id],
+            ])
+            ->assertRedirect('/tai-khoan/quan-tri?muc=lop-hoc&lop_id=' . $lop->id)
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(2, $lop->sinhViens()->count());
+
+        // 3. Gỡ 1 sinh viên khỏi lớp
+        $this->actingAs($admin)
+            ->delete('/tai-khoan/quan-tri/lop/' . $lop->id . '/sinh-vien/' . $bao->id)
+            ->assertRedirect('/tai-khoan/quan-tri?muc=lop-hoc&lop_id=' . $lop->id);
+
+        $this->assertSame(1, $lop->sinhViens()->count());
+
+        // 4. Xoá lớp mới tạo (chưa có bài kiểm tra)
+        $this->actingAs($admin)
+            ->delete('/tai-khoan/quan-tri/lop/' . $lop->id)
+            ->assertRedirect('/tai-khoan/quan-tri?muc=lop-hoc');
+        $this->assertNull(Lop::find($lop->id));
+
+        // 5. Không cho xoá lớp đã có bài kiểm tra
+        $lopCoBkt = Lop::whereHas('baiKiemTras')->firstOrFail();
+        $this->actingAs($admin)
+            ->delete('/tai-khoan/quan-tri/lop/' . $lopCoBkt->id)
+            ->assertSessionHasErrors('chung');
+        $this->assertNotNull(Lop::find($lopCoBkt->id));
+    }
+}

@@ -72,7 +72,7 @@
                         <div class="hop-tha-user" role="menu">
                             <div class="hop-tha-user__thong-tin">
                                 <strong>{{ auth()->user()->ho_ten }}</strong>
-                                <span>{{ auth()->user()->email }}</span>
+                                <span>{{ '@' . auth()->user()->ten_tai_khoan }}</span>
                                 <span class="nhan-vai-tro">{{ auth()->user()->tenVaiTro() }}</span>
                             </div>
 

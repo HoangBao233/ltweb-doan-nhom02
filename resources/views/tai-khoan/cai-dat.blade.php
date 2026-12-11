@@ -126,11 +126,21 @@
                             </div>
 
                             <div class="nhom-truong">
-                                <label for="tai_khoan_ma_so">Tài khoản / Mã số</label>
+                                <label for="ten_tai_khoan">Tên tài khoản</label>
+                                <input
+                                    id="ten_tai_khoan"
+                                    type="text"
+                                    value="{{ $user->ten_tai_khoan }}"
+                                    readonly
+                                >
+                            </div>
+
+                            <div class="nhom-truong">
+                                <label for="tai_khoan_ma_so">Mã số</label>
                                 <input
                                     id="tai_khoan_ma_so"
                                     type="text"
-                                    value="{{ $user->ma_so ?: $user->email }}"
+                                    value="{{ $user->ma_so ?: '-' }}"
                                     readonly
                                 >
                             </div>
@@ -141,7 +151,7 @@
                                     id="email_khoi_phuc"
                                     name="email_khoi_phuc"
                                     type="email"
-                                    value="{{ old('email_khoi_phuc', $user->email_khoi_phuc) }}"
+                                    value="{{ old('email_khoi_phuc', $user->email_khoi_phuc ?: $user->email) }}"
                                     maxlength="191"
                                     placeholder="Nhập địa chỉ thư điện tử"
                                 >

@@ -5,6 +5,7 @@ use App\Http\Controllers\BaiKiemTraController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NganHangCauHoiController;
 use App\Http\Controllers\QuanLyBaiKiemTraController;
+use App\Http\Controllers\QuanTriController;
 use App\Http\Controllers\TaiKhoanController;
 use App\Http\Controllers\TaiLieuController;
 use App\Http\Controllers\ThongKeController;
@@ -86,9 +87,51 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('baiKiemTra')
         ->middleware('role:giang_vien,quan_tri')
         ->name('tai-khoan.thong-ke.xuat-csv');
-    Route::get('/tai-khoan/quan-tri', [TaiKhoanController::class, 'quanTri'])
-        ->middleware('role:quan_tri')
-        ->name('tai-khoan.quan-tri');
+    Route::middleware('role:quan_tri')->group(function () {
+        Route::get('/tai-khoan/quan-tri', [QuanTriController::class, 'index'])
+            ->name('tai-khoan.quan-tri');
+        Route::post('/tai-khoan/quan-tri/tai-khoan', [QuanTriController::class, 'storeTaiKhoan'])
+            ->name('quan-tri.tai-khoan.store');
+        Route::put('/tai-khoan/quan-tri/tai-khoan/{nguoiDung}', [QuanTriController::class, 'updateTaiKhoan'])
+            ->whereNumber('nguoiDung')
+            ->name('quan-tri.tai-khoan.update');
+        Route::post('/tai-khoan/quan-tri/tai-khoan/{nguoiDung}/doi-trang-thai', [QuanTriController::class, 'doiTrangThaiTaiKhoan'])
+            ->whereNumber('nguoiDung')
+            ->name('quan-tri.tai-khoan.doi-trang-thai');
+
+        Route::post('/tai-khoan/quan-tri/hoc-phan', [QuanTriController::class, 'storeHocPhan'])
+            ->name('quan-tri.hoc-phan.store');
+        Route::put('/tai-khoan/quan-tri/hoc-phan/{hocPhan}', [QuanTriController::class, 'updateHocPhan'])
+            ->whereNumber('hocPhan')
+            ->name('quan-tri.hoc-phan.update');
+        Route::delete('/tai-khoan/quan-tri/hoc-phan/{hocPhan}', [QuanTriController::class, 'destroyHocPhan'])
+            ->whereNumber('hocPhan')
+            ->name('quan-tri.hoc-phan.destroy');
+
+        Route::post('/tai-khoan/quan-tri/chuong', [QuanTriController::class, 'storeChuong'])
+            ->name('quan-tri.chuong.store');
+        Route::put('/tai-khoan/quan-tri/chuong/{chuong}', [QuanTriController::class, 'updateChuong'])
+            ->whereNumber('chuong')
+            ->name('quan-tri.chuong.update');
+        Route::delete('/tai-khoan/quan-tri/chuong/{chuong}', [QuanTriController::class, 'destroyChuong'])
+            ->whereNumber('chuong')
+            ->name('quan-tri.chuong.destroy');
+
+        Route::post('/tai-khoan/quan-tri/lop', [QuanTriController::class, 'storeLop'])
+            ->name('quan-tri.lop.store');
+        Route::put('/tai-khoan/quan-tri/lop/{lop}', [QuanTriController::class, 'updateLop'])
+            ->whereNumber('lop')
+            ->name('quan-tri.lop.update');
+        Route::delete('/tai-khoan/quan-tri/lop/{lop}', [QuanTriController::class, 'destroyLop'])
+            ->whereNumber('lop')
+            ->name('quan-tri.lop.destroy');
+        Route::post('/tai-khoan/quan-tri/lop/{lop}/sinh-vien', [QuanTriController::class, 'ganSinhVienVaoLop'])
+            ->whereNumber('lop')
+            ->name('quan-tri.lop.gan-sinh-vien');
+        Route::delete('/tai-khoan/quan-tri/lop/{lop}/sinh-vien/{sinhVien}', [QuanTriController::class, 'goSinhVienKhoiLop'])
+            ->whereNumber(['lop', 'sinhVien'])
+            ->name('quan-tri.lop.go-sinh-vien');
+    });
 
     // Khu vực giảng dạy (Giảng viên & Quản trị viên): Ngân hàng câu hỏi, Nhập CSV, Tạo đề ma trận, Tài liệu
     Route::middleware('role:giang_vien,quan_tri')->group(function () {
