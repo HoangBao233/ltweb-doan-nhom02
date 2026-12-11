@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', '404 — Không tìm thấy trang')
+@section('title', '404 - Không tìm thấy trang')
 
 @section('content')
 <div class="khung-chinh khung-loi">

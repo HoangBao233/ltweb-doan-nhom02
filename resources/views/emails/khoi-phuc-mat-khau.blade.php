@@ -31,6 +31,6 @@
     </p>
 
     <hr>
-    <p>Trân trọng,<br>Đội ngũ kỹ thuật ClassQuiz — Khoa Toán – Tin, ĐH Sư phạm – ĐH Đà Nẵng</p>
+    <p>Trân trọng,<br>Đội ngũ kỹ thuật ClassQuiz - Khoa Toán – Tin, ĐH Sư phạm – ĐH Đà Nẵng</p>
 </body>
 </html>

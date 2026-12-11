@@ -125,7 +125,7 @@
                                         </div>
                                         <div class="the-chi-so-diem">
                                             <span>Điểm cao nhất</span>
-                                            <strong>{{ $diemCaoNhat !== null ? number_format((float) $diemCaoNhat, 2) : '—' }}</strong>
+                                            <strong>{{ $diemCaoNhat !== null ? number_format((float) $diemCaoNhat, 2) : '-' }}</strong>
                                         </div>
                                     </div>
 
@@ -161,12 +161,12 @@
                                                             </span>
                                                         </td>
                                                         <td>{{ $bl->bat_dau->format('d/m/Y, h:i:s A') }}</td>
-                                                        <td>{{ $bl->nop_luc ? $bl->nop_luc->format('d/m/Y, h:i:s A') : '—' }}</td>
+                                                        <td>{{ $bl->nop_luc ? $bl->nop_luc->format('d/m/Y, h:i:s A') : '-' }}</td>
                                                         <td>
-                                                            {{ $bl->trang_thai === 'dang_lam' ? '—' : $bl->so_cau_dung . ' / ' . $bl->tong_so_cau }}
+                                                            {{ $bl->trang_thai === 'dang_lam' ? '-' : $bl->so_cau_dung . ' / ' . $bl->tong_so_cau }}
                                                         </td>
                                                         <td>
-                                                            <strong>{{ $bl->diem !== null ? number_format((float) $bl->diem, 2) : '—' }}</strong>
+                                                            <strong>{{ $bl->diem !== null ? number_format((float) $bl->diem, 2) : '-' }}</strong>
                                                         </td>
                                                         <td>
                                                             @if ($bl->trang_thai === 'dang_lam')
@@ -211,12 +211,12 @@
                                                         @endphp
                                                         <tr>
                                                             <td>
-                                                                <strong>{{ $bl->sinhVien?->ho_ten ?? '—' }}</strong>
+                                                                <strong>{{ $bl->sinhVien?->ho_ten ?? '-' }}</strong>
                                                                 @if ($bl->sinhVien?->ma_so)
                                                                     <span class="ma-sv-phu">({{ $bl->sinhVien->ma_so }})</span>
                                                                 @endif
                                                             </td>
-                                                            <td>{{ $bl->baiKiemTra?->lop?->ma_lop ?? '—' }}</td>
+                                                            <td>{{ $bl->baiKiemTra?->lop?->ma_lop ?? '-' }}</td>
                                                             <td>{{ $bl->baiKiemTra?->tieu_de ?? 'Bài kiểm tra' }}</td>
                                                             <td>Lần {{ $bl->lan_thu }}</td>
                                                             <td>
@@ -224,18 +224,18 @@
                                                                     {{ $tenTrangThai }}
                                                                 </span>
                                                             </td>
-                                                            <td>{{ $bl->nop_luc ? $bl->nop_luc->format('d/m/Y, h:i:s A') : '—' }}</td>
+                                                            <td>{{ $bl->nop_luc ? $bl->nop_luc->format('d/m/Y, h:i:s A') : '-' }}</td>
                                                             <td>
-                                                                {{ $bl->trang_thai === 'dang_lam' ? '—' : $bl->so_cau_dung . ' / ' . $bl->tong_so_cau }}
+                                                                {{ $bl->trang_thai === 'dang_lam' ? '-' : $bl->so_cau_dung . ' / ' . $bl->tong_so_cau }}
                                                             </td>
                                                             <td>
-                                                                <strong>{{ $bl->diem !== null ? number_format((float) $bl->diem, 2) : '—' }}</strong>
+                                                                <strong>{{ $bl->diem !== null ? number_format((float) $bl->diem, 2) : '-' }}</strong>
                                                             </td>
                                                             <td>
                                                                 @if ($bl->trang_thai !== 'dang_lam')
                                                                     <a href="{{ route('bai-kiem-tra.ket-qua', $bl->id) }}" class="nut-phu-nho">Xem bài</a>
                                                                 @else
-                                                                    —
+                                                                    -
                                                                 @endif
                                                             </td>
                                                         </tr>

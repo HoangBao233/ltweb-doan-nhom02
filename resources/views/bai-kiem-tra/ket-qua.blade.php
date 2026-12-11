@@ -38,7 +38,7 @@
                 </div>
                 <div>
                     <span>Nộp lúc</span>
-                    <strong>{{ $baiLam->nop_luc ? $baiLam->nop_luc->format('d/m/Y, h:i:s A') : '—' }}</strong>
+                    <strong>{{ $baiLam->nop_luc ? $baiLam->nop_luc->format('d/m/Y, h:i:s A') : '-' }}</strong>
                 </div>
                 <div>
                     <span>Số lần rời tab</span>

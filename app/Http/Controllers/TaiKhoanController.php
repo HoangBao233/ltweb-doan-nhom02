@@ -26,7 +26,7 @@ class TaiKhoanController extends Controller
         $dsQuocGia = config('quoc-gia.quoc_gia', []);
         $duLieu = [
             'user' => $user,
-            'tenQuocGia' => $dsQuocGia[$user->quoc_gia ?? 'VN'] ?? ($user->quoc_gia ?: '—'),
+            'tenQuocGia' => $dsQuocGia[$user->quoc_gia ?? 'VN'] ?? ($user->quoc_gia ?: '-'),
         ];
 
         if ($user->laQuanTri()) {

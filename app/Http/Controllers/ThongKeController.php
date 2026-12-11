@@ -255,17 +255,17 @@ class ThongKeController extends Controller
 
                 fputcsv($out, [
                     $idx + 1,
-                    $this->lamSachOExcel((string) ($sv->ma_so ?: '—')),
+                    $this->lamSachOExcel((string) ($sv->ma_so ?: '-')),
                     $this->lamSachOExcel((string) $sv->ho_ten),
                     $this->lamSachOExcel((string) $sv->email),
                     $this->lamSachOExcel((string) ($baiKiemTra->lop->ma_lop . ' - ' . $baiKiemTra->lop->ten_lop)),
                     $this->lamSachOExcel((string) $baiKiemTra->tieu_de),
                     $dong['so_luot'],
                     $dong['diem_cao_nhat'] !== null ? number_format((float) $dong['diem_cao_nhat'], 2, '.', '') : 'Chưa thi',
-                    $dong['diem_lan_cuoi'] !== null ? number_format((float) $dong['diem_lan_cuoi'], 2, '.', '') : '—',
-                    $totNhat ? ($totNhat->so_cau_dung . '/' . $totNhat->tong_so_cau) : '—',
+                    $dong['diem_lan_cuoi'] !== null ? number_format((float) $dong['diem_lan_cuoi'], 2, '.', '') : '-',
+                    $totNhat ? ($totNhat->so_cau_dung . '/' . $totNhat->tong_so_cau) : '-',
                     $dong['tong_roi_tab'],
-                    $totNhat && $totNhat->nop_luc ? $totNhat->nop_luc->format('d/m/Y H:i:s') : '—',
+                    $totNhat && $totNhat->nop_luc ? $totNhat->nop_luc->format('d/m/Y H:i:s') : '-',
                     $dong['xep_loai'],
                 ]);
             }

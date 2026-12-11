@@ -156,7 +156,7 @@ class BaiKiemTraTest extends TestCase
         $this->actingAs($tan)
             ->get('/hoc-phan/an-toan-thong-tin?muc=diem-so')
             ->assertStatus(200)
-            ->assertSee('Kiểm tra giữa kỳ — An toàn ứng dụng Web')
+            ->assertSee('Kiểm tra giữa kỳ - An toàn ứng dụng Web')
             ->assertSee('10.00')
             ->assertSee('3 / 3')
             ->assertSee('Xem kết quả');

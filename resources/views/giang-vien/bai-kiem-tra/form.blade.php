@@ -62,7 +62,7 @@
                                     data-hoc-phan-id="{{ $lop->hoc_phan_id }}"
                                     @selected($lopDaChonId === $lop->id)
                                 >
-                                    {{ $lop->hocPhan?->ma_hp }} — {{ $lop->ten_lop }} ({{ $lop->ma_lop }})
+                                    {{ $lop->hocPhan?->ma_hp }} - {{ $lop->ten_lop }} ({{ $lop->ma_lop }})
                                 </option>
                             @endforeach
                         </select>
@@ -77,7 +77,7 @@
                             value="{{ old('tieu_de', $baiKiemTra?->tieu_de) }}"
                             class="o-nhap"
                             required
-                            placeholder="Ví dụ: Kiểm tra giữa kỳ — Chương 1 & 2"
+                            placeholder="Ví dụ: Kiểm tra giữa kỳ - Chương 1 & 2"
                         >
                     </div>
 
@@ -202,8 +202,7 @@
                                         @foreach ($hp->chuongs as $chuong)
                                             <tr>
                                                 <td>
-                                                    <strong>Chương {{ $chuong->thu_tu }}</strong>
-                                                    <div class="chu-thich-nho">{{ $chuong->ten }}</div>
+                                                    <strong>{{ $chuong->tenHienThi() }}</strong>
                                                 </td>
                                                 @foreach (array_keys($nhanMucDo) as $maMucDo)
                                                     @php

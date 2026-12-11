@@ -72,7 +72,7 @@
                         <option value="">-- Tất cả học phần --</option>
                         @foreach ($dsHocPhan as $hp)
                             <option value="{{ $hp->id }}" @selected($hocPhanMacDinhId === $hp->id)>
-                                {{ $hp->ma_hp }} — {{ $hp->ten }}
+                                {{ $hp->ma_hp }} - {{ $hp->ten }}
                             </option>
                         @endforeach
                     </select>
@@ -89,7 +89,7 @@
                                     data-hoc-phan-id="{{ $hp->id }}"
                                     @selected((int) $chuongDaChonId === $ch->id)
                                 >
-                                    {{ $hp->ma_hp }} — Chương {{ $ch->thu_tu }}: {{ $ch->ten }}
+                                    {{ $hp->ma_hp }} - {{ $ch->tenHienThi() }}
                                 </option>
                             @endforeach
                         @endforeach

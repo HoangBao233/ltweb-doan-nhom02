@@ -5,10 +5,7 @@
 @section('content')
 <div class="khung-chinh khoi-tai-khoan">
     <div class="dau-muc-thong-ke">
-        <div>
-            <h1>Ngân hàng câu hỏi</h1>
-            <p class="mo-ta-muc-ql">Quản lý câu hỏi theo học phần, chương, mức độ nhận thức và nhập hàng loạt từ tệp CSV.</p>
-        </div>
+        <h1>Ngân hàng câu hỏi</h1>
         <div class="cum-nut-hanh-dong">
             <a href="{{ route('giang-vien.cau-hoi.create') }}" class="nut-chinh-cam">+ Thêm câu hỏi</a>
             <a href="{{ route('giang-vien.cau-hoi.mau-csv') }}" class="nut-phu-ql">Tải CSV mẫu</a>
@@ -48,10 +45,10 @@
                     <select id="chuong_mac_dinh_id" name="chuong_mac_dinh_id" class="o-nhap">
                         <option value="">-- Tự nhận diện theo cột ma_hp &amp; thu_tu_chuong --</option>
                         @foreach ($dsHocPhan as $hp)
-                            <optgroup label="{{ $hp->ma_hp }} — {{ $hp->ten }}">
+                            <optgroup label="{{ $hp->ma_hp }} - {{ $hp->ten }}">
                                 @foreach ($hp->chuongs as $ch)
                                     <option value="{{ $ch->id }}" @selected(old('chuong_mac_dinh_id') == $ch->id)>
-                                        Chương {{ $ch->thu_tu }}: {{ $ch->ten }}
+                                        {{ $ch->tenHienThi() }}
                                     </option>
                                 @endforeach
                             </optgroup>
@@ -81,7 +78,7 @@
                         <option value="">Tất cả học phần</option>
                         @foreach ($dsHocPhan as $hp)
                             <option value="{{ $hp->id }}" @selected($boLoc['hoc_phan_id'] === $hp->id)>
-                                {{ $hp->ma_hp }} — {{ $hp->ten }}
+                                {{ $hp->ma_hp }} - {{ $hp->ten }}
                             </option>
                         @endforeach
                     </select>
@@ -98,7 +95,7 @@
                                     data-hoc-phan-id="{{ $hp->id }}"
                                     @selected($boLoc['chuong_id'] === $ch->id)
                                 >
-                                    {{ $hp->ma_hp }} — Chương {{ $ch->thu_tu }}: {{ $ch->ten }}
+                                    {{ $hp->ma_hp }} - {{ $ch->tenHienThi() }}
                                 </option>
                             @endforeach
                         @endforeach
@@ -157,10 +154,10 @@
                             <tr>
                                 <td>#{{ $cauHoi->id }}</td>
                                 <td>
-                                    <strong>{{ $cauHoi->chuong?->hocPhan?->ma_hp ?? '—' }}</strong>
+                                    <strong>{{ $cauHoi->chuong?->hocPhan?->ma_hp ?? '-' }}</strong>
                                     <div class="chu-thich-nho">
                                         @if ($cauHoi->chuong)
-                                            Chương {{ $cauHoi->chuong->thu_tu }}: {{ $cauHoi->chuong->ten }}
+                                            {{ $cauHoi->chuong->tenHienThi() }}
                                         @endif
                                     </div>
                                 </td>

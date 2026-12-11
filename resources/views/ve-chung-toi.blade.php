@@ -7,7 +7,7 @@
     <div class="khung-chinh">
         <div class="trang-tinh__hop trang-tinh__hop--gioi-thieu">
             <h1 class="trang-tinh__tieu-de trang-tinh__tieu-de--gioi-thieu" data-xuat-hien="len">
-                Về chúng tôi — <span class="chu-nhan-xanh">Nhóm 02</span>
+                Về chúng tôi - <span class="chu-nhan-xanh">Nhóm 02</span>
             </h1>
             <p class="trang-tinh__phu-de" data-xuat-hien="len">
                 <strong>ClassQuiz</strong> là đồ án học phần <em>Thiết kế và Lập trình Web</em>,

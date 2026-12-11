@@ -187,13 +187,13 @@ class DatabaseSeeder extends Seeder
             $c1 = Chuong::create([
                 'hoc_phan_id' => $hp->id,
                 'thu_tu' => 1,
-                'ten' => 'Chương 1: Khái niệm nền tảng — ' . $ten,
+                'ten' => 'Chương 1: Khái niệm nền tảng - ' . $ten,
                 'mo_ta' => 'Kiến thức cốt lõi nhập môn học phần ' . $ten,
             ]);
             $c2 = Chuong::create([
                 'hoc_phan_id' => $hp->id,
                 'thu_tu' => 2,
-                'ten' => 'Chương 2: Ứng dụng và thực hành — ' . $ten,
+                'ten' => 'Chương 2: Ứng dụng và thực hành - ' . $ten,
                 'mo_ta' => 'Bài tập vận dụng và tình huống thực tế của ' . $ten,
             ]);
             $mapChuong[$ma] = [$c1, $c2];
@@ -293,7 +293,7 @@ class DatabaseSeeder extends Seeder
             'hoc_phan_id' => $mapHocPhan['IT104']->id,
             'giang_vien_id' => $giangVien->id,
             'ma_lop' => '261IT10401',
-            'ten_lop' => 'An toàn thông tin — Nhóm 02',
+            'ten_lop' => 'An toàn thông tin - Nhóm 02',
             'hoc_ky' => 'HK1',
             'nam_hoc' => '2026-2027',
         ]);
@@ -302,7 +302,7 @@ class DatabaseSeeder extends Seeder
             'hoc_phan_id' => $mapHocPhan['IT106']->id,
             'giang_vien_id' => $giangVien->id,
             'ma_lop' => '261IT10601',
-            'ten_lop' => 'Hệ quản trị CSDL — Nhóm 02',
+            'ten_lop' => 'Hệ quản trị CSDL - Nhóm 02',
             'hoc_ky' => 'HK1',
             'nam_hoc' => '2026-2027',
         ]);
@@ -313,7 +313,7 @@ class DatabaseSeeder extends Seeder
         $baiKT = BaiKiemTra::create([
             'lop_id' => $lopATTT->id,
             'giang_vien_id' => $giangVien->id,
-            'tieu_de' => 'Kiểm tra giữa kỳ — An toàn ứng dụng Web',
+            'tieu_de' => 'Kiểm tra giữa kỳ - An toàn ứng dụng Web',
             'mo_ta' => 'Đề sinh theo ma trận chương 1 & 2, tự lưu câu trả lời theo thời gian thực.',
             'thoi_gian_phut' => 30,
             'mo_luc' => now()->subDay(),

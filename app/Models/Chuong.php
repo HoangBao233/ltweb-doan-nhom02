@@ -31,4 +31,17 @@ class Chuong extends Model
     {
         return $this->hasMany(TaiLieu::class, 'chuong_id')->orderByDesc('created_at');
     }
+
+    /**
+     * Tên chương chuẩn để hiển thị (tránh lặp "Chương X: Chương X..." nếu tên đã có tiền tố).
+     */
+    public function tenHienThi(): string
+    {
+        $ten = trim((string) $this->ten);
+        if (preg_match('/^chương\s+\d+\b/ui', $ten) === 1) {
+            return $ten;
+        }
+
+        return 'Chương ' . $this->thu_tu . ($ten !== '' ? ': ' . $ten : '');
+    }
 }

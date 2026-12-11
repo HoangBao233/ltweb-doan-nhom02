@@ -145,7 +145,7 @@
                 capNhatTrangThaiLuu(`Đã lưu lúc ${data.da_luu_luc}`);
             }
         } catch {
-            capNhatTrangThaiLuu('Mất kết nối — đã lưu tạm trên máy', 'mat-mang');
+            capNhatTrangThaiLuu('Mất kết nối - đã lưu tạm trên máy', 'mat-mang');
         } finally {
             dangDongBo = false;
         }
@@ -195,7 +195,7 @@
                 capNhatTrangThaiLuu(`Đã lưu lúc ${data.da_luu_luc}`);
             })
             .catch(() => {
-                capNhatTrangThaiLuu('Mất kết nối — đã lưu tạm trên máy', 'mat-mang');
+                capNhatTrangThaiLuu('Mất kết nối - đã lưu tạm trên máy', 'mat-mang');
             });
     });
 

@@ -169,12 +169,12 @@
                                                 </span>
                                             </td>
                                             <td>{{ $bl->bat_dau->format('d/m/Y, h:i:s A') }}</td>
-                                            <td>{{ $bl->nop_luc ? $bl->nop_luc->format('d/m/Y, h:i:s A') : '—' }}</td>
+                                            <td>{{ $bl->nop_luc ? $bl->nop_luc->format('d/m/Y, h:i:s A') : '-' }}</td>
                                             <td>
-                                                {{ $bl->trang_thai === 'dang_lam' ? '—' : $bl->so_cau_dung . ' / ' . $bl->tong_so_cau }}
+                                                {{ $bl->trang_thai === 'dang_lam' ? '-' : $bl->so_cau_dung . ' / ' . $bl->tong_so_cau }}
                                             </td>
                                             <td>
-                                                <strong>{{ $bl->diem !== null ? number_format((float) $bl->diem, 2) : '—' }}</strong>
+                                                <strong>{{ $bl->diem !== null ? number_format((float) $bl->diem, 2) : '-' }}</strong>
                                             </td>
                                             <td>
                                                 @if ($bl->trang_thai === 'dang_lam')

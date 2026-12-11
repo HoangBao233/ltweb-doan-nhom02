@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', '405 — Phương thức không được phép')
+@section('title', '405 - Phương thức không được phép')
 
 @section('content')
 <div class="khung-chinh khung-loi">

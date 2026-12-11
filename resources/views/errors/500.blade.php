@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', '500 — Lỗi máy chủ')
+@section('title', '500 - Lỗi máy chủ')
 
 @section('content')
 <div class="khung-chinh khung-loi">

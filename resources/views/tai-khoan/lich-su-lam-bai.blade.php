@@ -19,7 +19,7 @@
         </div>
         <div class="the-chi-so-diem">
             <span>Điểm cao nhất</span>
-            <strong>{{ $diemCaoNhat !== null ? number_format((float) $diemCaoNhat, 2) : '—' }}</strong>
+            <strong>{{ $diemCaoNhat !== null ? number_format((float) $diemCaoNhat, 2) : '-' }}</strong>
         </div>
     </div>
 
@@ -54,7 +54,7 @@
                         @endphp
                         <tr>
                             <td><strong>{{ $bl->baiKiemTra?->tieu_de ?? 'Bài kiểm tra' }}</strong></td>
-                            <td>{{ $bl->baiKiemTra?->lop?->hocPhan?->ten ?? '—' }}</td>
+                            <td>{{ $bl->baiKiemTra?->lop?->hocPhan?->ten ?? '-' }}</td>
                             <td>Lần {{ $bl->lan_thu }}</td>
                             <td>
                                 <span class="nhan-attempt nhan-attempt--{{ $bl->trang_thai }}">
@@ -62,9 +62,9 @@
                                 </span>
                             </td>
                             <td>{{ $bl->bat_dau->format('d/m/Y, h:i:s A') }}</td>
-                            <td>{{ $bl->nop_luc ? $bl->nop_luc->format('d/m/Y, h:i:s A') : '—' }}</td>
-                            <td>{{ $bl->trang_thai === 'dang_lam' ? '—' : $bl->so_cau_dung . ' / ' . $bl->tong_so_cau }}</td>
-                            <td><strong>{{ $bl->diem !== null ? number_format((float) $bl->diem, 2) : '—' }}</strong></td>
+                            <td>{{ $bl->nop_luc ? $bl->nop_luc->format('d/m/Y, h:i:s A') : '-' }}</td>
+                            <td>{{ $bl->trang_thai === 'dang_lam' ? '-' : $bl->so_cau_dung . ' / ' . $bl->tong_so_cau }}</td>
+                            <td><strong>{{ $bl->diem !== null ? number_format((float) $bl->diem, 2) : '-' }}</strong></td>
                             <td>
                                 @if ($bl->trang_thai === 'dang_lam')
                                     <a href="{{ route('bai-kiem-tra.lam-bai', $bl->id) }}" class="nut-phu-nho">Tiếp tục</a>

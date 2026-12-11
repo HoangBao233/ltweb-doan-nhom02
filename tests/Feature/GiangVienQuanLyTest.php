@@ -39,12 +39,15 @@ class GiangVienQuanLyTest extends TestCase
         $this->actingAs($giangVien)
             ->get('/tai-khoan/ngan-hang-cau-hoi/tao')
             ->assertStatus(200)
-            ->assertSee('Thêm câu hỏi mới');
+            ->assertSee('Thêm câu hỏi mới')
+            ->assertDontSee('Chương 1: Chương 1:');
 
         $this->actingAs($giangVien)
             ->get('/tai-khoan/ngan-hang-cau-hoi')
             ->assertStatus(200)
-            ->assertSee('Ngân hàng câu hỏi');
+            ->assertSee('Ngân hàng câu hỏi')
+            ->assertDontSee('Chương 1: Chương 1:')
+            ->assertDontSee('Chương 2: Chương 2:');
 
         $resStore = $this->actingAs($giangVien)->post('/tai-khoan/ngan-hang-cau-hoi', [
             'chuong_id' => $chuong->id,
@@ -248,7 +251,7 @@ class GiangVienQuanLyTest extends TestCase
         $this->actingAs($giangVien)
             ->post('/tai-khoan/tai-lieu', [
                 'chuong_id' => $chuong1->id,
-                'tieu_de' => 'Slide Chương 1 — Nhập môn ATTT',
+                'tieu_de' => 'Slide Chương 1 - Nhập môn ATTT',
                 'loai' => 'tep',
                 'mo_ta' => 'Tài liệu bài giảng tuần 1',
                 'tep_tai_lieu' => $tepPdf,
@@ -266,18 +269,18 @@ class GiangVienQuanLyTest extends TestCase
             ])
             ->assertSessionHasNoErrors();
 
-        $taiLieuTep = TaiLieu::where('tieu_de', 'Slide Chương 1 — Nhập môn ATTT')->firstOrFail();
+        $taiLieuTep = TaiLieu::where('tieu_de', 'Slide Chương 1 - Nhập môn ATTT')->firstOrFail();
         Storage::disk('local')->assertExists($taiLieuTep->duong_dan_tep);
 
         // 3. Trang quản lý tài liệu & trang tài liệu chương hiển thị đầy đủ cả tệp lẫn ghi chú + nút Tải xuống
         $this->actingAs($giangVien)
             ->get('/tai-khoan/tai-lieu')
             ->assertStatus(200)
-            ->assertSee('Slide Chương 1 — Nhập môn ATTT');
+            ->assertSee('Slide Chương 1 - Nhập môn ATTT');
 
         $this->get('/hoc-phan/' . $hocPhan->slug . '/tai-lieu/chuong-1')
             ->assertStatus(200)
-            ->assertSee('Slide Chương 1 — Nhập môn ATTT')
+            ->assertSee('Slide Chương 1 - Nhập môn ATTT')
             ->assertSee('Tải xuống')
             ->assertSee('Nắm vững bộ ba CIA và các lỗ hổng OWASP Top 10.');
 

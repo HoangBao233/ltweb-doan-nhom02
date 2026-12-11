@@ -48,7 +48,7 @@
                     @foreach ($dsNguoiDung as $tk)
                         <tr>
                             <td><strong>{{ $tk->ho_ten }}</strong></td>
-                            <td>{{ $tk->ma_so ?: '—' }}</td>
+                            <td>{{ $tk->ma_so ?: '-' }}</td>
                             <td>{{ $tk->email }}</td>
                             <td><span class="nhan-vai-tro">{{ $tk->tenVaiTro() }}</span></td>
                             <td>

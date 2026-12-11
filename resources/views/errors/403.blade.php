@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', '403 — Không có quyền truy cập')
+@section('title', '403 - Không có quyền truy cập')
 
 @section('content')
 <div class="khung-chinh khung-loi">

@@ -31,11 +31,11 @@
         <div class="luoi-thong-tin-ho-so">
             <div class="o-thong-tin-ho-so">
                 <span>Họ</span>
-                <strong>{{ $user->hoMacDinh() ?: '—' }}</strong>
+                <strong>{{ $user->hoMacDinh() ?: '-' }}</strong>
             </div>
             <div class="o-thong-tin-ho-so">
                 <span>Tên đệm và tên</span>
-                <strong>{{ $user->tenDemVaTenMacDinh() ?: '—' }}</strong>
+                <strong>{{ $user->tenDemVaTenMacDinh() ?: '-' }}</strong>
             </div>
             <div class="o-thong-tin-ho-so">
                 <span>Tài khoản / Mã số</span>
@@ -47,7 +47,7 @@
             </div>
             <div class="o-thong-tin-ho-so">
                 <span>Tỉnh / Thành phố</span>
-                <strong>{{ $user->tinh_thanh ?: '—' }}</strong>
+                <strong>{{ $user->tinh_thanh ?: '-' }}</strong>
             </div>
             <div class="o-thong-tin-ho-so">
                 <span>Quốc gia</span>
@@ -115,7 +115,7 @@
                                 <tr>
                                     <td><strong>{{ $lop->ten_lop }}</strong></td>
                                     <td>{{ $lop->ma_lop }}</td>
-                                    <td>{{ $lop->hocPhan?->ten ?? '—' }}</td>
+                                    <td>{{ $lop->hocPhan?->ten ?? '-' }}</td>
                                     <td>{{ $lop->hoc_ky }} ({{ $lop->nam_hoc }})</td>
                                     <td>{{ $lop->sinh_viens_count }}</td>
                                     <td>{{ $lop->bai_kiem_tras_count }}</td>
@@ -123,7 +123,7 @@
                                         @if ($lop->hocPhan)
                                             <a href="{{ route('hoc-phan.chi-tiet', ['slug' => $lop->hocPhan->slug, 'muc' => 'diem-so']) }}" class="nut-phu-nho">Xem điểm</a>
                                         @else
-                                            —
+                                            -
                                         @endif
                                     </td>
                                 </tr>
@@ -147,7 +147,7 @@
                 </div>
                 <div class="the-chi-so-diem">
                     <span>Điểm cao nhất</span>
-                    <strong>{{ isset($diemCaoNhat) && $diemCaoNhat !== null ? number_format((float) $diemCaoNhat, 2) : '—' }}</strong>
+                    <strong>{{ isset($diemCaoNhat) && $diemCaoNhat !== null ? number_format((float) $diemCaoNhat, 2) : '-' }}</strong>
                 </div>
             </div>
 
@@ -171,14 +171,14 @@
                                 <tr>
                                     <td><strong>{{ $lop->ten_lop }}</strong></td>
                                     <td>{{ $lop->ma_lop }}</td>
-                                    <td>{{ $lop->hocPhan?->ten ?? '—' }}</td>
-                                    <td>{{ $lop->giangVien?->ho_ten ?? '—' }}</td>
+                                    <td>{{ $lop->hocPhan?->ten ?? '-' }}</td>
+                                    <td>{{ $lop->giangVien?->ho_ten ?? '-' }}</td>
                                     <td>{{ $lop->bai_kiem_tras_count }}</td>
                                     <td>
                                         @if ($lop->hocPhan)
                                             <a href="{{ route('hoc-phan.chi-tiet', $lop->hocPhan->slug) }}" class="nut-phu-nho">Vào học phần</a>
                                         @else
-                                            —
+                                            -
                                         @endif
                                     </td>
                                 </tr>

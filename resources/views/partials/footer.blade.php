@@ -73,7 +73,7 @@
 
         <div class="chan-trang-toi__day">
             <div class="chan-trang-toi__don-vi">
-                <strong>ClassQuiz — Nền tảng Thi trắc nghiệm trực tuyến cho lớp học</strong>
+                <strong>ClassQuiz - Nền tảng Thi trắc nghiệm trực tuyến cho lớp học</strong>
                 <p>Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng | Nhóm 02</p>
                 <p class="chan-trang-toi__ban-quyen">&copy; 2026 ClassQuiz | Nhóm 02</p>
             </div>

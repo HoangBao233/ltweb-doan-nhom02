@@ -27,10 +27,10 @@
                     <tr>
                         <th>Tiêu đề bài kiểm tra</th>
                         <th>Học phần / Lớp</th>
-                        <th>Số câu</th>
-                        <th>Thời lượng</th>
+                        <th class="cot-giua">Số câu</th>
+                        <th class="cot-giua">Thời lượng</th>
                         <th>Thời gian mở – đóng</th>
-                        <th>Lượt làm</th>
+                        <th class="cot-giua">Lượt làm</th>
                         <th>Thao tác</th>
                     </tr>
                 </thead>
@@ -39,15 +39,15 @@
                         <tr>
                             <td><strong>{{ $bkt->tieu_de }}</strong></td>
                             <td>
-                                {{ $bkt->lop?->hocPhan?->ten ?? '—' }}
+                                {{ $bkt->lop?->hocPhan?->ten ?? '-' }}
                                 @if ($bkt->lop)
                                     ({{ $bkt->lop->ma_lop }})
                                 @endif
                             </td>
-                            <td>{{ $bkt->tongSoCauTheoMaTran() }} câu</td>
-                            <td>{{ $bkt->thoi_gian_phut }} phút</td>
+                            <td class="cot-giua">{{ $bkt->tongSoCauTheoMaTran() }} câu</td>
+                            <td class="cot-giua">{{ $bkt->thoi_gian_phut }} phút</td>
                             <td>{{ $bkt->mo_luc->format('d/m/Y, h:i A') }} – {{ $bkt->dong_luc->format('d/m/Y, h:i A') }}</td>
-                            <td>{{ $bkt->bai_lams_count }}</td>
+                            <td class="cot-giua">{{ $bkt->bai_lams_count }}</td>
                             <td>
                                 <div class="cum-nut-bang">
                                     <a href="{{ route('giang-vien.bai-kiem-tra.edit', $bkt->id) }}" class="nut-phu-nho">Sửa / Ma trận</a>

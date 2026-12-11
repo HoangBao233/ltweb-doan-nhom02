@@ -328,7 +328,7 @@ class QuanLyBaiKiemTraController extends Controller
 
             if ($yeuCau > $hienCo) {
                 $chuong = $chuongs->get($chuongId);
-                $tenChuong = $chuong ? 'Chương ' . $chuong->thu_tu . ': ' . $chuong->ten : 'Chương #' . $chuongId;
+                $tenChuong = $chuong ? $chuong->tenHienThi() : 'Chương #' . $chuongId;
                 $tenMucDo = self::NHAN_MUC_DO[$mucDo] ?? $mucDo;
                 $cacLoi[] = "Không đủ câu hỏi cho {$tenChuong} ({$tenMucDo}): yêu cầu {$yeuCau} câu, ngân hàng hiện có {$hienCo} câu.";
             }

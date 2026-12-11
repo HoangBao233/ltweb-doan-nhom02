@@ -38,8 +38,8 @@
 
         <div class="the-chi-so-tk the-chi-so-tk--cam">
             <span class="the-chi-so-tk__nhan">Điểm trung bình</span>
-            <strong class="the-chi-so-tk__so">{{ $chiSoBai['diem_trung_binh'] !== null ? number_format($chiSoBai['diem_trung_binh'], 2) : '—' }}</strong>
-            <small class="the-chi-so-tk__phu">Điểm cao nhất: {{ $chiSoBai['diem_cao_nhat'] !== null ? number_format($chiSoBai['diem_cao_nhat'], 2) : '—' }}</small>
+            <strong class="the-chi-so-tk__so">{{ $chiSoBai['diem_trung_binh'] !== null ? number_format($chiSoBai['diem_trung_binh'], 2) : '-' }}</strong>
+            <small class="the-chi-so-tk__phu">Điểm cao nhất: {{ $chiSoBai['diem_cao_nhat'] !== null ? number_format($chiSoBai['diem_cao_nhat'], 2) : '-' }}</small>
         </div>
 
         <div class="the-chi-so-tk the-chi-so-tk--la">
@@ -107,7 +107,7 @@
                                     {{ $nhanMucDo[$ch->muc_do] ?? $ch->muc_do }}
                                 </span>
                                 @if ($ch->chuong)
-                                    <span class="nhan-chuong-nho">Chương {{ $ch->chuong->thu_tu }}: {{ $ch->chuong->ten }}</span>
+                                    <span class="nhan-chuong-nho">{{ $ch->chuong->tenHienThi() }}</span>
                                 @endif
                             </div>
 
@@ -190,7 +190,7 @@
                         @endphp
                         <tr>
                             <td>{{ $idx + 1 }}</td>
-                            <td><code>{{ $sv->ma_so ?: '—' }}</code></td>
+                            <td><code>{{ $sv->ma_so ?: '-' }}</code></td>
                             <td>
                                 <strong>{{ $sv->ho_ten }}</strong>
                                 <div class="chu-phu-bang">{{ $sv->email }}</div>
@@ -207,7 +207,7 @@
                                 @endif
                             </td>
                             <td>
-                                {{ $dong['diem_lan_cuoi'] !== null ? number_format($dong['diem_lan_cuoi'], 2) : '—' }}
+                                {{ $dong['diem_lan_cuoi'] !== null ? number_format($dong['diem_lan_cuoi'], 2) : '-' }}
                             </td>
                             <td>
                                 @if ($dong['tong_roi_tab'] >= 2)
@@ -225,7 +225,7 @@
                                 @if ($totNhat)
                                     <a href="{{ route('bai-kiem-tra.ket-qua', $totNhat->id) }}" class="nut-phu-nho">Xem bài</a>
                                 @else
-                                    —
+                                    -
                                 @endif
                             </td>
                         </tr>

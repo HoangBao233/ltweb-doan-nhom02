@@ -2916,6 +2916,11 @@ html.js .trang-tinh--gioi-thieu .the-thanh-vien.da-xuat-hien .the-thanh-vien__av
     white-space: nowrap;
 }
 
+.bang-du-lieu th.cot-giua,
+.bang-du-lieu td.cot-giua {
+    text-align: center;
+}
+
 .bang-du-lieu tbody tr:nth-child(even) {
     background-color: #f8fafc;
 }

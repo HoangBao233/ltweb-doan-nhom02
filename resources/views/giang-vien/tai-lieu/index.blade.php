@@ -48,7 +48,7 @@
                         <option value="">-- Tất cả học phần --</option>
                         @foreach ($dsHocPhan as $hp)
                             <option value="{{ $hp->id }}" @selected($hocPhanDaChonId === $hp->id)>
-                                {{ $hp->ma_hp }} — {{ $hp->ten }}
+                                {{ $hp->ma_hp }} - {{ $hp->ten }}
                             </option>
                         @endforeach
                     </select>
@@ -65,7 +65,7 @@
                                     data-hoc-phan-id="{{ $hp->id }}"
                                     @selected((int) $chuongDaChonId === $ch->id)
                                 >
-                                    {{ $hp->ma_hp }} — Chương {{ $ch->thu_tu }}: {{ $ch->ten }}
+                                    {{ $hp->ma_hp }} - {{ $ch->tenHienThi() }}
                                 </option>
                             @endforeach
                         @endforeach
@@ -153,9 +153,9 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <strong>{{ $tl->chuong?->hocPhan?->ma_hp ?? '—' }}</strong>
+                                    <strong>{{ $tl->chuong?->hocPhan?->ma_hp ?? '-' }}</strong>
                                     @if ($tl->chuong)
-                                        <div class="chu-thich-nho">Chương {{ $tl->chuong->thu_tu }}: {{ $tl->chuong->ten }}</div>
+                                        <div class="chu-thich-nho">{{ $tl->chuong->tenHienThi() }}</div>
                                     @endif
                                 </td>
                                 <td><span class="nhan-phan-loai">{{ $tl->tenLoai() }}</span></td>

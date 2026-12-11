@@ -40,7 +40,7 @@
 
         <div class="the-chi-so-tk the-chi-so-tk--cam">
             <span class="the-chi-so-tk__nhan">Điểm trung bình hệ 10</span>
-            <strong class="the-chi-so-tk__so">{{ $chiSo['diem_trung_binh'] !== null ? number_format($chiSo['diem_trung_binh'], 2) : '—' }}</strong>
+            <strong class="the-chi-so-tk__so">{{ $chiSo['diem_trung_binh'] !== null ? number_format($chiSo['diem_trung_binh'], 2) : '-' }}</strong>
             <small class="the-chi-so-tk__phu">Tính trên toàn bộ bài đã nộp</small>
         </div>
 
@@ -133,7 +133,7 @@
                                     <div class="chu-phu-bang">{{ $bkt->thoi_gian_phut }} phút · Tối đa {{ $bkt->so_lan_toi_da }} lượt</div>
                                 </td>
                                 <td>
-                                    {{ $bkt->lop?->hocPhan?->ten ?? '—' }}
+                                    {{ $bkt->lop?->hocPhan?->ten ?? '-' }}
                                     @if ($bkt->lop)
                                         <div class="chu-phu-bang">Lớp: {{ $bkt->lop->ma_lop }}</div>
                                     @endif
@@ -143,14 +143,14 @@
                                     @if ($tk)
                                         <span class="diem-noi-bat">{{ number_format((float) $tk->diem_tb, 2) }}</span>
                                     @else
-                                        —
+                                        -
                                     @endif
                                 </td>
                                 <td>
                                     @if ($tk)
                                         {{ number_format((float) $tk->diem_thap_nhat, 2) }} – {{ number_format((float) $tk->diem_cao_nhat, 2) }}
                                     @else
-                                        —
+                                        -
                                     @endif
                                 </td>
                                 <td>
