@@ -295,7 +295,7 @@
             <section class="the-quan-ly" aria-labelledby="tieu-de-form-hp">
                 <div class="the-quan-ly__dau">
                     <h2 id="tieu-de-form-hp">
-                        {{ $hocPhanSua ? 'Sửa học phần: ' . $hocPhanSua->ma_hp : '+ Thêm học phần mới' }}
+                        {{ $hocPhanSua ? 'Sửa học phần: ' . $hocPhanSua->ma_hp : 'Thêm học phần mới' }}
                     </h2>
                     @if ($hocPhanSua)
                         <a href="{{ route('tai-khoan.quan-tri', ['muc' => 'hoc-phan']) }}" class="nut-phu-nho">Huỷ sửa</a>
@@ -314,7 +314,7 @@
                     <div class="luoi-form-2-cot">
                         <div class="nhom-truong">
                             <label for="hp-ma">Mã học phần <span class="bat-buoc">*</span></label>
-                            <input id="hp-ma" name="ma_hp" type="text" class="o-nhap" value="{{ old('ma_hp', $hocPhanSua?->ma_hp) }}" required maxlength="20" placeholder="Ví dụ: IT111">
+                            <input id="hp-ma" name="ma_hp" type="text" class="o-nhap" value="{{ old('ma_hp', $hocPhanSua?->ma_hp) }}" required maxlength="20" placeholder="Nhập mã học phần">
                         </div>
                         <div class="nhom-truong">
                             <label for="hp-ten">Tên học phần <span class="bat-buoc">*</span></label>
@@ -347,8 +347,8 @@
                     </div>
 
                     <div class="nhom-truong">
-                        <label for="hp-mo-ta">Mô tả học phần</label>
-                        <input id="hp-mo-ta" name="mo_ta" type="text" class="o-nhap" value="{{ old('mo_ta', $hocPhanSua?->mo_ta) }}" maxlength="1000" placeholder="Mô tả ngắn nội dung học phần...">
+                        <label for="hp-mo-ta">Mô tả</label>
+                        <input id="hp-mo-ta" name="mo_ta" type="text" class="o-nhap" value="{{ old('mo_ta', $hocPhanSua?->mo_ta) }}" maxlength="1000" placeholder="Nhập mô tả">
                     </div>
 
                     <label class="o-tich-tuy-chon">
@@ -365,7 +365,7 @@
             <section class="the-quan-ly" aria-labelledby="tieu-de-form-chuong">
                 <div class="the-quan-ly__dau">
                     <h2 id="tieu-de-form-chuong">
-                        {{ $chuongSua ? 'Sửa ' . $chuongSua->tenHienThi() : '+ Thêm chương cho học phần' }}
+                        {{ $chuongSua ? 'Sửa ' . $chuongSua->tenHienThi() : 'Thêm chương cho học phần' }}
                     </h2>
                     @if ($chuongSua)
                         <a href="{{ route('tai-khoan.quan-tri', ['muc' => 'hoc-phan']) }}" class="nut-phu-nho">Huỷ sửa</a>
@@ -401,13 +401,13 @@
                         </div>
                         <div class="nhom-truong">
                             <label for="ch-ten">Tên chương <span class="bat-buoc">*</span></label>
-                            <input id="ch-ten" name="ten" type="text" class="o-nhap" value="{{ old('ten', $chuongSua?->ten) }}" required maxlength="150" placeholder="Ví dụ: Chương 3: Bảo mật phiên">
+                            <input id="ch-ten" name="ten" type="text" class="o-nhap" value="{{ old('ten', $chuongSua?->ten) }}" required maxlength="150" placeholder="Nhập tên chương">
                         </div>
                     </div>
 
                     <div class="nhom-truong">
-                        <label for="ch-mo-ta">Mô tả ngắn</label>
-                        <input id="ch-mo-ta" name="mo_ta" type="text" class="o-nhap" value="{{ old('mo_ta', $chuongSua?->mo_ta) }}" maxlength="500" placeholder="Không bắt buộc...">
+                        <label for="ch-mo-ta">Mô tả</label>
+                        <input id="ch-mo-ta" name="mo_ta" type="text" class="o-nhap" value="{{ old('mo_ta', $chuongSua?->mo_ta) }}" maxlength="500" placeholder="Nhập mô tả">
                     </div>
 
                     <div class="hang-nut-luu">
@@ -488,7 +488,7 @@
         <section class="the-quan-ly" aria-labelledby="tieu-de-form-lop">
             <div class="the-quan-ly__dau">
                 <h2 id="tieu-de-form-lop">
-                    {{ $lopSua ? 'Chỉnh sửa lớp: ' . $lopSua->ma_lop : '+ Tạo lớp học phần mới' }}
+                    {{ $lopSua ? 'Chỉnh sửa lớp: ' . $lopSua->ma_lop : 'Tạo lớp học phần mới' }}
                 </h2>
                 @if ($lopSua)
                     <a href="{{ route('tai-khoan.quan-tri', ['muc' => 'lop-hoc']) }}" class="nut-phu-nho">Huỷ sửa</a>
@@ -533,12 +533,12 @@
 
                     <div class="nhom-truong">
                         <label for="lop-ma">Mã lớp <span class="bat-buoc">*</span></label>
-                        <input id="lop-ma" name="ma_lop" type="text" class="o-nhap" value="{{ old('ma_lop', $lopSua?->ma_lop) }}" required maxlength="30" placeholder="Ví dụ: 261IT10402">
+                        <input id="lop-ma" name="ma_lop" type="text" class="o-nhap" value="{{ old('ma_lop', $lopSua?->ma_lop) }}" required maxlength="30" placeholder="Nhập mã lớp">
                     </div>
 
                     <div class="nhom-truong">
                         <label for="lop-ten">Tên lớp học phần <span class="bat-buoc">*</span></label>
-                        <input id="lop-ten" name="ten_lop" type="text" class="o-nhap" value="{{ old('ten_lop', $lopSua?->ten_lop) }}" required maxlength="150" placeholder="Ví dụ: An toàn thông tin - Nhóm 03">
+                        <input id="lop-ten" name="ten_lop" type="text" class="o-nhap" value="{{ old('ten_lop', $lopSua?->ten_lop) }}" required maxlength="150" placeholder="Nhập tên lớp học phần">
                     </div>
 
                     <div class="nhom-truong">
@@ -610,10 +610,7 @@
         @if ($lopDangXem)
             <section class="the-quan-ly" aria-labelledby="tieu-de-sv-lop">
                 <div class="the-quan-ly__dau">
-                    <div>
-                        <h2 id="tieu-de-sv-lop">Sinh viên lớp {{ $lopDangXem->ma_lop }} - {{ $lopDangXem->ten_lop }}</h2>
-                        <p class="chu-thich-nho">Chọn sinh viên bên dưới để gán vào lớp hoặc gỡ sinh viên khỏi lớp.</p>
-                    </div>
+                    <h2 id="tieu-de-sv-lop">Sinh viên lớp {{ $lopDangXem->ma_lop }} - {{ $lopDangXem->ten_lop }}</h2>
                 </div>
 
                 @if ($svChuaVaoLop->isNotEmpty())

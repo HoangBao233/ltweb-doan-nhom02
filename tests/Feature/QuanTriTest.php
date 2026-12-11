@@ -138,7 +138,15 @@ class QuanTriTest extends TestCase
         $this->actingAs($admin)
             ->get('/tai-khoan/quan-tri?muc=hoc-phan')
             ->assertStatus(200)
-            ->assertSee('Thêm học phần mới');
+            ->assertSee('Thêm học phần mới')
+            ->assertSee('Thêm chương cho học phần')
+            ->assertDontSee('+ Thêm học phần mới')
+            ->assertDontSee('+ Thêm chương cho học phần')
+            ->assertSee('placeholder="Nhập mã học phần"', false)
+            ->assertSee('placeholder="Nhập tên chương"', false)
+            ->assertSee('placeholder="Nhập mô tả"', false)
+            ->assertDontSee('Mô tả học phần')
+            ->assertDontSee('Mô tả ngắn');
 
         // 1. Tạo học phần mới
         $this->actingAs($admin)
@@ -215,7 +223,11 @@ class QuanTriTest extends TestCase
         $this->actingAs($admin)
             ->get('/tai-khoan/quan-tri?muc=lop-hoc')
             ->assertStatus(200)
-            ->assertSee('Tạo lớp học phần mới');
+            ->assertSee('Tạo lớp học phần mới')
+            ->assertDontSee('+ Tạo lớp học phần mới')
+            ->assertSee('placeholder="Nhập mã lớp"', false)
+            ->assertSee('placeholder="Nhập tên lớp học phần"', false)
+            ->assertDontSee('Chọn sinh viên bên dưới để gán vào lớp hoặc gỡ sinh viên khỏi lớp.');
 
         // 1. Tạo lớp học phần mới
         $this->actingAs($admin)
