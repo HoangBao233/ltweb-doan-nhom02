@@ -1995,6 +1995,11 @@ body {
     font-size: 22px;
 }
 
+.hop-dang-nhap .tieu-de-dang-nhap {
+    text-align: center;
+    margin: 0 0 20px;
+}
+
 .ghi-chu-tai-khoan {
     margin: 0 0 18px;
     font-size: 13.5px;

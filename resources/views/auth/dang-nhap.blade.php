@@ -5,10 +5,7 @@
 @section('content')
 <div class="khung-chinh khung-dang-nhap">
     <div class="hop-dang-nhap">
-        <h1>Đăng nhập hệ thống ClassQuiz</h1>
-        <p class="ghi-chu-tai-khoan">
-            Hệ thống không mở tự đăng ký. Tài khoản sinh viên và giảng viên do Quản trị viên (Thầy/Cô) khởi tạo và cấp phát.
-        </p>
+        <h1 class="tieu-de-dang-nhap">Đăng nhập</h1>
 
         @if (session('thong_bao'))
             <div role="status" class="thong-bao-thanh-cong">{{ session('thong_bao') }}</div>
@@ -27,7 +24,7 @@
         <form method="post" action="{{ route('dang-nhap.xu-ly') }}" class="form-dang-nhap" data-form-xac-thuc>
             @csrf
             <div class="nhom-truong">
-                <label for="email">Email đăng nhập <span class="dau-sao-bat-buoc" aria-hidden="true">*</span></label>
+                <label for="email">Tên tài khoản</label>
                 <input
                     id="email"
                     name="email"
@@ -35,15 +32,15 @@
                     value="{{ old('email', $emailCu ?? '') }}"
                     required
                     autocomplete="username"
-                    data-ten-truong="Email đăng nhập"
+                    data-ten-truong="Tên tài khoản"
                     aria-describedby="loi-email"
-                    placeholder="Ví dụ: tan@ued.vn hoặc gv@ued.vn"
+                    placeholder="Nhập tên tài khoản"
                 >
                 <div id="loi-email" class="loi-truong-js" data-loi-cho="email" role="alert" hidden></div>
             </div>
 
             <div class="nhom-truong">
-                <label for="mat_khau">Mật khẩu <span class="dau-sao-bat-buoc" aria-hidden="true">*</span></label>
+                <label for="mat_khau">Mật khẩu</label>
                 <div class="o-nhap-mat-khau-phong">
                     <input
                         id="mat_khau"
@@ -53,7 +50,7 @@
                         autocomplete="current-password"
                         data-ten-truong="Mật khẩu"
                         aria-describedby="loi-mat-khau"
-                        placeholder="Nhập mật khẩu được cấp"
+                        placeholder="Nhập mật khẩu"
                     >
                     <button
                         type="button"

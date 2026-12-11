@@ -53,6 +53,16 @@ class ExampleTest extends TestCase
         $this->get('/dang-ky')->assertStatus(404);
         $this->get('/dang-xuat')->assertStatus(405)->assertHeader('Allow', 'POST');
 
+        $this->get('/dang-nhap')
+            ->assertStatus(200)
+            ->assertSee('Tên tài khoản')
+            ->assertSee('placeholder="Nhập tên tài khoản"', false)
+            ->assertSee('placeholder="Nhập mật khẩu"', false)
+            ->assertSee('<h1 class="tieu-de-dang-nhap">Đăng nhập</h1>', false)
+            ->assertDontSee('Hệ thống không mở tự đăng ký')
+            ->assertDontSee('Đăng nhập hệ thống ClassQuiz')
+            ->assertDontSee('dau-sao-bat-buoc');
+
         $resLogin = $this->post('/dang-nhap', [
             'email' => 'tan@ued.vn',
             'mat_khau' => 'matkhau123',
