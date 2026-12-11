@@ -20,10 +20,7 @@
 
 <div class="khung-chinh khoi-tai-khoan">
     <div class="dau-muc-thong-ke">
-        <div>
-            <h1>{{ $cheDo === 'sua' ? 'Cấu hình & Ma trận: ' . $baiKiemTra->tieu_de : 'Tạo bài kiểm tra mới theo ma trận' }}</h1>
-            <p class="mo-ta-muc-ql">Hệ thống tự động đối chiếu số lượng câu hỏi thực tế theo từng (Chương × Mức độ) trước khi lưu.</p>
-        </div>
+        <h1>{{ $cheDo === 'sua' ? 'Cấu hình & Ma trận: ' . $baiKiemTra->tieu_de : 'Tạo bài kiểm tra mới theo ma trận' }}</h1>
         <a href="{{ route('tai-khoan.quan-ly-bai-kiem-tra') }}" class="nut-phu-ql">← Danh sách bài kiểm tra</a>
     </div>
 
@@ -69,7 +66,7 @@
                     </div>
 
                     <div class="nhom-truong">
-                        <label for="tieu_de">Tiêu đề bài kiểm tra <span class="bat-buoc">*</span></label>
+                        <label for="tieu_de">Tiêu đề <span class="bat-buoc">*</span></label>
                         <input
                             id="tieu_de"
                             name="tieu_de"
@@ -77,7 +74,7 @@
                             value="{{ old('tieu_de', $baiKiemTra?->tieu_de) }}"
                             class="o-nhap"
                             required
-                            placeholder="Ví dụ: Kiểm tra giữa kỳ - Chương 1 & 2"
+                            placeholder="Nhập tiêu đề"
                         >
                     </div>
 
@@ -120,19 +117,19 @@
                     </div>
 
                     <div class="nhom-truong">
-                        <label for="mat_khau_phong">Mật khẩu phòng thi (để trống nếu không yêu cầu)</label>
+                        <label for="mat_khau_phong">Mật khẩu</label>
                         <input
                             id="mat_khau_phong"
                             name="mat_khau_phong"
                             type="text"
                             value="{{ old('mat_khau_phong', $baiKiemTra?->mat_khau_phong) }}"
                             class="o-nhap"
-                            placeholder="Ví dụ: UED2026"
+                            placeholder="Nhập mật khẩu"
                         >
                     </div>
 
                     <div class="nhom-truong">
-                        <label for="mo_ta">Mô tả / Ghi chú cho sinh viên</label>
+                        <label for="mo_ta">Mô tả / Ghi chú</label>
                         <input
                             id="mo_ta"
                             name="mo_ta"

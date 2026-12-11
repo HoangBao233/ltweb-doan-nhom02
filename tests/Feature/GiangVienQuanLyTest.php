@@ -203,7 +203,13 @@ class GiangVienQuanLyTest extends TestCase
         $this->actingAs($giangVien)
             ->get('/tai-khoan/bai-kiem-tra/tao')
             ->assertStatus(200)
-            ->assertSee('Tạo bài kiểm tra mới theo ma trận');
+            ->assertSee('Tạo bài kiểm tra mới theo ma trận')
+            ->assertSee('placeholder="Nhập tiêu đề"', false)
+            ->assertSee('placeholder="Nhập mật khẩu"', false)
+            ->assertSee('Mô tả / Ghi chú')
+            ->assertDontSee('Hệ thống tự động đối chiếu số lượng câu hỏi thực tế')
+            ->assertDontSee('Mật khẩu phòng thi (để trống nếu không yêu cầu)')
+            ->assertDontSee('Mô tả / Ghi chú cho sinh viên');
 
         $this->actingAs($giangVien)
             ->get('/tai-khoan/bai-kiem-tra/' . $bkt->id . '/sua')
