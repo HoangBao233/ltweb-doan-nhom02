@@ -45,26 +45,26 @@ INSERT INTO hoc_phan (id, ma_hp, ten, slug, mo_ta, so_tin_chi, thu_tu, hien_tren
   (10, 'IT110', 'Python phân tích dữ liệu', 'python-phan-tich-du-lieu', 'NumPy, Pandas, trực quan hóa dữ liệu và thống kê ứng dụng.', 3, 10, 1, 2);
 
 INSERT INTO chuong (id, hoc_phan_id, thu_tu, ten, mo_ta) VALUES
-  (1, 1, 1, 'Chương 1: Khái niệm nền tảng — Kiến trúc máy tính', 'Kiến thức cốt lõi nhập môn học phần Kiến trúc máy tính'),
-  (2, 1, 2, 'Chương 2: Ứng dụng và thực hành — Kiến trúc máy tính', 'Bài tập vận dụng và tình huống thực tế của Kiến trúc máy tính'),
-  (3, 2, 1, 'Chương 1: Khái niệm nền tảng — Hệ điều hành', 'Kiến thức cốt lõi nhập môn học phần Hệ điều hành'),
-  (4, 2, 2, 'Chương 2: Ứng dụng và thực hành — Hệ điều hành', 'Bài tập vận dụng và tình huống thực tế của Hệ điều hành'),
-  (5, 3, 1, 'Chương 1: Khái niệm nền tảng — Mã nguồn mở', 'Kiến thức cốt lõi nhập môn học phần Mã nguồn mở'),
-  (6, 3, 2, 'Chương 2: Ứng dụng và thực hành — Mã nguồn mở', 'Bài tập vận dụng và tình huống thực tế của Mã nguồn mở'),
-  (7, 4, 1, 'Chương 1: Khái niệm nền tảng — An toàn thông tin', 'Kiến thức cốt lõi nhập môn học phần An toàn thông tin'),
-  (8, 4, 2, 'Chương 2: Ứng dụng và thực hành — An toàn thông tin', 'Bài tập vận dụng và tình huống thực tế của An toàn thông tin'),
-  (9, 5, 1, 'Chương 1: Khái niệm nền tảng — Lập trình nâng cao', 'Kiến thức cốt lõi nhập môn học phần Lập trình nâng cao'),
-  (10, 5, 2, 'Chương 2: Ứng dụng và thực hành — Lập trình nâng cao', 'Bài tập vận dụng và tình huống thực tế của Lập trình nâng cao'),
-  (11, 6, 1, 'Chương 1: Khái niệm nền tảng — Hệ quản trị CSDL', 'Kiến thức cốt lõi nhập môn học phần Hệ quản trị CSDL'),
-  (12, 6, 2, 'Chương 2: Ứng dụng và thực hành — Hệ quản trị CSDL', 'Bài tập vận dụng và tình huống thực tế của Hệ quản trị CSDL'),
-  (13, 7, 1, 'Chương 1: Khái niệm nền tảng — Lập trình Python cơ bản', 'Kiến thức cốt lõi nhập môn học phần Lập trình Python cơ bản'),
-  (14, 7, 2, 'Chương 2: Ứng dụng và thực hành — Lập trình Python cơ bản', 'Bài tập vận dụng và tình huống thực tế của Lập trình Python cơ bản'),
-  (15, 8, 1, 'Chương 1: Khái niệm nền tảng — Internet vạn vật (IoT)', 'Kiến thức cốt lõi nhập môn học phần Internet vạn vật (IoT)'),
-  (16, 8, 2, 'Chương 2: Ứng dụng và thực hành — Internet vạn vật (IoT)', 'Bài tập vận dụng và tình huống thực tế của Internet vạn vật (IoT)'),
-  (17, 9, 1, 'Chương 1: Khái niệm nền tảng — Công nghệ số cơ bản', 'Kiến thức cốt lõi nhập môn học phần Công nghệ số cơ bản'),
-  (18, 9, 2, 'Chương 2: Ứng dụng và thực hành — Công nghệ số cơ bản', 'Bài tập vận dụng và tình huống thực tế của Công nghệ số cơ bản'),
-  (19, 10, 1, 'Chương 1: Khái niệm nền tảng — Python phân tích dữ liệu', 'Kiến thức cốt lõi nhập môn học phần Python phân tích dữ liệu'),
-  (20, 10, 2, 'Chương 2: Ứng dụng và thực hành — Python phân tích dữ liệu', 'Bài tập vận dụng và tình huống thực tế của Python phân tích dữ liệu');
+  (1, 1, 1, 'Chương 1: Khái niệm nền tảng - Kiến trúc máy tính', 'Kiến thức cốt lõi nhập môn học phần Kiến trúc máy tính'),
+  (2, 1, 2, 'Chương 2: Ứng dụng và thực hành - Kiến trúc máy tính', 'Bài tập vận dụng và tình huống thực tế của Kiến trúc máy tính'),
+  (3, 2, 1, 'Chương 1: Khái niệm nền tảng - Hệ điều hành', 'Kiến thức cốt lõi nhập môn học phần Hệ điều hành'),
+  (4, 2, 2, 'Chương 2: Ứng dụng và thực hành - Hệ điều hành', 'Bài tập vận dụng và tình huống thực tế của Hệ điều hành'),
+  (5, 3, 1, 'Chương 1: Khái niệm nền tảng - Mã nguồn mở', 'Kiến thức cốt lõi nhập môn học phần Mã nguồn mở'),
+  (6, 3, 2, 'Chương 2: Ứng dụng và thực hành - Mã nguồn mở', 'Bài tập vận dụng và tình huống thực tế của Mã nguồn mở'),
+  (7, 4, 1, 'Chương 1: Khái niệm nền tảng - An toàn thông tin', 'Kiến thức cốt lõi nhập môn học phần An toàn thông tin'),
+  (8, 4, 2, 'Chương 2: Ứng dụng và thực hành - An toàn thông tin', 'Bài tập vận dụng và tình huống thực tế của An toàn thông tin'),
+  (9, 5, 1, 'Chương 1: Khái niệm nền tảng - Lập trình nâng cao', 'Kiến thức cốt lõi nhập môn học phần Lập trình nâng cao'),
+  (10, 5, 2, 'Chương 2: Ứng dụng và thực hành - Lập trình nâng cao', 'Bài tập vận dụng và tình huống thực tế của Lập trình nâng cao'),
+  (11, 6, 1, 'Chương 1: Khái niệm nền tảng - Hệ quản trị CSDL', 'Kiến thức cốt lõi nhập môn học phần Hệ quản trị CSDL'),
+  (12, 6, 2, 'Chương 2: Ứng dụng và thực hành - Hệ quản trị CSDL', 'Bài tập vận dụng và tình huống thực tế của Hệ quản trị CSDL'),
+  (13, 7, 1, 'Chương 1: Khái niệm nền tảng - Lập trình Python cơ bản', 'Kiến thức cốt lõi nhập môn học phần Lập trình Python cơ bản'),
+  (14, 7, 2, 'Chương 2: Ứng dụng và thực hành - Lập trình Python cơ bản', 'Bài tập vận dụng và tình huống thực tế của Lập trình Python cơ bản'),
+  (15, 8, 1, 'Chương 1: Khái niệm nền tảng - Internet vạn vật (IoT)', 'Kiến thức cốt lõi nhập môn học phần Internet vạn vật (IoT)'),
+  (16, 8, 2, 'Chương 2: Ứng dụng và thực hành - Internet vạn vật (IoT)', 'Bài tập vận dụng và tình huống thực tế của Internet vạn vật (IoT)'),
+  (17, 9, 1, 'Chương 1: Khái niệm nền tảng - Công nghệ số cơ bản', 'Kiến thức cốt lõi nhập môn học phần Công nghệ số cơ bản'),
+  (18, 9, 2, 'Chương 2: Ứng dụng và thực hành - Công nghệ số cơ bản', 'Bài tập vận dụng và tình huống thực tế của Công nghệ số cơ bản'),
+  (19, 10, 1, 'Chương 1: Khái niệm nền tảng - Python phân tích dữ liệu', 'Kiến thức cốt lõi nhập môn học phần Python phân tích dữ liệu'),
+  (20, 10, 2, 'Chương 2: Ứng dụng và thực hành - Python phân tích dữ liệu', 'Bài tập vận dụng và tình huống thực tế của Python phân tích dữ liệu');
 
 -- ============================================================================
 -- 3. NẠP NGÂN HÀNG 45 CÂU HỎI TRẮC NGHIỆM THỰC TẾ (>= 30 DÒNG THỰC THỂ CHÍNH)
@@ -168,15 +168,15 @@ INSERT INTO lua_chon (cau_hoi_id, noi_dung, la_dap_an, thu_tu) VALUES
 -- 4. NẠP LỚP HỌC PHẦN, GHI DANH SINH VIÊN, BÀI KIỂM TRA & MA TRẬN ĐỀ THI
 -- ============================================================================
 INSERT INTO lop (id, hoc_phan_id, giang_vien_id, ma_lop, ten_lop, hoc_ky, nam_hoc) VALUES
-  (1, 4, 2, '261IT10401', 'An toàn thông tin — Nhóm 02', 'HK1', '2026-2027'),
-  (2, 6, 2, '261IT10601', 'Hệ quản trị CSDL — Nhóm 02', 'HK1', '2026-2027');
+  (1, 4, 2, '261IT10401', 'An toàn thông tin - Nhóm 02', 'HK1', '2026-2027'),
+  (2, 6, 2, '261IT10601', 'Hệ quản trị CSDL - Nhóm 02', 'HK1', '2026-2027');
 
 INSERT INTO lop_sinh_vien (lop_id, sinh_vien_id) VALUES
   (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8),
   (2, 4), (2, 5), (2, 7);
 
 INSERT INTO bai_kiem_tra (id, lop_id, giang_vien_id, tieu_de, mo_ta, thoi_gian_phut, mo_luc, dong_luc, so_lan_toi_da, mat_khau_phong, cho_xem_dap_an, xao_cau, xao_dap_an) VALUES
-  (1, 1, 2, 'Kiểm tra giữa kỳ — An toàn ứng dụng Web', 'Đề sinh theo ma trận chương 1 & 2, tự lưu câu trả lời theo thời gian thực.', 30, DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(NOW(), INTERVAL 14 DAY), 2, 'ATTT2026', 1, 1, 1),
+  (1, 1, 2, 'Kiểm tra giữa kỳ - An toàn ứng dụng Web', 'Đề sinh theo ma trận chương 1 & 2, tự lưu câu trả lời theo thời gian thực.', 30, DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(NOW(), INTERVAL 14 DAY), 2, 'ATTT2026', 1, 1, 1),
   (2, 2, 2, 'Luyện tập SQL, Chuẩn hóa 3NF & Giao dịch', 'Bài kiểm tra ôn tập học phần Hệ quản trị CSDL theo ma trận chương.', 20, DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(NOW(), INTERVAL 14 DAY), 3, 'CSDL2026', 1, 1, 1);
 
 INSERT INTO ma_tran (bai_kiem_tra_id, chuong_id, muc_do, so_cau) VALUES
