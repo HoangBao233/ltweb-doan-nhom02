@@ -20,10 +20,11 @@ USE ltweb_nhom02;
 CREATE TABLE nguoi_dung (
   id                     BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ma_so                  VARCHAR(20) NULL UNIQUE,
+  ten_tai_khoan          VARCHAR(60) NOT NULL UNIQUE,
   ho                     VARCHAR(60) NULL,
   ten_dem_va_ten         VARCHAR(100) NULL,
   ho_ten                 VARCHAR(100) NOT NULL,
-  email                  VARCHAR(191) NOT NULL UNIQUE,
+  email                  VARCHAR(191) NULL UNIQUE,
   email_khoi_phuc        VARCHAR(191) NULL,
   so_dien_thoai          VARCHAR(20) NULL,
   tinh_thanh             VARCHAR(120) NULL,

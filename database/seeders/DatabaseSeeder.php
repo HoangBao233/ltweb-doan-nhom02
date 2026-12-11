@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
         // 1. Tài khoản mẫu đủ 3 vai trò (Admin tạo tài khoản, không mở tự đăng ký)
         $admin = User::create([
             'ma_so' => 'QT001',
+            'ten_tai_khoan' => 'admin',
             'ho' => 'Quản trị viên',
             'ten_dem_va_ten' => 'Hệ thống',
             'ho_ten' => 'Quản trị viên Hệ thống',
@@ -37,6 +38,7 @@ class DatabaseSeeder extends Seeder
 
         $giangVien = User::create([
             'ma_so' => 'GV001',
+            'ten_tai_khoan' => 'gv',
             'ho' => 'Nguyễn',
             'ten_dem_va_ten' => 'Minh Đức',
             'ho_ten' => 'Giảng viên Khoa Toán - Tin',
@@ -52,6 +54,7 @@ class DatabaseSeeder extends Seeder
 
         $bao = User::create([
             'ma_so' => '3120124003',
+            'ten_tai_khoan' => 'bao',
             'ho' => 'Lê',
             'ten_dem_va_ten' => 'Hoàng Bảo',
             'ho_ten' => 'Lê Hoàng Bảo',
@@ -67,6 +70,7 @@ class DatabaseSeeder extends Seeder
 
         $chau = User::create([
             'ma_so' => '3120124006',
+            'ten_tai_khoan' => 'chau',
             'ho' => 'Lê Thị',
             'ten_dem_va_ten' => 'Xuân Châu',
             'ho_ten' => 'Lê Thị Xuân Châu',
@@ -82,6 +86,7 @@ class DatabaseSeeder extends Seeder
 
         $tan = User::create([
             'ma_so' => '3120124027',
+            'ten_tai_khoan' => 'tan',
             'ho' => 'Nguyễn',
             'ten_dem_va_ten' => 'Cảnh Tấn',
             'ho_ten' => 'Nguyễn Cảnh Tấn',
@@ -97,6 +102,7 @@ class DatabaseSeeder extends Seeder
 
         $thinh = User::create([
             'ma_so' => '3120222126',
+            'ten_tai_khoan' => 'thinh',
             'ho' => 'Nguyễn',
             'ten_dem_va_ten' => 'Tiến Thịnh',
             'ho_ten' => 'Nguyễn Tiến Thịnh',
@@ -112,6 +118,7 @@ class DatabaseSeeder extends Seeder
 
         $lan = User::create([
             'ma_so' => '3120124011',
+            'ten_tai_khoan' => 'lan',
             'ho' => 'Nguyễn Thị',
             'ten_dem_va_ten' => 'Lan',
             'ho_ten' => 'Nguyễn Thị Lan',
@@ -126,6 +133,7 @@ class DatabaseSeeder extends Seeder
 
         $an = User::create([
             'ma_so' => '3120124012',
+            'ten_tai_khoan' => 'an',
             'ho' => 'Trần Văn',
             'ten_dem_va_ten' => 'An',
             'ho_ten' => 'Trần Văn An',
@@ -141,6 +149,7 @@ class DatabaseSeeder extends Seeder
         // Tài khoản bị tạm khóa để kiểm thử từ chối đăng nhập / khôi phục
         User::create([
             'ma_so' => 'SV_KHOA',
+            'ten_tai_khoan' => 'khoa',
             'ho' => 'Tài khoản',
             'ten_dem_va_ten' => 'Tạm khóa',
             'ho_ten' => 'Tài khoản Tạm khóa',

@@ -110,9 +110,28 @@ class TaiKhoanController extends Controller
         $user->ho = $ho;
         $user->ten_dem_va_ten = $tenDemVaTen;
         $user->ho_ten = trim($ho . ' ' . $tenDemVaTen);
-        $user->email_khoi_phuc = filled($duLieu['email_khoi_phuc'] ?? null)
+
+        $emailMoi = filled($duLieu['email_khoi_phuc'] ?? null)
             ? mb_strtolower(trim((string) $duLieu['email_khoi_phuc']))
             : null;
+        $emailKhoiPhucCu = $user->email_khoi_phuc;
+        $coTheDongBoEmailChinh = $user->email === null
+            || ($emailKhoiPhucCu !== null && $user->email === $emailKhoiPhucCu);
+
+        if ($emailMoi !== null && $coTheDongBoEmailChinh) {
+            $biTrung = User::where('email', $emailMoi)->where('id', '!=', $user->id)->exists();
+            if ($biTrung) {
+                return redirect()
+                    ->route('tai-khoan.cai-dat', ['muc' => 'ho-so'])
+                    ->withInput()
+                    ->withErrors(['email_khoi_phuc' => 'Địa chỉ thư điện tử này đã được sử dụng cho tài khoản khác.']);
+            }
+            $user->email = $emailMoi;
+        } elseif ($emailMoi === null && $coTheDongBoEmailChinh) {
+            $user->email = null;
+        }
+
+        $user->email_khoi_phuc = $emailMoi;
         $user->tinh_thanh = filled($duLieu['tinh_thanh'] ?? null) ? trim((string) $duLieu['tinh_thanh']) : null;
         $user->quoc_gia = $duLieu['quoc_gia'] ?? 'VN';
         $user->mui_gio = $duLieu['mui_gio'] ?? 'Asia/Ho_Chi_Minh';

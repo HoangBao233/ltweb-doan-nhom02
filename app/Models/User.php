@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -16,6 +17,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'ma_so',
+        'ten_tai_khoan',
         'ho_ten',
         'ho',
         'ten_dem_va_ten',
@@ -122,6 +124,39 @@ class User extends Authenticatable
         $cacTu = preg_split('/\s+/u', trim((string) $this->ho_ten), 2);
 
         return $cacTu[1] ?? '';
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user): void {
+            if (filled($user->ten_tai_khoan)) {
+                $user->ten_tai_khoan = mb_strtolower(trim((string) $user->ten_tai_khoan));
+
+                return;
+            }
+
+            if (filled($user->email)) {
+                $goc = explode('@', mb_strtolower(trim((string) $user->email)))[0];
+            } elseif (filled($user->ma_so)) {
+                $goc = mb_strtolower(trim((string) $user->ma_so));
+            } else {
+                $goc = 'user_' . Str::lower(Str::random(6));
+            }
+
+            $goc = (string) preg_replace('/[^a-z0-9._-]/', '', $goc);
+            if ($goc === '') {
+                $goc = 'user_' . Str::lower(Str::random(6));
+            }
+
+            $ungVien = substr($goc, 0, 50);
+            $dem = 1;
+            while (static::where('ten_tai_khoan', $ungVien)->exists()) {
+                $ungVien = substr($goc, 0, 45) . '_' . $dem;
+                $dem++;
+            }
+
+            $user->ten_tai_khoan = $ungVien;
+        });
     }
 
     /**

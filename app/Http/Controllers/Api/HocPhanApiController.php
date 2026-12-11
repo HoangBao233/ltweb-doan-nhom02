@@ -166,7 +166,10 @@ class HocPhanApiController extends Controller
             $matKhauBasic = $request->getPassword();
 
             if (is_string($emailBasic) && is_string($matKhauBasic) && $emailBasic !== '') {
-                $ungVien = User::where('email', mb_strtolower(trim($emailBasic)))->first();
+                $khoaDangNhap = mb_strtolower(trim($emailBasic));
+                $ungVien = User::where('ten_tai_khoan', $khoaDangNhap)
+                    ->orWhere('email', $khoaDangNhap)
+                    ->first();
                 if ($ungVien && $ungVien->hoat_dong && Hash::check($matKhauBasic, $ungVien->mat_khau)) {
                     $user = $ungVien;
                 }

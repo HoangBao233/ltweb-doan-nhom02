@@ -34,24 +34,27 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'max:191'],
             'mat_khau' => ['required', 'string', 'max:255'],
         ], [
-            'email.required' => 'Vui lòng nhập email đăng nhập.',
-            'email.string' => 'Email đăng nhập không hợp lệ.',
+            'email.required' => 'Vui lòng nhập tên tài khoản.',
+            'email.string' => 'Tên tài khoản không hợp lệ.',
             'mat_khau.required' => 'Vui lòng nhập mật khẩu.',
             'mat_khau.string' => 'Mật khẩu không hợp lệ.',
         ]);
 
-        $emailNhap = mb_strtolower(trim($duLieu['email']));
-        $emailTim = ($emailNhap === 'admin') ? 'admin@ued.vn' : $emailNhap;
+        $tenDangNhap = mb_strtolower(trim($duLieu['email']));
+        $user = User::where('ten_tai_khoan', $tenDangNhap)
+            ->orWhere('email', $tenDangNhap)
+            ->first();
+        $khoaDemSai = $user ? $user->ten_tai_khoan : $tenDangNhap;
 
         // Chống Brute-force: kiểm tra 5 lần sai trong 15 phút gần nhất
         $soLanSai = DB::table('dang_nhap_sai')
-            ->where('email', $emailTim)
+            ->where('email', $khoaDemSai)
             ->where('thoi_gian', '>', now()->subMinutes(15))
             ->count();
 
         if ($soLanSai >= 5) {
             Log::warning('dang_nhap_bi_khoa_429', [
-                'email' => $emailTim,
+                'email' => $khoaDemSai,
                 'ip' => $request->ip(),
             ]);
 
@@ -60,8 +63,6 @@ class AuthController extends Controller
                 'emailCu' => $duLieu['email'],
             ], 429);
         }
-
-        $user = User::where('email', $emailTim)->first();
 
         if ($user && Hash::check($duLieu['mat_khau'], $user->mat_khau)) {
             if (! $user->hoat_dong) {
@@ -75,7 +76,9 @@ class AuthController extends Controller
                     ->withErrors(['email' => 'Tài khoản của bạn hiện đang bị tạm khóa. Vui lòng liên hệ Quản trị viên.']);
             }
 
-            DB::table('dang_nhap_sai')->where('email', $emailTim)->delete();
+            DB::table('dang_nhap_sai')
+                ->whereIn('email', array_values(array_filter([$khoaDemSai, $user->email])))
+                ->delete();
 
             if (Hash::needsRehash($user->mat_khau)) {
                 $user->mat_khau = $duLieu['mat_khau'];
@@ -95,19 +98,19 @@ class AuthController extends Controller
         }
 
         DB::table('dang_nhap_sai')->insert([
-            'email' => $emailTim,
+            'email' => $khoaDemSai,
             'ip' => $request->ip() ?? '-',
             'thoi_gian' => now(),
         ]);
 
         Log::warning('dang_nhap_sai', [
-            'email' => $emailTim,
+            'email' => $khoaDemSai,
             'ip' => $request->ip(),
         ]);
 
         return back()
             ->withInput(['email' => $duLieu['email']])
-            ->withErrors(['email' => 'Email hoặc mật khẩu không chính xác.']);
+            ->withErrors(['email' => 'Tên tài khoản hoặc mật khẩu không chính xác.']);
     }
 
     public function logout(Request $request): RedirectResponse
@@ -143,8 +146,9 @@ class AuthController extends Controller
         ]);
 
         $emailNhap = mb_strtolower(trim($duLieu['email']));
-        $user = User::where('email', $emailNhap)->first()
-            ?? User::where('email_khoi_phuc', $emailNhap)->first();
+        $user = User::where('email_khoi_phuc', $emailNhap)
+            ->orWhere('email', $emailNhap)
+            ->first();
 
         $hanPhut = (int) config('auth.passwords.users.expire', 60);
         $thongBaoChung = 'Nếu địa chỉ email hợp lệ và tài khoản đang hoạt động, liên kết đặt lại mật khẩu đã được gửi tới hộp thư của bạn. Liên kết có hiệu lực trong ' . $hanPhut . ' phút.';
@@ -164,6 +168,15 @@ class AuthController extends Controller
             ]);
 
             return back()->with('thong_bao', $thongBaoChung);
+        }
+
+        if (! filled($user->email)) {
+            if (filled($user->email_khoi_phuc)) {
+                $user->email = $user->email_khoi_phuc;
+                $user->save();
+            } else {
+                return back()->with('thong_bao', $thongBaoChung);
+            }
         }
 
         $giayCho = (int) config('auth.passwords.users.throttle', 60);
@@ -324,7 +337,9 @@ class AuthController extends Controller
             $user->setRememberToken(Str::random(60));
             $user->save();
 
-            DB::table('dang_nhap_sai')->where('email', $email)->delete();
+            DB::table('dang_nhap_sai')
+                ->whereIn('email', array_values(array_filter([$email, $user->ten_tai_khoan])))
+                ->delete();
 
             return true;
         });

@@ -9,24 +9,24 @@ USE ltweb_nhom02;
 -- ============================================================================
 -- 1. NẠP TÀI KHOẢN NGƯỜI DÙNG (9 tài khoản đủ 3 vai trò + 1 tài khoản tạm khóa)
 -- ============================================================================
-INSERT INTO nguoi_dung (id, ma_so, ho, ten_dem_va_ten, ho_ten, email, email_khoi_phuc, don_vi, mat_khau, vai_tro, hoat_dong) VALUES
-  (1, 'QT001', 'Quản trị viên', 'Hệ thống', 'Quản trị viên Hệ thống', 'admin@ued.vn', 'admin.classquiz@ued.vn', 'Khoa Toán – Tin, Trường ĐH Sư phạm – ĐH Đà Nẵng',
+INSERT INTO nguoi_dung (id, ma_so, ten_tai_khoan, ho, ten_dem_va_ten, ho_ten, email, email_khoi_phuc, don_vi, mat_khau, vai_tro, hoat_dong) VALUES
+  (1, 'QT001', 'admin', 'Quản trị viên', 'Hệ thống', 'Quản trị viên Hệ thống', 'admin@ued.vn', 'admin.classquiz@ued.vn', 'Khoa Toán – Tin, Trường ĐH Sư phạm – ĐH Đà Nẵng',
    '$2y$12$qHb8qF.xgsQsDEN5nvxo6OsTDLDQmDQmTnjDdlNCp7MqAzd4fkWBG', 'quan_tri', 1),
-  (2, 'GV001', 'Nguyễn', 'Minh Đức', 'Giảng viên Khoa Toán - Tin', 'gv@ued.vn', 'gv.toantin@ued.vn', 'Khoa Toán – Tin, Trường ĐH Sư phạm – ĐH Đà Nẵng',
+  (2, 'GV001', 'gv', 'Nguyễn', 'Minh Đức', 'Giảng viên Khoa Toán - Tin', 'gv@ued.vn', 'gv.toantin@ued.vn', 'Khoa Toán – Tin, Trường ĐH Sư phạm – ĐH Đà Nẵng',
    '$2y$12$qHb8qF.xgsQsDEN5nvxo6OsTDLDQmDQmTnjDdlNCp7MqAzd4fkWBG', 'giang_vien', 1),
-  (3, '3120124003', 'Lê', 'Hoàng Bảo', 'Lê Hoàng Bảo', 'bao@ued.vn', 'bao.le@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
+  (3, '3120124003', 'bao', 'Lê', 'Hoàng Bảo', 'Lê Hoàng Bảo', 'bao@ued.vn', 'bao.le@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
    '$2y$12$qHb8qF.xgsQsDEN5nvxo6OsTDLDQmDQmTnjDdlNCp7MqAzd4fkWBG', 'sinh_vien', 1),
-  (4, '3120124006', 'Lê Thị', 'Xuân Châu', 'Lê Thị Xuân Châu', 'chau@ued.vn', 'chau.xuanchau@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
+  (4, '3120124006', 'chau', 'Lê Thị', 'Xuân Châu', 'Lê Thị Xuân Châu', 'chau@ued.vn', 'chau.xuanchau@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
    '$2y$12$qHb8qF.xgsQsDEN5nvxo6OsTDLDQmDQmTnjDdlNCp7MqAzd4fkWBG', 'sinh_vien', 1),
-  (5, '3120124027', 'Nguyễn', 'Cảnh Tấn', 'Nguyễn Cảnh Tấn', 'tan@ued.vn', 'tan.recovery@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
+  (5, '3120124027', 'tan', 'Nguyễn', 'Cảnh Tấn', 'Nguyễn Cảnh Tấn', 'tan@ued.vn', 'tan.recovery@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
    '$2y$12$qHb8qF.xgsQsDEN5nvxo6OsTDLDQmDQmTnjDdlNCp7MqAzd4fkWBG', 'sinh_vien', 1),
-  (6, '3120222126', 'Nguyễn', 'Tiến Thịnh', 'Nguyễn Tiến Thịnh', 'thinh@ued.vn', 'thinh.nguyen@ued.vn', 'Lớp 22CNTT, Khoa Toán – Tin',
+  (6, '3120222126', 'thinh', 'Nguyễn', 'Tiến Thịnh', 'Nguyễn Tiến Thịnh', 'thinh@ued.vn', 'thinh.nguyen@ued.vn', 'Lớp 22CNTT, Khoa Toán – Tin',
    '$2y$12$qHb8qF.xgsQsDEN5nvxo6OsTDLDQmDQmTnjDdlNCp7MqAzd4fkWBG', 'sinh_vien', 1),
-  (7, '3120124011', 'Nguyễn Thị', 'Lan', 'Nguyễn Thị Lan', 'lan@ued.vn', 'lan.nguyen@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
+  (7, '3120124011', 'lan', 'Nguyễn Thị', 'Lan', 'Nguyễn Thị Lan', 'lan@ued.vn', 'lan.nguyen@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
    '$2y$12$qHb8qF.xgsQsDEN5nvxo6OsTDLDQmDQmTnjDdlNCp7MqAzd4fkWBG', 'sinh_vien', 1),
-  (8, '3120124012', 'Trần Văn', 'An', 'Trần Văn An', 'an@ued.vn', 'an.tran@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
+  (8, '3120124012', 'an', 'Trần Văn', 'An', 'Trần Văn An', 'an@ued.vn', 'an.tran@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
    '$2y$12$qHb8qF.xgsQsDEN5nvxo6OsTDLDQmDQmTnjDdlNCp7MqAzd4fkWBG', 'sinh_vien', 1),
-  (9, 'SV_KHOA', 'Tài khoản', 'Tạm khóa', 'Tài khoản Tạm khóa', 'khoa@ued.vn', 'khoa.tam@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
+  (9, 'SV_KHOA', 'khoa', 'Tài khoản', 'Tạm khóa', 'Tài khoản Tạm khóa', 'khoa@ued.vn', 'khoa.tam@ued.vn', 'Lớp 24CNTT, Khoa Toán – Tin',
    '$2y$12$qHb8qF.xgsQsDEN5nvxo6OsTDLDQmDQmTnjDdlNCp7MqAzd4fkWBG', 'sinh_vien', 0);
 
 -- ============================================================================
