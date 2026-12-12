@@ -27,7 +27,7 @@ jobs:
           fetch-depth: 0
 
       - name: Sync changed files via FTP
-        shell: python
+        shell: bash
         env:
           FTP_HOST: ${{ secrets.FTP_SERVER }}
           FTP_USER: ${{ secrets.FTP_USERNAME }}
@@ -37,6 +37,7 @@ jobs:
           AFTER_SHA: ${{ github.sha }}
           COMMITS_BACK: ${{ inputs.commits_back }}
         run: |
+          python3 - << 'PYEOF'
           import ftplib
           import os
           import subprocess
@@ -146,7 +147,15 @@ jobs:
                       to_delete.discard(p)
 
           if not to_upload and not to_delete:
-              print("[DONE] Không có tệp web nào cần đồng bộ lên hosting trong lần đẩy này.")
+              ftp_test = connect_ftp()
+              try:
+                  ftp_test.cwd(REMOTE_ROOT)
+              finally:
+                  try:
+                      ftp_test.quit()
+                  except Exception:
+                      pass
+              print("[DONE] Đã xác thực kết nối FTP thành công; không có tệp web nào cần đồng bộ thêm.")
               sys.exit(0)
 
           print(f"[PLAN] Upload: {len(to_upload)} file(s) | Delete: {len(to_delete)} file(s)", flush=True)
@@ -236,3 +245,4 @@ jobs:
               sys.exit(1)
 
           print("[SUCCESS] Đã đồng bộ hoàn tất lên classquiz-nhom02.free.nf!")
+          PYEOF
