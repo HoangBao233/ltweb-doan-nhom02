@@ -64,8 +64,15 @@ class ExampleTest extends TestCase
             ->assertDontSee('Đăng nhập hệ thống ClassQuiz')
             ->assertDontSee('dau-sao-bat-buoc');
 
-        $resLogin = $this->post('/dang-nhap', [
+        // Không cho phép đăng nhập bằng email khôi phục; bắt buộc dùng tên tài khoản
+        $this->post('/dang-nhap', [
             'email' => 'tan@ued.vn',
+            'mat_khau' => 'matkhau123',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $resLogin = $this->post('/dang-nhap', [
+            'email' => 'tan',
             'mat_khau' => 'matkhau123',
         ]);
         $resLogin->assertRedirect('/');
@@ -87,13 +94,13 @@ class ExampleTest extends TestCase
 
         for ($i = 0; $i < 5; $i++) {
             $this->post('/dang-nhap', [
-                'email' => 'tan@ued.vn',
+                'email' => 'tan',
                 'mat_khau' => 'sai-mat-khau',
             ]);
         }
 
         $resKhoa = $this->post('/dang-nhap', [
-            'email' => 'tan@ued.vn',
+            'email' => 'tan',
             'mat_khau' => 'matkhau123',
         ]);
         $resKhoa->assertStatus(429);

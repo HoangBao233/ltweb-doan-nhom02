@@ -7,7 +7,7 @@
     <div class="hop-dang-nhap">
         <h1>Quên mật khẩu</h1>
         <p class="ghi-chu-tai-khoan">
-            Nhập email đăng nhập hoặc email khôi phục đã lưu trong hồ sơ để nhận liên kết đặt lại mật khẩu mới.
+            Nhập địa chỉ email đã lưu trong hồ sơ để nhận liên kết đặt lại mật khẩu mới.
         </p>
 
         @if (session('thong_bao'))
@@ -31,7 +31,7 @@
         <form method="post" action="{{ route('quen-mat-khau.gui') }}" class="form-dang-nhap" data-form-xac-thuc>
             @csrf
             <div class="nhom-truong">
-                <label for="email">Email đăng nhập hoặc email khôi phục <span class="dau-sao-bat-buoc" aria-hidden="true">*</span></label>
+                <label for="email">Địa chỉ email <span class="dau-sao-bat-buoc" aria-hidden="true">*</span></label>
                 <input
                     id="email"
                     name="email"
@@ -41,7 +41,7 @@
                     autocomplete="email"
                     data-ten-truong="Địa chỉ email"
                     aria-describedby="loi-email"
-                    placeholder="Ví dụ: chau@ued.vn hoặc chau.xuanchau@ued.vn"
+                    placeholder="Nhập địa chỉ email"
                 >
                 <div id="loi-email" class="loi-truong-js" data-loi-cho="email" role="alert" hidden></div>
             </div>

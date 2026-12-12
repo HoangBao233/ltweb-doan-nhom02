@@ -41,10 +41,8 @@ class AuthController extends Controller
         ]);
 
         $tenDangNhap = mb_strtolower(trim($duLieu['email']));
-        $user = User::where('ten_tai_khoan', $tenDangNhap)
-            ->orWhere('email', $tenDangNhap)
-            ->first();
-        $khoaDemSai = $user ? $user->ten_tai_khoan : $tenDangNhap;
+        $user = User::where('ten_tai_khoan', $tenDangNhap)->first();
+        $khoaDemSai = $tenDangNhap;
 
         // Chống Brute-force: kiểm tra 5 lần sai trong 15 phút gần nhất
         $soLanSai = DB::table('dang_nhap_sai')
@@ -140,7 +138,7 @@ class AuthController extends Controller
         $duLieu = $request->validate([
             'email' => ['required', 'string', 'email:rfc', 'max:191'],
         ], [
-            'email.required' => 'Vui lòng nhập email đăng nhập hoặc email khôi phục.',
+            'email.required' => 'Vui lòng nhập địa chỉ email khôi phục.',
             'email.string' => 'Địa chỉ email không hợp lệ.',
             'email.email' => 'Địa chỉ email không đúng định dạng.',
         ]);
