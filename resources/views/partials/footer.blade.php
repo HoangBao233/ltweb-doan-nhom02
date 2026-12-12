@@ -47,7 +47,7 @@
 
             {{-- Cột 2: Nền tảng --}}
             <div class="chan-trang-toi__cot">
-                <h3 class="chan-trang-toi__tieu-de">Nền tảng</h3>
+                <h2 class="chan-trang-toi__tieu-de">Nền tảng</h2>
                 <ul class="chan-trang-toi__ds">
                     <li><a href="{{ route('ve-chung-toi') }}">Về chúng tôi</a></li>
                 </ul>
@@ -55,7 +55,7 @@
 
             {{-- Cột 3: Tài nguyên --}}
             <div class="chan-trang-toi__cot">
-                <h3 class="chan-trang-toi__tieu-de">Tài nguyên</h3>
+                <h2 class="chan-trang-toi__tieu-de">Tài nguyên</h2>
                 <ul class="chan-trang-toi__ds">
                     <li><a href="{{ route('hoc-phan.chi-tiet', ['slug' => 'he-dieu-hanh', 'muc' => 'tai-lieu']) }}">Tài liệu môn học</a></li>
                 </ul>
@@ -63,7 +63,7 @@
 
             {{-- Cột 4: Chính sách --}}
             <div class="chan-trang-toi__cot">
-                <h3 class="chan-trang-toi__tieu-de">Chính sách</h3>
+                <h2 class="chan-trang-toi__tieu-de">Chính sách</h2>
                 <ul class="chan-trang-toi__ds">
                     <li><a href="{{ route('dieu-khoan') }}">Điều khoản sử dụng</a></li>
                     <li><a href="{{ route('chinh-sach-bao-mat') }}">Chính sách bảo mật</a></li>
