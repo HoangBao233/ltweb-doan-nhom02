@@ -5135,3 +5135,10 @@ html.js .trang-tinh--gioi-thieu .the-thanh-vien.da-xuat-hien .the-thanh-vien__av
         grid-template-columns: 1fr;
     }
 }
+
+
+.hang-nut-bo-loc {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 18px;
+}

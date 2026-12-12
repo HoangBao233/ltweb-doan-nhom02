@@ -122,15 +122,25 @@
                 </div>
 
                 <div class="nhom-truong">
-                    <label for="loc-tu-khoa">Từ khóa</label>
-                    <input id="loc-tu-khoa" name="q" type="search" value="{{ $boLoc['q'] }}" placeholder="Tìm nội dung câu hỏi..." class="o-nhap">
+                    <label for="loc-sap-xep">Sắp xếp</label>
+                    <select id="loc-sap-xep" name="sap_xep" class="o-nhap">
+                        <option value="moi_nhat" @selected(($boLoc['sap_xep'] ?? 'moi_nhat') === 'moi_nhat')>Mới nhất trước</option>
+                        <option value="cu_nhat" @selected(($boLoc['sap_xep'] ?? '') === 'cu_nhat')>Cũ nhất trước</option>
+                        <option value="muc_do_tang" @selected(($boLoc['sap_xep'] ?? '') === 'muc_do_tang')>Mức độ: Dễ đến Khó</option>
+                        <option value="muc_do_giam" @selected(($boLoc['sap_xep'] ?? '') === 'muc_do_giam')>Mức độ: Khó đến Dễ</option>
+                    </select>
                 </div>
 
-                <div class="nhom-truong nhom-truong--nut-cuoi">
-                    <div class="cum-nut-loc">
-                        <button type="submit" class="nut-chinh-cam">Lọc</button>
-                        <a href="{{ route('giang-vien.cau-hoi.index') }}" class="nut-phu-nho">Đặt lại</a>
-                    </div>
+                <div class="nhom-truong">
+                    <label for="loc-tu-khoa">Từ khóa</label>
+                    <input id="loc-tu-khoa" name="q" type="search" value="{{ $boLoc['q'] }}" placeholder="Tìm có dấu hoặc không dấu..." class="o-nhap">
+                </div>
+            </div>
+
+            <div class="hang-nut-bo-loc">
+                <div class="cum-nut-loc">
+                    <button type="submit" class="nut-chinh-cam">Lọc &amp; Sắp xếp</button>
+                    <a href="{{ route('giang-vien.cau-hoi.index') }}" class="nut-phu-nho">Đặt lại</a>
                 </div>
             </div>
         </form>

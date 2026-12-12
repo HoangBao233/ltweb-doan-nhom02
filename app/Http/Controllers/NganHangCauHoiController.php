@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\QuyenGiangDay;
 use App\Models\CauHoi;
 use App\Models\ChiTietBaiLam;
 use App\Models\Chuong;
+use App\Models\HocPhan;
 use App\Models\LuaChon;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -32,10 +33,12 @@ class NganHangCauHoiController extends Controller
         $mucDo = is_string($request->query('muc_do')) ? trim($request->query('muc_do')) : '';
         $loai = is_string($request->query('loai')) ? trim($request->query('loai')) : '';
         $tuKhoa = is_string($request->query('q')) ? trim($request->query('q')) : '';
+        $sapXepRaw = is_string($request->query('sap_xep')) ? trim($request->query('sap_xep')) : 'moi_nhat';
+        $dsSapXepHopLe = ['moi_nhat', 'cu_nhat', 'muc_do_tang', 'muc_do_giam'];
+        $sapXep = in_array($sapXepRaw, $dsSapXepHopLe, true) ? $sapXepRaw : 'moi_nhat';
 
         $query = CauHoi::with(['chuong.hocPhan', 'luaChons'])
-            ->whereIn('chuong_id', $dsChuongIds)
-            ->orderByDesc('id');
+            ->whereIn('chuong_id', $dsChuongIds);
 
         if (is_numeric($hocPhanId)) {
             $hp = $dsHocPhan->firstWhere('id', (int) $hocPhanId);
@@ -57,9 +60,28 @@ class NganHangCauHoiController extends Controller
         }
 
         if ($tuKhoa !== '') {
-            $like = '%' . addcslashes($tuKhoa, '%_\\') . '%';
-            $query->where('noi_dung', 'like', $like);
+            $kim = HocPhan::chuanHoaTimKiem($tuKhoa);
+            if ($kim !== '') {
+                $idsKhop = (clone $query)
+                    ->select(['id', 'noi_dung'])
+                    ->get()
+                    ->filter(fn (CauHoi $ch): bool => str_contains(HocPhan::chuanHoaTimKiem((string) $ch->noi_dung), $kim))
+                    ->pluck('id');
+
+                $query->whereIn('id', $idsKhop);
+            }
         }
+
+        match ($sapXep) {
+            'cu_nhat' => $query->orderBy('id'),
+            'muc_do_tang' => $query
+                ->orderByRaw("CASE muc_do WHEN 'nhan_biet' THEN 1 WHEN 'thong_hieu' THEN 2 WHEN 'van_dung' THEN 3 ELSE 4 END ASC")
+                ->orderByDesc('id'),
+            'muc_do_giam' => $query
+                ->orderByRaw("CASE muc_do WHEN 'van_dung' THEN 1 WHEN 'thong_hieu' THEN 2 WHEN 'nhan_biet' THEN 3 ELSE 4 END ASC")
+                ->orderByDesc('id'),
+            default => $query->orderByDesc('id'),
+        };
 
         $dsCauHoi = $query->paginate(12)->withQueryString();
 
@@ -72,6 +94,7 @@ class NganHangCauHoiController extends Controller
                 'muc_do' => $mucDo,
                 'loai' => $loai,
                 'q' => $tuKhoa,
+                'sap_xep' => $sapXep,
             ],
         ]);
     }
