@@ -1,7 +1,8 @@
 # ClassQuiz — Hệ thống Thi trắc nghiệm trực tuyến (Đề tài LTW11)
 
 Đồ án học phần **Thiết kế và Lập trình Web** — Học kỳ 1, năm học 2026–2027  
-**Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng** | **Nhóm 02**
+**Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng** | **Nhóm 02**  
+**Địa chỉ bản triển khai (Hosting):** http://classquiz-nhom02.free.nf
 
 ---
 
@@ -34,6 +35,7 @@ php artisan migrate:fresh --seed
 ```
 
 - Chạy ứng dụng:
+  - **Bản triển khai trực tuyến (Hosting):** `http://classquiz-nhom02.free.nf`
   - **Apache XAMPP:** truy cập `http://localhost/ltweb-doan-nhom02/`
   - **Laravel Dev Server:** chạy `php artisan serve` rồi truy cập `http://127.0.0.1:8000`
 

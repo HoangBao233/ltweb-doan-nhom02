@@ -1,0 +1,238 @@
+name: Deploy to InfinityFree Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      commits_back:
+        description: "Số commit gần nhất cần đồng bộ lên hosting (mặc định: 1)"
+        required: false
+        default: "1"
+
+concurrency:
+  group: deploy-infinityfree-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Sync changed files to classquiz-nhom02.free.nf
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync changed files via FTP
+        shell: python
+        env:
+          FTP_HOST: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          COMMITS_BACK: ${{ inputs.commits_back }}
+        run: |
+          import ftplib
+          import os
+          import subprocess
+          import sys
+          import time
+
+          ftp_host = (os.environ.get("FTP_HOST") or "ftpupload.net").strip()
+          ftp_user = (os.environ.get("FTP_USER") or "").strip()
+          ftp_pass = (os.environ.get("FTP_PASS") or "").strip()
+
+          if not ftp_user or not ftp_pass:
+              print(
+                  "[SKIP] Chưa cấu hình GitHub Secrets (FTP_USERNAME và FTP_PASSWORD). "
+                  "Vào Settings -> Secrets and variables -> Actions để thêm 2 secret này."
+              )
+              sys.exit(0)
+
+          REMOTE_ROOT = "/htdocs"
+
+          SKIP_EXACT = {
+              ".env",
+              ".env.example",
+              ".editorconfig",
+              ".gitattributes",
+              ".gitignore",
+              ".phpunit.result.cache",
+              "api.http",
+              "package.json",
+              "package-lock.json",
+              "phpunit.xml",
+              "vite.config.js",
+              "bootstrap/cache/packages.php",
+              "bootstrap/cache/services.php",
+              "bootstrap/cache/config.php",
+          }
+
+          PROTECTED_PREFIXES = (
+              ".git/",
+              ".github/",
+              "node_modules/",
+              "tests/",
+              "vendor/",
+              "storage/",
+              "public/uploads/",
+          )
+
+          def is_skipped(rel_path: str) -> bool:
+              rel = rel_path.replace("\\", "/").lstrip("/")
+              if not rel or rel in SKIP_EXACT or rel.startswith(".env"):
+                  return True
+              return any(rel.startswith(p) for p in PROTECTED_PREFIXES)
+
+          def git_commit_exists(sha: str) -> bool:
+              if not sha or set(sha) == {"0"}:
+                  return False
+              res = subprocess.run(
+                  ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+                  stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL,
+              )
+              return res.returncode == 0
+
+          event_name = os.environ.get("EVENT_NAME", "push")
+          after_sha = os.environ.get("AFTER_SHA", "HEAD") or "HEAD"
+          before_sha = os.environ.get("BEFORE_SHA", "")
+
+          if event_name == "workflow_dispatch":
+              try:
+                  n = max(1, min(50, int(os.environ.get("COMMITS_BACK") or "1")))
+              except ValueError:
+                  n = 1
+              base_ref = f"HEAD~{n}" if git_commit_exists(f"HEAD~{n}") else "HEAD~1"
+          else:
+              base_ref = before_sha if git_commit_exists(before_sha) else "HEAD~1"
+
+          print(f"[DIFF] Comparing {base_ref} -> {after_sha}", flush=True)
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-status", base_ref, after_sha]
+          )
+
+          tokens = [t.decode("utf-8", errors="surrogateescape") for t in raw.split(b"\0") if t]
+          to_upload = {}
+          to_delete = set()
+
+          i = 0
+          while i < len(tokens):
+              status = tokens[i]
+              code = status[0]
+              if code in ("R", "C"):
+                  old_p = tokens[i + 1]
+                  new_p = tokens[i + 2]
+                  i += 3
+                  if code == "R" and not is_skipped(old_p):
+                      to_delete.add(old_p)
+                  if not is_skipped(new_p) and os.path.isfile(new_p):
+                      to_upload[new_p] = new_p
+                      to_delete.discard(new_p)
+              else:
+                  p = tokens[i + 1]
+                  i += 2
+                  if is_skipped(p):
+                      continue
+                  if code == "D":
+                      to_delete.add(p)
+                  elif os.path.isfile(p):
+                      to_upload[p] = p
+                      to_delete.discard(p)
+
+          if not to_upload and not to_delete:
+              print("[DONE] Không có tệp web nào cần đồng bộ lên hosting trong lần đẩy này.")
+              sys.exit(0)
+
+          print(f"[PLAN] Upload: {len(to_upload)} file(s) | Delete: {len(to_delete)} file(s)", flush=True)
+
+          def connect_ftp() -> ftplib.FTP:
+              ftp = ftplib.FTP(timeout=30)
+              ftp.connect(ftp_host, 21)
+              ftp.login(ftp_user, ftp_pass)
+              ftp.set_pasv(True)
+              return ftp
+
+          ftp = connect_ftp()
+          ensured_dirs = set()
+
+          def ensure_remote_dir(rdir: str):
+              nonlocal ftp
+              parts = [p for p in rdir.strip("/").split("/") if p]
+              cur = ""
+              for part in parts:
+                  cur = f"{cur}/{part}"
+                  if cur in ensured_dirs:
+                      continue
+                  try:
+                      ftp.mkd(cur)
+                  except ftplib.error_perm as ep:
+                      if not str(ep).startswith("550"):
+                          print(f"[WARN] mkd {cur}: {ep}", flush=True)
+                  ensured_dirs.add(cur)
+
+          for rel_del in sorted(to_delete):
+              rpath = f"{REMOTE_ROOT}/{rel_del}"
+              for attempt in range(3):
+                  try:
+                      ftp.delete(rpath)
+                      print(f"[DEL] {rpath}", flush=True)
+                      break
+                  except ftplib.error_perm as ep:
+                      if str(ep).startswith("550"):
+                          break
+                      print(f"[DEL-WARN] {rpath}: {ep}", flush=True)
+                      break
+                  except Exception:
+                      time.sleep(1)
+                      ftp = connect_ftp()
+
+          failed = []
+          for rel_up in sorted(to_upload.keys()):
+              rpath = f"{REMOTE_ROOT}/{rel_up}"
+              rdir, rname = rpath.rsplit("/", 1)
+              ok = False
+              last_err = None
+              for attempt in range(3):
+                  try:
+                      ensure_remote_dir(rdir)
+                      ftp.cwd(rdir)
+                      with open(rel_up, "rb") as f:
+                          ftp.storbinary(f"STOR {rname}", f, blocksize=32768)
+                      print(f"[UP]  {rpath}", flush=True)
+                      ok = True
+                      break
+                  except Exception as e:
+                      last_err = e
+                      time.sleep(1 + attempt)
+                      try:
+                          ftp.close()
+                      except Exception:
+                          pass
+                      ftp = connect_ftp()
+              if not ok:
+                  failed.append((rpath, str(last_err)))
+
+          # Xóa cache cấu hình/route cũ nếu có để Laravel đọc code mới ngay
+          for cache_file in ("/htdocs/bootstrap/cache/config.php", "/htdocs/bootstrap/cache/routes-v7.php"):
+              try:
+                  ftp.delete(cache_file)
+              except Exception:
+                  pass
+
+          try:
+              ftp.quit()
+          except Exception:
+              pass
+
+          if failed:
+              for rpath, err in failed:
+                  print(f"[FAIL] {rpath}: {err}", flush=True)
+              sys.exit(1)
+
+          print("[SUCCESS] Đã đồng bộ hoàn tất lên classquiz-nhom02.free.nf!")
