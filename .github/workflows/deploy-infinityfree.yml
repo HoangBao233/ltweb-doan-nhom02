@@ -45,6 +45,9 @@ jobs:
           import time
 
           ftp_host = (os.environ.get("FTP_HOST") or "ftpupload.net").strip()
+          if ftp_host.startswith("ftp://"):
+              ftp_host = ftp_host[6:]
+          ftp_host = ftp_host.strip("/") or "ftpupload.net"
           ftp_user = (os.environ.get("FTP_USER") or "").strip()
           ftp_pass = (os.environ.get("FTP_PASS") or "").strip()
 
@@ -146,6 +149,13 @@ jobs:
                       to_upload[p] = p
                       to_delete.discard(p)
 
+          def connect_ftp() -> ftplib.FTP:
+              ftp_conn = ftplib.FTP(timeout=30)
+              ftp_conn.connect(ftp_host, 21)
+              ftp_conn.login(ftp_user, ftp_pass)
+              ftp_conn.set_pasv(True)
+              return ftp_conn
+
           if not to_upload and not to_delete:
               ftp_test = connect_ftp()
               try:
@@ -160,18 +170,10 @@ jobs:
 
           print(f"[PLAN] Upload: {len(to_upload)} file(s) | Delete: {len(to_delete)} file(s)", flush=True)
 
-          def connect_ftp() -> ftplib.FTP:
-              ftp = ftplib.FTP(timeout=30)
-              ftp.connect(ftp_host, 21)
-              ftp.login(ftp_user, ftp_pass)
-              ftp.set_pasv(True)
-              return ftp
-
           ftp = connect_ftp()
           ensured_dirs = set()
 
           def ensure_remote_dir(rdir: str):
-              nonlocal ftp
               parts = [p for p in rdir.strip("/").split("/") if p]
               cur = ""
               for part in parts:
