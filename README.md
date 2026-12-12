@@ -43,14 +43,14 @@ php artisan migrate:fresh --seed
 
 Tất cả tài khoản mẫu dùng chung mật khẩu: `matkhau123` (quản trị viên cấp tài khoản, không mở tự đăng ký).
 
-| Vai trò | Email đăng nhập | Email khôi phục | Họ tên |
-|---|---|---|---|
-| **Quản trị viên** | `admin@ued.vn` | `admin.classquiz@ued.vn` | Quản trị viên Hệ thống |
-| **Giảng viên** | `gv@ued.vn` | `gv.toantin@ued.vn` | Giảng viên Khoa Toán - Tin |
-| **Sinh viên** | `bao@ued.vn` | `bao.le@ued.vn` | Lê Hoàng Bảo |
-| **Sinh viên** | `chau@ued.vn` | `chau.xuanchau@ued.vn` | Lê Thị Xuân Châu |
-| **Sinh viên** | `tan@ued.vn` | `tan.recovery@ued.vn` | Nguyễn Cảnh Tấn |
-| **Sinh viên** | `thinh@ued.vn` | `thinh.nguyen@ued.vn` | Nguyễn Tiến Thịnh |
+| Vai trò | Tên tài khoản | Mã số | Email khôi phục | Họ tên |
+|---|---|---|---|---|
+| **Quản trị viên** | `admin` | `QT001` | `admin.classquiz@ued.vn` | Quản trị viên Hệ thống |
+| **Giảng viên** | `gv` | `GV001` | `gv.toantin@ued.vn` | Giảng viên Khoa Toán - Tin |
+| **Sinh viên** | `bao` | `3120124003` | `bao.le@ued.vn` | Lê Hoàng Bảo |
+| **Sinh viên** | `chau` | `3120124006` | `chau.xuanchau@ued.vn` | Lê Thị Xuân Châu |
+| **Sinh viên** | `tan` | `3120124027` | `tan.recovery@ued.vn` | Nguyễn Cảnh Tấn |
+| **Sinh viên** | `thinh` | `3120222126` | `thinh.nguyen@ued.vn` | Nguyễn Tiến Thịnh |
 
 ---
 

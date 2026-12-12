@@ -46,6 +46,8 @@ class GiangVienQuanLyTest extends TestCase
             ->get('/tai-khoan/ngan-hang-cau-hoi')
             ->assertStatus(200)
             ->assertSee('Ngân hàng câu hỏi')
+            ->assertSee('thanh-phan-trang', false)
+            ->assertDontSee('w-5 h-5', false)
             ->assertDontSee('Chương 1: Chương 1:')
             ->assertDontSee('Chương 2: Chương 2:');
 
@@ -303,5 +305,53 @@ class GiangVienQuanLyTest extends TestCase
 
         $this->assertNull(TaiLieu::find($taiLieuTep->id));
         Storage::disk('local')->assertMissing($duongDanCu);
+    }
+
+    public function test_tich_hop_katex_noi_bo_va_giu_cong_thuc_toan_an_toan(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $giangVien = User::where('email', 'gv@ued.vn')->firstOrFail();
+        $hocPhan = HocPhan::where('ma_hp', 'IT104')->firstOrFail();
+        $chuong1 = $hocPhan->chuongs()->firstOrFail();
+
+        $this->assertFileExists(public_path('katex/katex.min.css'));
+        $this->assertFileExists(public_path('katex/katex.min.js'));
+        $this->assertFileExists(public_path('katex/contrib/auto-render.min.js'));
+        $this->assertFileExists(public_path('js/cong-thuc-toan.js'));
+
+        // Thêm câu hỏi có công thức toán lẫn thẻ HTML độc hại để kiểm chứng escape XSS + giữ nguyên công thức cho KaTeX
+        $this->actingAs($giangVien)
+            ->post('/tai-khoan/ngan-hang-cau-hoi', [
+                'chuong_id' => $chuong1->id,
+                'loai' => 'mot_dap_an',
+                'muc_do' => 'thong_hieu',
+                'noi_dung' => 'Tính $\frac{1}{2} + x^2$ <script>alert(1)</script>',
+                'lua_chon' => ['$\frac{3}{2}$', '$0$'],
+                'dap_an' => ['0'],
+                'giai_thich' => 'Áp dụng $$\int_0^1 x\,dx = \frac{1}{2}$$',
+            ])
+            ->assertRedirect('/tai-khoan/ngan-hang-cau-hoi')
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($giangVien)
+            ->get('/tai-khoan/ngan-hang-cau-hoi')
+            ->assertStatus(200)
+            ->assertSee('katex/katex.min.css', false)
+            ->assertSee('katex/katex.min.js', false)
+            ->assertSee('katex/contrib/auto-render.min.js', false)
+            ->assertSee('js/cong-thuc-toan.js', false)
+            ->assertSee('Tính $\frac{1}{2} + x^2$ &lt;script&gt;alert(1)&lt;/script&gt;', false);
+
+        $this->actingAs($giangVien)
+            ->get('/tai-khoan/ngan-hang-cau-hoi/tao')
+            ->assertStatus(200)
+            ->assertSee('data-katex-xem-truoc="cau-hoi"', false)
+            ->assertSee('katex/katex.min.js', false)
+            ->assertSee('js/cong-thuc-toan.js', false);
+
+        $this->get('/hoc-phan/' . $hocPhan->slug . '/tai-lieu/chuong-1')
+            ->assertStatus(200)
+            ->assertSee('katex/katex.min.css', false)
+            ->assertSee('js/cong-thuc-toan.js', false);
     }
 }

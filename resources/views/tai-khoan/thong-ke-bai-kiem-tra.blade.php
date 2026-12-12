@@ -237,6 +237,7 @@
 </div>
 @endsection
 
+@include('partials.katex-assets')
 @push('scripts')
     <script src="{{ asset('js/thong-ke.js') }}?v={{ filemtime(public_path('js/thong-ke.js')) }}" defer></script>
 @endpush

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\HocPhan;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -18,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
+        Paginator::defaultView('partials.phan-trang');
 
         View::composer(['partials.header', 'trang-chu'], function ($view): void {
             try {

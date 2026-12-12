@@ -136,8 +136,24 @@ class QuanTriTest extends TestCase
         $gv = User::where('email', 'gv@ued.vn')->firstOrFail();
 
         $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/tai-khoan', [
+                'ten_tai_khoan' => 'gv_nomail',
+                'ho' => 'Trần',
+                'ten_dem_va_ten' => 'Văn Giảng',
+                'ma_so' => 'GV999',
+                'email' => '',
+                'vai_tro' => 'giang_vien',
+                'mat_khau' => 'MatKhauMoi99',
+                'hoat_dong' => '1',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
             ->get('/tai-khoan/quan-tri?muc=hoc-phan')
             ->assertStatus(200)
+            ->assertSee($gv->ho_ten . ' (' . $gv->ten_tai_khoan . ')')
+            ->assertSee('Trần Văn Giảng (gv_nomail)')
+            ->assertDontSee('Trần Văn Giảng ()')
             ->assertSee('Thêm học phần mới')
             ->assertSee('Thêm chương cho học phần')
             ->assertDontSee('+ Thêm học phần mới')
@@ -221,9 +237,27 @@ class QuanTriTest extends TestCase
         $bao = User::where('email', 'bao@ued.vn')->firstOrFail();
 
         $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/tai-khoan', [
+                'ten_tai_khoan' => 'gv_lop_nomail',
+                'ho' => 'Lê',
+                'ten_dem_va_ten' => 'Minh Thầy',
+                'ma_so' => 'GV998',
+                'email' => '',
+                'vai_tro' => 'giang_vien',
+                'mat_khau' => 'MatKhauMoi99',
+                'hoat_dong' => '1',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
             ->get('/tai-khoan/quan-tri?muc=lop-hoc')
             ->assertStatus(200)
+            ->assertSee($gv->ho_ten . ' (' . $gv->ten_tai_khoan . ')')
+            ->assertSee('Lê Minh Thầy (gv_lop_nomail)')
+            ->assertDontSee('Lê Minh Thầy ()')
             ->assertSee('Tạo lớp học phần mới')
+            ->assertSee('Thêm SV')
+            ->assertDontSee('Gán SV')
             ->assertDontSee('+ Tạo lớp học phần mới')
             ->assertSee('placeholder="Nhập mã lớp"', false)
             ->assertSee('placeholder="Nhập tên lớp học phần"', false)
@@ -243,7 +277,16 @@ class QuanTriTest extends TestCase
 
         $lop = Lop::where('ma_lop', '261IT10499')->firstOrFail();
 
-        // 2. Gán sinh viên vào lớp (lặp lại vẫn an toàn không trùng khóa)
+        // 2. Thêm sinh viên vào lớp bằng checkbox (lặp lại vẫn an toàn không trùng khóa)
+        $this->actingAs($admin)
+            ->get('/tai-khoan/quan-tri?muc=lop-hoc&lop_id=' . $lop->id)
+            ->assertStatus(200)
+            ->assertSee('data-loc-sv-input', false)
+            ->assertSee('Chọn tất cả')
+            ->assertSee('Bỏ chọn')
+            ->assertSee('danh_sach_ma_so', false)
+            ->assertSee('Thêm sinh viên vào lớp');
+
         $this->actingAs($admin)
             ->post('/tai-khoan/quan-tri/lop/' . $lop->id . '/sinh-vien', [
                 'sinh_vien_ids' => [$tan->id, $bao->id],
@@ -253,12 +296,34 @@ class QuanTriTest extends TestCase
 
         $this->assertSame(2, $lop->sinhViens()->count());
 
+        // 2b. Thêm nhanh sinh viên bằng danh sách mã số / tên tài khoản (kèm mã không tồn tại vẫn xử lý an toàn)
+        $lan = User::where('ten_tai_khoan', 'lan')->firstOrFail();
+        $an = User::where('ten_tai_khoan', 'an')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/lop/' . $lop->id . '/sinh-vien', [
+                'danh_sach_ma_so' => $lan->ma_so . ", " . $an->ten_tai_khoan . "\nKHONG_TON_TAI",
+            ])
+            ->assertRedirect('/tai-khoan/quan-tri?muc=lop-hoc&lop_id=' . $lop->id)
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('thong_bao');
+
+        $this->assertSame(4, $lop->sinhViens()->count());
+
+        // Không chọn checkbox và không nhập mã số -> báo lỗi validation
+        $this->actingAs($admin)
+            ->from('/tai-khoan/quan-tri?muc=lop-hoc&lop_id=' . $lop->id)
+            ->post('/tai-khoan/quan-tri/lop/' . $lop->id . '/sinh-vien', [
+                'danh_sach_ma_so' => '',
+            ])
+            ->assertSessionHasErrors('sinh_vien_ids');
+
         // 3. Gỡ 1 sinh viên khỏi lớp
         $this->actingAs($admin)
             ->delete('/tai-khoan/quan-tri/lop/' . $lop->id . '/sinh-vien/' . $bao->id)
             ->assertRedirect('/tai-khoan/quan-tri?muc=lop-hoc&lop_id=' . $lop->id);
 
-        $this->assertSame(1, $lop->sinhViens()->count());
+        $this->assertSame(3, $lop->sinhViens()->count());
 
         // 4. Xoá lớp mới tạo (chưa có bài kiểm tra)
         $this->actingAs($admin)

@@ -116,7 +116,11 @@
 
             <div class="nhom-truong">
                 <label for="noi_dung">Nội dung câu hỏi <span class="bat-buoc">*</span></label>
-                <textarea id="noi_dung" name="noi_dung" rows="3" class="o-nhap" required placeholder="Nhập nội dung câu hỏi trắc nghiệm...">{{ old('noi_dung', $cauHoi?->noi_dung) }}</textarea>
+                <textarea id="noi_dung" name="noi_dung" rows="3" class="o-nhap" data-katex-nguon="cau-hoi" required placeholder="Nhập nội dung câu hỏi trắc nghiệm (hỗ trợ công thức toán $...$ hoặc $$...$$)...">{{ old('noi_dung', $cauHoi?->noi_dung) }}</textarea>
+                <div class="xem-truoc-toan" data-katex-xem-truoc="cau-hoi" hidden>
+                    <span class="xem-truoc-toan__nhan">Xem trước công thức:</span>
+                    <div class="xem-truoc-toan__noi-dung" data-katex-noi-dung></div>
+                </div>
             </div>
 
             <div class="nhom-lua-chon-form">
@@ -161,7 +165,11 @@
 
             <div class="nhom-truong">
                 <label for="giai_thich">Giải thích đáp án (hiển thị sau khi nộp bài nếu được bật)</label>
-                <textarea id="giai_thich" name="giai_thich" rows="2" class="o-nhap" placeholder="Giải thích ngắn gọn lý do đáp án đúng...">{{ old('giai_thich', $cauHoi?->giai_thich) }}</textarea>
+                <textarea id="giai_thich" name="giai_thich" rows="2" class="o-nhap" data-katex-nguon="giai-thich" placeholder="Giải thích ngắn gọn lý do đáp án đúng (hỗ trợ $...$)...">{{ old('giai_thich', $cauHoi?->giai_thich) }}</textarea>
+                <div class="xem-truoc-toan" data-katex-xem-truoc="giai-thich" hidden>
+                    <span class="xem-truoc-toan__nhan">Xem trước giải thích:</span>
+                    <div class="xem-truoc-toan__noi-dung" data-katex-noi-dung></div>
+                </div>
             </div>
 
             <div class="hang-nut-luu">
@@ -175,6 +183,7 @@
 </div>
 @endsection
 
+@include('partials.katex-assets')
 @push('scripts')
 <script src="{{ asset('js/giang-vien.js') }}?v={{ filemtime(public_path('js/giang-vien.js')) }}" defer></script>
 @endpush

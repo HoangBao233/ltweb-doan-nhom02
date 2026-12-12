@@ -438,6 +438,15 @@ function khoiTaoGiaoDienMuot() {
             reader.readAsDataURL(tep);
         });
     });
+
+    document.querySelectorAll('.bo-loc-trang-chu select').forEach((chon) => {
+        chon.addEventListener('change', () => {
+            const form = chon.closest('form');
+            if (form) {
+                form.submit();
+            }
+        });
+    });
 }
 
 if (document.readyState === 'loading') {

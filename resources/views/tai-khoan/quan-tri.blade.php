@@ -332,7 +332,7 @@
                             <select id="hp-gv" name="giang_vien_id" class="o-nhap">
                                 <option value="">-- Chưa chỉ định --</option>
                                 @foreach ($dsGiangVien as $gv)
-                                    <option value="{{ $gv->id }}" @selected((int) $gvHpId === $gv->id)>{{ $gv->ho_ten }} ({{ $gv->email }})</option>
+                                    <option value="{{ $gv->id }}" @selected((int) $gvHpId === $gv->id)>{{ $gv->ho_ten }} ({{ $gv->ten_tai_khoan }})</option>
                                 @endforeach
                             </select>
                         </div>
@@ -526,7 +526,7 @@
                         <select id="lop-gv" name="giang_vien_id" class="o-nhap" required>
                             <option value="">-- Chọn giảng viên --</option>
                             @foreach ($dsGiangVien as $gv)
-                                <option value="{{ $gv->id }}" @selected((int) $lopGvChon === $gv->id)>{{ $gv->ho_ten }} ({{ $gv->email }})</option>
+                                <option value="{{ $gv->id }}" @selected((int) $lopGvChon === $gv->id)>{{ $gv->ho_ten }} ({{ $gv->ten_tai_khoan }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -587,7 +587,7 @@
                                 <td class="cot-giua">{{ $lop->bai_kiem_tras_count }}</td>
                                 <td>
                                     <div class="cum-nut-bang">
-                                        <a href="{{ route('tai-khoan.quan-tri', ['muc' => 'lop-hoc', 'lop_id' => $lop->id]) }}" class="nut-chinh-xanh nut-nho">Gán SV</a>
+                                        <a href="{{ route('tai-khoan.quan-tri', ['muc' => 'lop-hoc', 'lop_id' => $lop->id]) }}#khung-them-sv" class="nut-chinh-xanh nut-nho">Thêm SV</a>
                                         <a href="{{ route('tai-khoan.quan-tri', ['muc' => 'lop-hoc', 'sua_lop' => $lop->id]) }}" class="nut-phu-nho">Sửa</a>
                                         <form
                                             method="post"
@@ -608,33 +608,67 @@
         </section>
 
         @if ($lopDangXem)
-            <section class="the-quan-ly" aria-labelledby="tieu-de-sv-lop">
+            <section id="khung-them-sv" class="the-quan-ly" aria-labelledby="tieu-de-sv-lop">
                 <div class="the-quan-ly__dau">
                     <h2 id="tieu-de-sv-lop">Sinh viên lớp {{ $lopDangXem->ma_lop }} - {{ $lopDangXem->ten_lop }}</h2>
                 </div>
 
-                @if ($svChuaVaoLop->isNotEmpty())
-                    <form method="post" action="{{ route('quan-tri.lop.gan-sinh-vien', $lopDangXem->id) }}" class="khoi-gan-sv">
-                        @csrf
-                        <strong class="nhan-nhom-gan-sv">Gán thêm sinh viên vào lớp:</strong>
+                <form method="post" action="{{ route('quan-tri.lop.gan-sinh-vien', $lopDangXem->id) }}" class="khoi-gan-sv" data-khung-them-sv>
+                    @csrf
+
+                    @if ($svChuaVaoLop->isNotEmpty())
+                        <strong class="nhan-nhom-gan-sv">Chọn từ danh sách sinh viên:</strong>
+
+                        <div class="thanh-cong-cu-chon-sv">
+                            <input
+                                type="search"
+                                class="o-nhap o-tim-sv"
+                                placeholder="Tìm nhanh theo họ tên, mã số, tên tài khoản..."
+                                aria-label="Tìm nhanh sinh viên"
+                                data-loc-sv-input
+                            >
+                            <div class="cum-nut-chon-sv">
+                                <button type="button" class="nut-phu-nho" data-chon-tat-sv>Chọn tất cả</button>
+                                <button type="button" class="nut-phu-nho" data-bo-chon-sv>Bỏ chọn</button>
+                                <span class="dem-sv-chon">Đã chọn: <strong data-dem-sv-chon>0</strong></span>
+                            </div>
+                        </div>
+
                         <div class="luoi-chon-sv">
                             @foreach ($svChuaVaoLop as $sv)
-                                <label class="o-chon-sv">
-                                    <input type="checkbox" name="sinh_vien_ids[]" value="{{ $sv->id }}">
+                                <label
+                                    class="o-chon-sv"
+                                    data-sv-item
+                                    data-sv-tim="{{ $sv->ho_ten . ' ' . ($sv->ma_so ?? '') . ' ' . ($sv->ten_tai_khoan ?? '') }}"
+                                >
+                                    <input type="checkbox" name="sinh_vien_ids[]" value="{{ $sv->id }}" data-sv-checkbox>
                                     <span>
                                         <strong>{{ $sv->ho_ten }}</strong>
-                                        <small class="chu-thich-nho">{{ $sv->ma_so ?: $sv->email }}</small>
+                                        <small class="chu-thich-nho">{{ $sv->ma_so ?: '-' }} · {{ '@' . $sv->ten_tai_khoan }}</small>
                                     </span>
                                 </label>
                             @endforeach
                         </div>
-                        <div class="hang-nut-luu">
-                            <button type="submit" class="nut-chinh-cam">Gán sinh viên đã chọn vào lớp</button>
-                        </div>
-                    </form>
-                @else
-                    <div class="hop-trong">Tất cả tài khoản sinh viên hiện có đều đã nằm trong lớp này.</div>
-                @endif
+                        <p class="chu-thich-nho" data-sv-khong-khop hidden>Không tìm thấy sinh viên nào khớp với từ khóa đang nhập.</p>
+                    @else
+                        <div class="hop-trong">Tất cả tài khoản sinh viên hiện có đều đã nằm trong lớp này.</div>
+                    @endif
+
+                    <div class="khoi-dan-ma-so">
+                        <label for="danh_sach_ma_so">Hoặc dán nhanh danh sách mã số / tên tài khoản</label>
+                        <textarea
+                            id="danh_sach_ma_so"
+                            name="danh_sach_ma_so"
+                            rows="2"
+                            class="o-nhap"
+                            placeholder="Nhập hoặc dán nhiều mã số (cách nhau bởi dấu phẩy, khoảng trắng hoặc xuống dòng)..."
+                        >{{ old('danh_sach_ma_so') }}</textarea>
+                    </div>
+
+                    <div class="hang-nut-luu">
+                        <button type="submit" class="nut-chinh-cam">Thêm sinh viên vào lớp</button>
+                    </div>
+                </form>
 
                 <div class="khung-bang-responsive">
                     <table class="bang-du-lieu bang-co-ke">
@@ -642,7 +676,7 @@
                             <tr>
                                 <th>Họ và tên</th>
                                 <th>Mã số</th>
-                                <th>Email</th>
+                                <th>Tên tài khoản</th>
                                 <th>Thao tác</th>
                             </tr>
                         </thead>
@@ -651,7 +685,7 @@
                                 <tr>
                                     <td><strong>{{ $sv->ho_ten }}</strong></td>
                                     <td>{{ $sv->ma_so ?: '-' }}</td>
-                                    <td>{{ $sv->email }}</td>
+                                    <td><code>{{ $sv->ten_tai_khoan }}</code></td>
                                     <td>
                                         <form
                                             method="post"

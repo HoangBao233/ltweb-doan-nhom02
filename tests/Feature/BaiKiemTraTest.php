@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\BaiKiemTra;
 use App\Models\BaiLam;
 use App\Models\HocPhan;
+use App\Models\Lop;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -112,6 +113,12 @@ class BaiKiemTraTest extends TestCase
             ->orderByDesc('id')
             ->firstOrFail();
 
+        $this->actingAs($tan)
+            ->get('/bai-lam/' . $baiLam->id)
+            ->assertStatus(200)
+            ->assertSee('katex/katex.min.css', false)
+            ->assertSee('js/cong-thuc-toan.js', false);
+
         // Sinh viên khác không thể lưu hoặc nộp bài của bạn
         $this->actingAs($lan)
             ->postJson('/bai-lam/' . $baiLam->id . '/luu-dap-an', [
@@ -204,5 +211,93 @@ class BaiKiemTraTest extends TestCase
             ->assertSee('Vào phòng thi')
             ->assertDontSee('Yêu cầu mật khẩu')
             ->assertDontSee('Đề sinh theo ma trận');
+    }
+
+    public function test_trang_chu_va_hoc_phan_chi_hien_lop_duoc_phan_quyen(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $bao = User::where('email', 'bao@ued.vn')->firstOrFail();
+        $tan = User::where('email', 'tan@ued.vn')->firstOrFail();
+        $gv = User::where('email', 'gv@ued.vn')->firstOrFail();
+        $admin = User::where('email', 'admin@ued.vn')->firstOrFail();
+
+        $hpATTT = HocPhan::where('slug', 'an-toan-thong-tin')->firstOrFail();
+        $lopKhac = Lop::create([
+            'hoc_phan_id' => $hpATTT->id,
+            'giang_vien_id' => $gv->id,
+            'ma_lop' => '261IT10499',
+            'ten_lop' => 'An toàn thông tin - Nhóm 99',
+            'hoc_ky' => 'HK1',
+            'nam_hoc' => '2026-2027',
+        ]);
+        BaiKiemTra::create([
+            'lop_id' => $lopKhac->id,
+            'giang_vien_id' => $gv->id,
+            'tieu_de' => 'Kiểm tra riêng Nhóm 99',
+            'thoi_gian_phut' => 20,
+            'mo_luc' => now()->subHour(),
+            'dong_luc' => now()->addDays(7),
+            'so_lan_toi_da' => 1,
+        ]);
+
+        $svChuaCoLop = User::create([
+            'ma_so' => 'SV_TRONG',
+            'ten_tai_khoan' => 'sv_trong',
+            'ho_ten' => 'Sinh viên Chưa Có Lớp',
+            'email' => 'svtrong@ued.vn',
+            'mat_khau' => 'matkhau123',
+            'vai_tro' => 'sinh_vien',
+            'hoat_dong' => true,
+        ]);
+
+        // Trang chủ: Bảo chỉ có lớp IT104 -> thấy 1 học phần; Tấn có IT104 + IT106 -> thấy 2 học phần
+        $this->actingAs($bao)
+            ->get('/')
+            ->assertStatus(200)
+            ->assertSee('1 học phần')
+            ->assertSee('An toàn thông tin')
+            ->assertSee('An toàn thông tin - Nhóm 02')
+            ->assertDontSee('Hệ quản trị CSDL')
+            ->assertDontSee('Kiến trúc máy tính');
+
+        $this->actingAs($tan)
+            ->get('/')
+            ->assertStatus(200)
+            ->assertSee('2 học phần')
+            ->assertSee('An toàn thông tin')
+            ->assertSee('Hệ quản trị CSDL')
+            ->assertDontSee('Kiến trúc máy tính');
+
+        // Sinh viên chưa phân lớp nào -> Trang chủ báo chưa có lớp, không xem được môn
+        $this->actingAs($svChuaCoLop)
+            ->get('/')
+            ->assertStatus(200)
+            ->assertSee('0 học phần')
+            ->assertSee('Bạn chưa được phân vào lớp học phần nào');
+
+        // Quản trị viên xem đủ cả 10 học phần
+        $this->actingAs($admin)
+            ->get('/')
+            ->assertStatus(200)
+            ->assertSee('10 học phần');
+
+        // Vào trang môn học: Bảo chỉ thấy bài thi của lớp mình (Nhóm 02), KHÔNG thấy bài thi của Nhóm 99
+        $this->actingAs($bao)
+            ->get('/hoc-phan/an-toan-thong-tin')
+            ->assertStatus(200)
+            ->assertSee('An toàn thông tin - Nhóm 02')
+            ->assertSee('Kiểm tra giữa kỳ - An toàn ứng dụng Web')
+            ->assertDontSee('Kiểm tra riêng Nhóm 99');
+
+        // Sinh viên không thuộc lớp của môn khác bị chặn 403 cả trang môn lẫn trang tài liệu
+        $this->actingAs($bao)
+            ->get('/hoc-phan/he-quan-tri-csdl')
+            ->assertStatus(403);
+        $this->actingAs($bao)
+            ->get('/hoc-phan/he-quan-tri-csdl/tai-lieu/chuong-1')
+            ->assertStatus(403);
+        $this->actingAs($svChuaCoLop)
+            ->get('/hoc-phan/an-toan-thong-tin')
+            ->assertStatus(403);
     }
 }

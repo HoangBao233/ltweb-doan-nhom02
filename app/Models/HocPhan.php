@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class HocPhan extends Model
@@ -78,5 +80,72 @@ class HocPhan extends Model
         }
 
         return false;
+    }
+
+    /**
+     * Lọc danh sách học phần theo phạm vi lớp học của người dùng đăng nhập.
+     * Khách chưa đăng nhập và Quản trị viên xem toàn bộ danh mục học phần.
+     */
+    public function scopeTrongPhamViNguoiDung(Builder $query, ?User $user): Builder
+    {
+        if ($user === null || $user->laQuanTri()) {
+            return $query;
+        }
+
+        if ($user->laGiangVien()) {
+            return $query->where(function (Builder $q) use ($user): void {
+                $q->where('giang_vien_id', $user->id)
+                    ->orWhereHas('lops', fn (Builder $lq) => $lq->where('giang_vien_id', $user->id));
+            });
+        }
+
+        return $query->whereHas('lops.sinhViens', fn (Builder $sq) => $sq->where('nguoi_dung.id', $user->id));
+    }
+
+    /**
+     * Kiểm tra người dùng hiện tại có được phép truy cập học phần này hay không.
+     */
+    public function kiemTraNguoiDungThuocHocPhan(?User $user): bool
+    {
+        if ($user === null || $user->laQuanTri()) {
+            return true;
+        }
+
+        if ($user->laGiangVien()) {
+            return (int) $this->giang_vien_id === (int) $user->id
+                || $this->lops()->where('giang_vien_id', $user->id)->exists();
+        }
+
+        return $this->lops()
+            ->whereHas('sinhViens', fn (Builder $sq) => $sq->where('nguoi_dung.id', $user->id))
+            ->exists();
+    }
+
+    /**
+     * Trả về danh sách lớp thuộc học phần mà người dùng được phân quyền xem.
+     */
+    public function dsLopHienThiCho(?User $user): Collection
+    {
+        $dsLop = $this->relationLoaded('lops') ? $this->lops : $this->lops()->get();
+
+        if ($user === null || $user->laQuanTri()) {
+            return $dsLop;
+        }
+
+        if ($user->laGiangVien()) {
+            if ((int) $this->giang_vien_id === (int) $user->id) {
+                return $dsLop;
+            }
+
+            return $dsLop->where('giang_vien_id', $user->id)->values();
+        }
+
+        return $dsLop->filter(function (Lop $lop) use ($user): bool {
+            if ($lop->relationLoaded('sinhViens')) {
+                return $lop->sinhViens->contains('id', $user->id);
+            }
+
+            return $lop->sinhViens()->where('nguoi_dung.id', $user->id)->exists();
+        })->values();
     }
 }

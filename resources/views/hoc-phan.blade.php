@@ -4,7 +4,8 @@
 
 @section('content')
 @php
-    $dsBaiKT = $hocPhan->lops->flatMap->baiKiemTras;
+    $dsLopHienThi = $dsLopHienThi ?? $hocPhan->dsLopHienThiCho(auth()->user());
+    $dsBaiKT = $dsBaiKT ?? $dsLopHienThi->flatMap->baiKiemTras->values();
     $tenMucHienTai = match ($muc) {
         'tai-lieu' => 'Tài liệu',
         'bai-kiem-tra' => 'Bài kiểm tra',
@@ -44,6 +45,9 @@
                         @if ($hocPhan->giangVien)
                             <p class="giang-vien-hp">Giảng viên phụ trách: <strong>{{ $hocPhan->giangVien->ho_ten }}</strong></p>
                         @endif
+                        @if (auth()->check() && $dsLopHienThi->isNotEmpty())
+                            <p class="giang-vien-hp">Lớp tham gia: <strong>{{ $dsLopHienThi->pluck('ten_lop')->implode(', ') }}</strong></p>
+                        @endif
                     </div>
                 </div>
 
@@ -82,6 +86,9 @@
                                             <div class="the-bai-kt__noi-dung">
                                                 <h3>{{ $bkt->tieu_de }}</h3>
                                                 <div class="thong-so-kt">
+                                                    @if ($bkt->lop)
+                                                        <span>Lớp: <strong>{{ $bkt->lop->ten_lop }}</strong></span>
+                                                    @endif
                                                     <span>Thời lượng: <strong>{{ $bkt->thoi_gian_phut }} phút</strong></span>
                                                     <span>Số lần tối đa: <strong>{{ $bkt->so_lan_toi_da }}</strong></span>
                                                 </div>

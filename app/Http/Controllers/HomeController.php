@@ -6,7 +6,10 @@ use App\Models\BaiKiemTra;
 use App\Models\BaiLam;
 use App\Models\CauHoi;
 use App\Models\HocPhan;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -16,16 +19,120 @@ class HomeController extends Controller
         $tuKhoa = $request->query('q');
         $tuKhoa = is_string($tuKhoa) ? trim($tuKhoa) : '';
 
-        $dsHocPhan = HocPhan::query()
+        $tinChiRaw = $request->query('tin_chi');
+        $tinChi = is_string($tinChiRaw) && ctype_digit(trim($tinChiRaw))
+            ? (int) trim($tinChiRaw)
+            : null;
+        if ($tinChi !== null && $tinChi <= 0) {
+            $tinChi = null;
+        }
+
+        $giangVienRaw = $request->query('giang_vien');
+        $giangVienId = is_string($giangVienRaw) && ctype_digit(trim($giangVienRaw))
+            ? (int) trim($giangVienRaw)
+            : null;
+        if ($giangVienId !== null && $giangVienId <= 0) {
+            $giangVienId = null;
+        }
+
+        $dsSapXepHopLe = ['mac_dinh', 'ten_asc', 'ten_desc', 'tin_chi_desc', 'chuong_desc'];
+        $sapXepRaw = $request->query('sap_xep');
+        $sapXep = is_string($sapXepRaw) && in_array($sapXepRaw, $dsSapXepHopLe, true)
+            ? $sapXepRaw
+            : 'mac_dinh';
+
+        $user = $request->user();
+
+        $dsTinChi = HocPhan::query()
+            ->trongPhamViNguoiDung($user)
+            ->whereNotNull('so_tin_chi')
+            ->select('so_tin_chi')
+            ->distinct()
+            ->orderBy('so_tin_chi')
+            ->pluck('so_tin_chi');
+
+        $dsGiangVienLoc = User::query()
+            ->whereIn(
+                'id',
+                HocPhan::query()
+                    ->trongPhamViNguoiDung($user)
+                    ->select('giang_vien_id')
+                    ->whereNotNull('giang_vien_id')
+            )
+            ->orderBy('ho_ten')
+            ->get(['id', 'ho_ten']);
+
+        $query = HocPhan::query()
+            ->trongPhamViNguoiDung($user)
             ->withCount('chuongs')
+            ->with([
+                'lops' => function ($q) use ($user): void {
+                    if ($user !== null && $user->laSinhVien()) {
+                        $q->whereHas('sinhViens', fn ($sq) => $sq->where('nguoi_dung.id', $user->id));
+                    } elseif ($user !== null && $user->laGiangVien()) {
+                        $q->where('giang_vien_id', $user->id);
+                    }
+                    $q->orderBy('ma_lop');
+                },
+            ])
             ->orderBy('thu_tu')
-            ->get();
+            ->orderBy('id');
+
+        if ($tinChi !== null) {
+            $query->where('so_tin_chi', $tinChi);
+        }
+
+        if ($giangVienId !== null) {
+            $query->where('giang_vien_id', $giangVienId);
+        }
+
+        $tatCaKhongPhanTrang = $query->get();
 
         if ($tuKhoa !== '') {
-            $dsHocPhan = $dsHocPhan
+            $tatCaKhongPhanTrang = $tatCaKhongPhanTrang
                 ->filter(fn (HocPhan $hp): bool => $hp->khopTuKhoa($tuKhoa, true))
                 ->values();
         }
+
+        $tatCaKhongPhanTrang = match ($sapXep) {
+            'ten_asc' => $tatCaKhongPhanTrang->sortBy(
+                fn (HocPhan $hp): string => HocPhan::chuanHoaTimKiem($hp->ten) . '|' . str_pad((string) $hp->id, 6, '0', STR_PAD_LEFT),
+                SORT_NATURAL
+            )->values(),
+            'ten_desc' => $tatCaKhongPhanTrang->sortByDesc(
+                fn (HocPhan $hp): string => HocPhan::chuanHoaTimKiem($hp->ten) . '|' . str_pad((string) $hp->id, 6, '0', STR_PAD_LEFT),
+                SORT_NATURAL
+            )->values(),
+            'tin_chi_desc' => $tatCaKhongPhanTrang->sortBy(
+                fn (HocPhan $hp): string => str_pad((string) (999 - (int) $hp->so_tin_chi), 4, '0', STR_PAD_LEFT) . '|' . str_pad((string) $hp->thu_tu, 6, '0', STR_PAD_LEFT)
+            )->values(),
+            'chuong_desc' => $tatCaKhongPhanTrang->sortBy(
+                fn (HocPhan $hp): string => str_pad((string) (9999 - (int) $hp->chuongs_count), 5, '0', STR_PAD_LEFT) . '|' . str_pad((string) $hp->thu_tu, 6, '0', STR_PAD_LEFT)
+            )->values(),
+            default => $tatCaKhongPhanTrang->values(),
+        };
+
+        $moiTrang = 8;
+        $trangRaw = $request->query('page');
+        $trangHienTai = is_string($trangRaw) && ctype_digit($trangRaw) && (int) $trangRaw >= 1
+            ? (int) $trangRaw
+            : 1;
+        $tongSoTrang = max(1, (int) ceil($tatCaKhongPhanTrang->count() / $moiTrang));
+        if ($trangHienTai > $tongSoTrang) {
+            $trangHienTai = $tongSoTrang;
+        }
+
+        $dsHocPhan = new LengthAwarePaginator(
+            $tatCaKhongPhanTrang->forPage($trangHienTai, $moiTrang)->values(),
+            $tatCaKhongPhanTrang->count(),
+            $moiTrang,
+            $trangHienTai,
+            [
+                'path' => Paginator::resolveCurrentPath(),
+                'pageName' => 'page',
+            ]
+        );
+        $dsHocPhan->withQueryString()->fragment('danh-muc-hoc-phan');
 
         $tongCauHoi = CauHoi::count();
         $tongBaiKiemTra = BaiKiemTra::count();
@@ -33,6 +140,11 @@ class HomeController extends Controller
         return view('trang-chu', [
             'dsHocPhan' => $dsHocPhan,
             'tuKhoa' => $tuKhoa,
+            'tinChi' => $tinChi,
+            'giangVienId' => $giangVienId,
+            'sapXep' => $sapXep,
+            'dsTinChi' => $dsTinChi,
+            'dsGiangVienLoc' => $dsGiangVienLoc,
             'tongCauHoi' => $tongCauHoi,
             'tongBaiKiemTra' => $tongBaiKiemTra,
         ]);
@@ -43,8 +155,19 @@ class HomeController extends Controller
         $hocPhan = HocPhan::with([
             'giangVien',
             'chuongs' => fn ($q) => $q->withCount('cauHois'),
-            'lops.baiKiemTras',
+            'lops.baiKiemTras.lop',
+            'lops.sinhViens',
         ])->where('slug', $slug)->firstOrFail();
+
+        $user = $request->user();
+        abort_unless(
+            $hocPhan->kiemTraNguoiDungThuocHocPhan($user),
+            403,
+            'Bạn chưa được phân vào lớp học phần nào của môn này.'
+        );
+
+        $dsLopHienThi = $hocPhan->dsLopHienThiCho($user);
+        $dsBaiKT = $dsLopHienThi->flatMap->baiKiemTras->values();
 
         $mucRaw = $request->query('muc');
         $mucMap = [
@@ -58,10 +181,9 @@ class HomeController extends Controller
             ? $mucMap[$mucRaw]
             : 'tat-ca';
 
-        $dsBaiKTIds = $hocPhan->lops->flatMap->baiKiemTras->pluck('id');
+        $dsBaiKTIds = $dsBaiKT->pluck('id');
         $dsDiemCaNhan = collect();
         $dsDiemLop = collect();
-        $user = $request->user();
 
         if ($user !== null && $dsBaiKTIds->isNotEmpty()) {
             $dsDiemCaNhan = BaiLam::with(['baiKiemTra.lop'])
@@ -89,23 +211,32 @@ class HomeController extends Controller
         return view('hoc-phan', [
             'hocPhan' => $hocPhan,
             'muc' => $muc,
+            'dsLopHienThi' => $dsLopHienThi,
+            'dsBaiKT' => $dsBaiKT,
             'dsDiemCaNhan' => $dsDiemCaNhan,
             'dsDiemLop' => $dsDiemLop,
         ]);
     }
 
-    public function chuong(string $slug, int $thuTu): View
+    public function chuong(Request $request, string $slug, int $thuTu): View
     {
         $hocPhan = HocPhan::with([
             'giangVien',
             'chuongs' => fn ($q) => $q->withCount('cauHois')->with('taiLieus'),
             'lops.baiKiemTras',
+            'lops.sinhViens',
         ])->where('slug', $slug)->firstOrFail();
+
+        $user = $request->user();
+        abort_unless(
+            $hocPhan->kiemTraNguoiDungThuocHocPhan($user),
+            403,
+            'Bạn chưa được phân vào lớp học phần nào của môn này.'
+        );
 
         $chuong = $hocPhan->chuongs->firstWhere('thu_tu', $thuTu);
         abort_if($chuong === null, 404);
 
-        $user = auth()->user();
         $coQuyenQuanLy = $user !== null && (
             $user->laQuanTri()
             || ($user->laGiangVien() && (
@@ -117,6 +248,7 @@ class HomeController extends Controller
         return view('chuong-tai-lieu', [
             'hocPhan' => $hocPhan,
             'chuong' => $chuong,
+            'dsBaiKT' => $hocPhan->dsLopHienThiCho($user)->flatMap->baiKiemTras->values(),
             'coQuyenQuanLy' => $coQuyenQuanLy,
         ]);
     }

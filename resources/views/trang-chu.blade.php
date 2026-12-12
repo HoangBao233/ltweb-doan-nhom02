@@ -101,18 +101,70 @@
 </section>
 
 {{-- Danh mục học phần nằm bên dưới phần giới thiệu --}}
+@php
+    $coBoLoc = $tuKhoa !== '' || $tinChi !== null || $giangVienId !== null || $sapXep !== 'mac_dinh';
+@endphp
 <div id="danh-muc-hoc-phan" class="khung-chinh khoi-trang-chu khoi-danh-muc">
     <section class="danh-sach-hoc-phan" aria-labelledby="tieu-de-hoc-phan">
-        <div class="dau-muc" data-xuat-hien="len">
-            <h2 id="tieu-de-hoc-phan" class="tieu-de-danh-muc">Danh mục Học phần</h2>
-            @if ($tuKhoa !== '')
-                <a href="{{ route('trang-chu') }}" class="lien-ket-xoa-loc">Xem tất cả học phần</a>
-            @endif
+        <div class="dau-muc dau-muc--trang-chu" data-xuat-hien="len">
+            <div class="dau-muc__tieu-de-nhom">
+                <h2 id="tieu-de-hoc-phan" class="tieu-de-danh-muc">Danh mục Học phần</h2>
+                <span class="so-luong-danh-muc">{{ $dsHocPhan->total() }} học phần</span>
+            </div>
+
+            <form method="get" action="{{ route('trang-chu') }}#danh-muc-hoc-phan" class="bo-loc-trang-chu">
+                @if ($tuKhoa !== '')
+                    <input type="hidden" name="q" value="{{ $tuKhoa }}">
+                @endif
+
+                <label for="loc-tin-chi" class="an-man-hinh">Lọc theo tín chỉ</label>
+                <select id="loc-tin-chi" name="tin_chi" class="o-chon-trang-chu">
+                    <option value="">Tất cả tín chỉ</option>
+                    @foreach ($dsTinChi as $tc)
+                        <option value="{{ $tc }}" @selected($tinChi === (int) $tc)>{{ $tc }} tín chỉ</option>
+                    @endforeach
+                </select>
+
+                @if ($dsGiangVienLoc->isNotEmpty())
+                    <label for="loc-giang-vien" class="an-man-hinh">Lọc theo giảng viên</label>
+                    <select id="loc-giang-vien" name="giang_vien" class="o-chon-trang-chu">
+                        <option value="">Tất cả giảng viên</option>
+                        @foreach ($dsGiangVienLoc as $gv)
+                            <option value="{{ $gv->id }}" @selected($giangVienId === (int) $gv->id)>{{ $gv->ho_ten }}</option>
+                        @endforeach
+                    </select>
+                @endif
+
+                <label for="sap-xep-hp" class="an-man-hinh">Sắp xếp học phần</label>
+                <select id="sap-xep-hp" name="sap_xep" class="o-chon-trang-chu">
+                    <option value="mac_dinh" @selected($sapXep === 'mac_dinh')>Sắp xếp: Mặc định</option>
+                    <option value="ten_asc" @selected($sapXep === 'ten_asc')>Tên học phần (A - Z)</option>
+                    <option value="ten_desc" @selected($sapXep === 'ten_desc')>Tên học phần (Z - A)</option>
+                    <option value="tin_chi_desc" @selected($sapXep === 'tin_chi_desc')>Tín chỉ (Cao - Thấp)</option>
+                    <option value="chuong_desc" @selected($sapXep === 'chuong_desc')>Số chương (Nhiều - Ít)</option>
+                </select>
+
+                <button type="submit" class="nut-loc-trang-chu">Áp dụng</button>
+
+                @if ($coBoLoc)
+                    <a href="{{ route('trang-chu') }}#danh-muc-hoc-phan" class="lien-ket-xoa-loc">Xem tất cả học phần</a>
+                @endif
+            </form>
         </div>
 
         @if ($dsHocPhan->isEmpty())
             <div class="hop-trong" data-xuat-hien="len">
-                Không tìm thấy học phần nào khớp với từ khóa "{{ $tuKhoa }}".
+                @if ($tuKhoa !== '')
+                    Không tìm thấy học phần nào khớp với từ khóa "{{ $tuKhoa }}".
+                @elseif ($coBoLoc)
+                    Không có học phần nào phù hợp với bộ lọc đã chọn.
+                @elseif (auth()->check() && auth()->user()->laSinhVien())
+                    Bạn chưa được phân vào lớp học phần nào. Vui lòng liên hệ Quản trị viên để được cấp lớp.
+                @elseif (auth()->check() && auth()->user()->laGiangVien())
+                    Bạn chưa được phân công giảng dạy học phần hoặc lớp học phần nào.
+                @else
+                    Chưa có học phần nào được mở.
+                @endif
             </div>
         @else
             <div class="luoi-hoc-phan">
@@ -131,9 +183,21 @@
                         <div class="the-hoc-phan__bia" aria-hidden="true"></div>
                         <div class="the-hoc-phan__than">
                             <h3 class="the-hoc-phan__ten">{{ $hp->ten }}</h3>
+                            <p class="the-hoc-phan__phu">
+                                {{ $hp->ma_hp }} - {{ $hp->so_tin_chi }} tín chỉ - {{ $hp->chuongs_count }} chương
+                            </p>
+                            @if (auth()->check() && ! auth()->user()->laQuanTri() && $hp->lops->isNotEmpty())
+                                <p class="the-hoc-phan__lop">
+                                    Lớp: {{ $hp->lops->pluck('ten_lop')->implode(', ') }}
+                                </p>
+                            @endif
                         </div>
                     </a>
                 @endforeach
+            </div>
+
+            <div class="phan-trang-trang-chu">
+                {{ $dsHocPhan->links('partials.phan-trang') }}
             </div>
         @endif
     </section>

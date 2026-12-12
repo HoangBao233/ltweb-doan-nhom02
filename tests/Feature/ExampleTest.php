@@ -191,4 +191,50 @@ class ExampleTest extends TestCase
         $this->deleteJson('/api/hoc-phan/' . $newId, [], $adminHeaders)->assertStatus(200);
         $this->assertDatabaseMissing('hoc_phan', ['id' => $newId]);
     }
+
+    public function test_trang_chu_loc_sap_xep_va_phan_trang_hoat_dong_an_toan(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        // Trang 1 hiển thị 8 / 10 học phần theo thứ tự mặc định
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('10 học phần')
+            ->assertSee('Hiển thị 1 - 8 / 10 mục')
+            ->assertSee('Kiến trúc máy tính')
+            ->assertDontSee('Python phân tích dữ liệu');
+
+        // Trang 2 hiển thị 2 học phần còn lại
+        $this->get('/?page=2')
+            ->assertStatus(200)
+            ->assertSee('Hiển thị 9 - 10 / 10 mục')
+            ->assertSee('Công nghệ số cơ bản')
+            ->assertSee('Python phân tích dữ liệu')
+            ->assertDontSee('Kiến trúc máy tính');
+
+        // Lọc theo số tín chỉ = 2
+        $this->get('/?tin_chi=2')
+            ->assertStatus(200)
+            ->assertSee('2 học phần')
+            ->assertSee('Mã nguồn mở')
+            ->assertSee('Công nghệ số cơ bản')
+            ->assertDontSee('An toàn thông tin');
+
+        // Sắp xếp tên Z - A đưa Python phân tích dữ liệu lên đầu trang 1
+        $this->get('/?sap_xep=ten_desc')
+            ->assertStatus(200)
+            ->assertSee('Python phân tích dữ liệu')
+            ->assertDontSee('An toàn thông tin');
+
+        // Kết hợp tìm kiếm + lọc + sắp xếp
+        $this->get('/?q=python&tin_chi=3&sap_xep=ten_asc')
+            ->assertStatus(200)
+            ->assertSee('Lập trình Python cơ bản')
+            ->assertSee('Python phân tích dữ liệu')
+            ->assertSee('2 học phần');
+
+        // Chống tham số dạng mảng trên toàn bộ tham số trang chủ
+        $this->get('/?q[]=ao&tin_chi[]=2&giang_vien[]=1&sap_xep[]=ten_asc&page[]=2')
+            ->assertStatus(200);
+    }
 }

@@ -134,8 +134,15 @@ class TaiLieuController extends Controller
     /**
      * Tải xuống tệp đính kèm an toàn hoặc chuyển hướng liên kết ngoài.
      */
-    public function taiVe(TaiLieu $taiLieu): StreamedResponse|RedirectResponse
+    public function taiVe(Request $request, TaiLieu $taiLieu): StreamedResponse|RedirectResponse
     {
+        $taiLieu->loadMissing('chuong.hocPhan');
+        abort_unless(
+            $taiLieu->chuong?->hocPhan?->kiemTraNguoiDungThuocHocPhan($request->user()) ?? false,
+            403,
+            'Bạn chưa được phân vào lớp học phần nào của môn này.'
+        );
+
         if ($taiLieu->loai === 'lien_ket' && $taiLieu->lien_ket) {
             return redirect()->away($taiLieu->lien_ket);
         }

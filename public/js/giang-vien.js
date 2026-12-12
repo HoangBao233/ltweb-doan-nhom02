@@ -223,4 +223,80 @@ document.addEventListener('DOMContentLoaded', () => {
         selectLoaiTl.addEventListener('change', capNhatNhomTaiLieu);
         capNhatNhomTaiLieu();
     }
+
+    // 6. Quản trị lớp học phần: tìm nhanh, chọn tất cả / bỏ chọn & đếm sinh viên thêm vào lớp
+    const khungThemSv = document.querySelector('[data-khung-them-sv]');
+    if (khungThemSv) {
+        const chuanHoaTim = (chuoi) => (chuoi || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .trim();
+
+        const oLocSv = khungThemSv.querySelector('[data-loc-sv-input]');
+        const nutChonTat = khungThemSv.querySelector('[data-chon-tat-sv]');
+        const nutBoChon = khungThemSv.querySelector('[data-bo-chon-sv]');
+        const nhanDem = khungThemSv.querySelector('[data-dem-sv-chon]');
+        const dongKhongKhop = khungThemSv.querySelector('[data-sv-khong-khop]');
+        const dsMucSv = Array.from(khungThemSv.querySelectorAll('[data-sv-item]'));
+        const dsCheckbox = Array.from(khungThemSv.querySelectorAll('[data-sv-checkbox]'));
+
+        const capNhatDemChon = () => {
+            if (!nhanDem) {
+                return;
+            }
+            const soDaChon = dsCheckbox.filter((cb) => cb.checked).length;
+            nhanDem.textContent = String(soDaChon);
+        };
+
+        if (oLocSv) {
+            oLocSv.addEventListener('input', () => {
+                const tuKhoa = chuanHoaTim(oLocSv.value);
+                let soHien = 0;
+
+                dsMucSv.forEach((muc) => {
+                    const chuoiTim = chuanHoaTim(muc.getAttribute('data-sv-tim'));
+                    const khop = tuKhoa === '' || chuoiTim.includes(tuKhoa);
+                    muc.hidden = !khop;
+                    if (khop) {
+                        soHien += 1;
+                    }
+                });
+
+                if (dongKhongKhop) {
+                    dongKhongKhop.hidden = soHien > 0;
+                }
+            });
+        }
+
+        if (nutChonTat) {
+            nutChonTat.addEventListener('click', () => {
+                dsMucSv.forEach((muc) => {
+                    if (!muc.hidden) {
+                        const cb = muc.querySelector('[data-sv-checkbox]');
+                        if (cb) {
+                            cb.checked = true;
+                        }
+                    }
+                });
+                capNhatDemChon();
+            });
+        }
+
+        if (nutBoChon) {
+            nutBoChon.addEventListener('click', () => {
+                dsCheckbox.forEach((cb) => {
+                    cb.checked = false;
+                });
+                capNhatDemChon();
+            });
+        }
+
+        dsCheckbox.forEach((cb) => {
+            cb.addEventListener('change', capNhatDemChon);
+        });
+
+        capNhatDemChon();
+    }
 });

@@ -128,3 +128,5 @@
     </section>
 </div>
 @endsection
+
+@include('partials.katex-assets')

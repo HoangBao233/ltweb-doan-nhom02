@@ -26,7 +26,13 @@ class BaiKiemTraController extends Controller
      */
     public function hienThi(Request $request, BaiKiemTra $baiKiemTra): View
     {
-        $baiKiemTra->load(['lop.hocPhan.chuongs', 'lop.baiKiemTras', 'giangVien', 'maTrans.chuong']);
+        $baiKiemTra->load([
+            'lop.hocPhan.chuongs',
+            'lop.hocPhan.lops.baiKiemTras',
+            'lop.hocPhan.lops.sinhViens',
+            'giangVien',
+            'maTrans.chuong',
+        ]);
         $user = $request->user();
         $this->kiemTraQuyenVaoPhong($user, $baiKiemTra);
 
@@ -45,6 +51,7 @@ class BaiKiemTraController extends Controller
 
         return view('bai-kiem-tra.hien-thi', [
             'hocPhan' => $baiKiemTra->lop->hocPhan,
+            'dsBaiKT' => $baiKiemTra->lop->hocPhan->dsLopHienThiCho($user)->flatMap->baiKiemTras->values(),
             'baiKiemTra' => $baiKiemTra,
             'dsBaiLam' => $dsBaiLam,
             'baiDangLam' => $baiDangLam,

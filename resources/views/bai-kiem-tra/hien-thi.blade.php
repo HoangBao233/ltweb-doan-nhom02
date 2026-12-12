@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $dsBaiKT = $hocPhan->lops->flatMap->baiKiemTras;
+    $dsBaiKT = $dsBaiKT ?? $hocPhan->dsLopHienThiCho(auth()->user())->flatMap->baiKiemTras->values();
     $dinhDangThuNgayGio = static function (\Carbon\CarbonInterface $thoiGian): string {
         $dsThu = [
             0 => 'Chủ nhật',

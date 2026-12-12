@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $dsBaiKT = $hocPhan->lops->flatMap->baiKiemTras;
+    $dsBaiKT = $dsBaiKT ?? $hocPhan->dsLopHienThiCho(auth()->user())->flatMap->baiKiemTras->values();
 @endphp
 
 <div class="khoi-hoc-phan khoi-hoc-phan--tai-lieu-muot">
@@ -141,6 +141,7 @@
 </div>
 @endsection
 
+@include('partials.katex-assets')
 @push('scripts')
 <script src="{{ asset('js/giang-vien.js') }}?v={{ filemtime(public_path('js/giang-vien.js')) }}" defer></script>
 @endpush

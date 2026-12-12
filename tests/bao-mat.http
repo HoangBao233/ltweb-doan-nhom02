@@ -34,7 +34,7 @@ GET {{goc}}/dang-nhap
 POST {{goc}}/dang-nhap
 Content-Type: application/x-www-form-urlencoded
 
-email=admin@ued.vn&mat_khau=matkhau123
+email=admin&mat_khau=matkhau123
 
 ### 2.3. POST /dang-xuat không có CSRF token -> HTTP 419 Page Expired
 POST {{goc}}/dang-xuat

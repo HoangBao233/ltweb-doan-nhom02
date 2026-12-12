@@ -546,20 +546,72 @@ class QuanTriController extends Controller
     public function ganSinhVienVaoLop(Request $request, Lop $lop): RedirectResponse
     {
         $duLieu = $request->validate([
-            'sinh_vien_ids' => ['required', 'array', 'min:1'],
+            'sinh_vien_ids' => ['nullable', 'array'],
             'sinh_vien_ids.*' => [
                 'integer',
                 Rule::exists('nguoi_dung', 'id')->where('vai_tro', 'sinh_vien'),
             ],
-        ], [
-            'sinh_vien_ids.required' => 'Vui lòng chọn ít nhất một sinh viên để gán vào lớp.',
+            'danh_sach_ma_so' => ['nullable', 'string', 'max:10000'],
         ]);
 
-        $lop->sinhViens()->syncWithoutDetaching($duLieu['sinh_vien_ids']);
+        $idsTuCheckbox = collect($duLieu['sinh_vien_ids'] ?? [])
+            ->map(fn ($id): int => (int) $id);
+
+        $dsMaNhap = collect(preg_split('/[\s,;]+/', trim((string) ($duLieu['danh_sach_ma_so'] ?? ''))) ?: [])
+            ->map(fn (string $ma): string => trim($ma))
+            ->filter(fn (string $ma): bool => $ma !== '')
+            ->unique(fn (string $ma): string => mb_strtolower($ma, 'UTF-8'))
+            ->values();
+
+        $idsTuMaSo = collect();
+        $maKhongTimThay = [];
+
+        if ($dsMaNhap->isNotEmpty()) {
+            $dsSinhVien = User::where('vai_tro', 'sinh_vien')->get(['id', 'ma_so', 'ten_tai_khoan']);
+            $mapMa = [];
+            foreach ($dsSinhVien as $sv) {
+                if ($sv->ma_so !== null && trim($sv->ma_so) !== '') {
+                    $mapMa[mb_strtolower(trim($sv->ma_so), 'UTF-8')] = (int) $sv->id;
+                }
+                if ($sv->ten_tai_khoan !== null && trim($sv->ten_tai_khoan) !== '') {
+                    $mapMa[mb_strtolower(trim($sv->ten_tai_khoan), 'UTF-8')] = (int) $sv->id;
+                }
+            }
+
+            foreach ($dsMaNhap as $ma) {
+                $khoa = mb_strtolower($ma, 'UTF-8');
+                if (isset($mapMa[$khoa])) {
+                    $idsTuMaSo->push($mapMa[$khoa]);
+                } else {
+                    $maKhongTimThay[] = $ma;
+                }
+            }
+        }
+
+        $idsThem = $idsTuCheckbox->merge($idsTuMaSo)->unique()->values()->all();
+
+        if ($idsThem === []) {
+            if ($maKhongTimThay !== []) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['danh_sach_ma_so' => 'Không tìm thấy sinh viên nào khớp với mã số / tài khoản: ' . implode(', ', $maKhongTimThay) . '.']);
+            }
+
+            return back()
+                ->withInput()
+                ->withErrors(['sinh_vien_ids' => 'Vui lòng chọn ít nhất một sinh viên hoặc nhập danh sách mã số để thêm vào lớp.']);
+        }
+
+        $lop->sinhViens()->syncWithoutDetaching($idsThem);
+
+        $thongBao = 'Đã thêm ' . count($idsThem) . ' sinh viên vào lớp ' . $lop->ma_lop . '.';
+        if ($maKhongTimThay !== []) {
+            $thongBao .= ' Không tìm thấy mã: ' . implode(', ', $maKhongTimThay) . '.';
+        }
 
         return redirect()
             ->route('tai-khoan.quan-tri', ['muc' => 'lop-hoc', 'lop_id' => $lop->id])
-            ->with('thong_bao', 'Đã gán ' . count($duLieu['sinh_vien_ids']) . ' sinh viên vào lớp ' . $lop->ma_lop . '.');
+            ->with('thong_bao', $thongBao);
     }
 
     public function goSinhVienKhoiLop(Lop $lop, User $sinhVien): RedirectResponse
