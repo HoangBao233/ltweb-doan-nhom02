@@ -8,6 +8,7 @@ use App\Models\Lop;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class QuanTriTest extends TestCase
@@ -24,6 +25,8 @@ class QuanTriTest extends TestCase
         $this->actingAs($gv)->get('/tai-khoan/quan-tri')->assertStatus(403);
         $this->actingAs($gv)->post('/tai-khoan/quan-tri/hoc-phan', [])->assertStatus(403);
         $this->actingAs($gv)->post('/tai-khoan/quan-tri/tai-khoan', [])->assertStatus(403);
+        $this->actingAs($gv)->get('/tai-khoan/quan-tri/tai-khoan/mau-csv')->assertStatus(403);
+        $this->actingAs($gv)->post('/tai-khoan/quan-tri/tai-khoan/nhap-csv', [])->assertStatus(403);
         $this->actingAs($gv)->post('/tai-khoan/quan-tri/lop', [])->assertStatus(403);
     }
 
@@ -337,5 +340,71 @@ class QuanTriTest extends TestCase
             ->delete('/tai-khoan/quan-tri/lop/' . $lopCoBkt->id)
             ->assertSessionHasErrors('chung');
         $this->assertNotNull(Lop::find($lopCoBkt->id));
+    }
+
+    public function test_quan_tri_nhap_hang_loat_tai_khoan_tu_csv_va_rollback_khi_loi(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::where('email', 'admin@ued.vn')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get('/tai-khoan/quan-tri?muc=tai-khoan')
+            ->assertStatus(200)
+            ->assertSee('Nhập hàng loạt tài khoản từ tệp CSV')
+            ->assertSee('Tải tệp CSV mẫu');
+
+        $this->actingAs($admin)
+            ->get('/tai-khoan/quan-tri/tai-khoan/mau-csv')
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+
+        $tongTruoc = User::count();
+
+        // 1. Tệp CSV chứa 1 dòng hợp lệ + 1 dòng sai email -> phải rollback hoàn toàn
+        $csvLoi = "ten_tai_khoan,ma_so,ho,ten_dem_va_ten,email,vai_tro,mat_khau\n"
+            . "sv_tam01,3120124881,Nguyễn,Văn Tạm,tam01@ued.vn,sinh_vien,MatKhau123\n"
+            . "sv_tam02,3120124882,Trần,Thị Lỗi,email_khong_hop_le,sinh_vien,MatKhau123\n";
+        $tepLoi = UploadedFile::fake()->createWithContent('tai-khoan-loi.csv', $csvLoi);
+
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/tai-khoan/nhap-csv', [
+                'tep_csv' => $tepLoi,
+                'vai_tro_mac_dinh' => 'sinh_vien',
+            ])
+            ->assertRedirect('/tai-khoan/quan-tri?muc=tai-khoan')
+            ->assertSessionHasErrors('tep_csv');
+
+        $this->assertSame($tongTruoc, User::count());
+
+        // 2. Nhập CSV kiểu bảng Excel tiếng Việt + tự dùng mật khẩu mặc định + bỏ qua dòng đã tồn tại
+        $csvDung = "\xEF\xBB\xBFMã SV;Họ;Tên;Lớp SH\n"
+            . "3120124003;Lê Hoàng;Bảo;24SPT\n"
+            . "3120124801;Thái Nguyên;An;24SPT\n"
+            . "3120124802;Nguyễn Thị Minh;Thư;22SPT\n";
+        $tepDung = UploadedFile::fake()->createWithContent('ds-lop.csv', $csvDung);
+
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/tai-khoan/nhap-csv', [
+                'tep_csv' => $tepDung,
+                'vai_tro_mac_dinh' => 'sinh_vien',
+                'mat_khau_mac_dinh' => 'matkhau123',
+                'bo_qua_trung' => '1',
+            ])
+            ->assertRedirect('/tai-khoan/quan-tri?muc=tai-khoan')
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('thong_bao');
+
+        $this->assertSame($tongTruoc + 2, User::count());
+
+        $svMoi = User::where('ten_tai_khoan', '3120124801')->firstOrFail();
+        $this->assertSame('Thái Nguyên An', $svMoi->ho_ten);
+        $this->assertSame('24SPT', $svMoi->don_vi);
+
+        $this->post('/dang-xuat');
+        $this->post('/dang-nhap', [
+            'email' => '3120124801',
+            'mat_khau' => 'matkhau123',
+        ])->assertRedirect('/');
+        $this->assertAuthenticatedAs($svMoi);
     }
 }

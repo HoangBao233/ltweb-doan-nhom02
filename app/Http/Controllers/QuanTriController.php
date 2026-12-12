@@ -12,10 +12,12 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class QuanTriController extends Controller
 {
@@ -621,5 +623,350 @@ class QuanTriController extends Controller
         return redirect()
             ->route('tai-khoan.quan-tri', ['muc' => 'lop-hoc', 'lop_id' => $lop->id])
             ->with('thong_bao', 'Đã gỡ sinh viên "' . $sinhVien->ho_ten . '" khỏi lớp ' . $lop->ma_lop . '.');
+    }
+
+    /**
+     * Xuất tệp CSV mẫu phục vụ nhập hàng loạt tài khoản.
+     */
+    public function mauTaiKhoanCsv(): StreamedResponse
+    {
+        return response()->streamDownload(function (): void {
+            $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
+
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'ten_tai_khoan',
+                'ma_so',
+                'ho',
+                'ten_dem_va_ten',
+                'email',
+                'vai_tro',
+                'mat_khau',
+                'don_vi',
+                'hoat_dong',
+            ]);
+
+            fputcsv($out, [
+                '3120124901',
+                '3120124901',
+                'Nguyễn',
+                'Văn Minh',
+                '3120124901@ued.vn',
+                'sinh_vien',
+                'matkhau123',
+                'Lớp 24SPT, Khoa Toán – Tin',
+                '1',
+            ]);
+
+            fputcsv($out, [
+                'gv_hoangnam',
+                'GV019',
+                'Trần Hoàng',
+                'Nam',
+                'nam.gv@ued.vn',
+                'giang_vien',
+                'matkhau123',
+                'Khoa Toán – Tin, ĐH Sư phạm – ĐH Đà Nẵng',
+                '1',
+            ]);
+
+            fclose($out);
+        }, 'mau-nhap-tai-khoan.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * Nhập hàng loạt tài khoản từ tệp CSV (hỗ trợ cả mẫu chuẩn ClassQuiz lẫn bảng Excel danh sách lớp).
+     */
+    public function nhapTaiKhoanCsv(Request $request): RedirectResponse
+    {
+        $duLieu = $request->validate([
+            'tep_csv' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
+            'vai_tro_mac_dinh' => ['required', Rule::in(['sinh_vien', 'giang_vien', 'quan_tri'])],
+            'mat_khau_mac_dinh' => ['nullable', 'string', 'min:8', 'max:255'],
+        ], [
+            'tep_csv.required' => 'Vui lòng chọn tệp CSV để nhập tài khoản.',
+            'tep_csv.mimes' => 'Tệp tải lên phải có định dạng .csv hoặc .txt.',
+            'tep_csv.max' => 'Kích thước tệp CSV tối đa là 2MB.',
+            'mat_khau_mac_dinh.min' => 'Mật khẩu mặc định phải có ít nhất 8 ký tự.',
+        ]);
+
+        $duongDan = $request->file('tep_csv')->getRealPath();
+        if (! $duongDan || ! is_readable($duongDan)) {
+            return back()->withErrors(['tep_csv' => 'Không thể đọc tệp CSV vừa tải lên.']);
+        }
+
+        $cacDongRaw = file($duongDan, FILE_IGNORE_NEW_LINES);
+        if (! $cacDongRaw || count($cacDongRaw) < 2) {
+            return back()->withErrors(['tep_csv' => 'Tệp CSV rỗng hoặc thiếu dòng dữ liệu bên dưới tiêu đề.']);
+        }
+
+        $cacDongRaw[0] = preg_replace('/^\xEF\xBB\xBF/', '', $cacDongRaw[0]) ?? $cacDongRaw[0];
+        $dauPhanCach = substr_count($cacDongRaw[0], ';') > substr_count($cacDongRaw[0], ',') ? ';' : ',';
+
+        $tieuDe = array_map(
+            fn ($cot) => $this->chuanHoaTenCotTaiKhoanCsv((string) $cot),
+            str_getcsv($cacDongRaw[0], $dauPhanCach)
+        );
+
+        $boQuaTrung = $request->boolean('bo_qua_trung');
+        $vaiTroMacDinh = (string) $duLieu['vai_tro_mac_dinh'];
+        $matKhauMacDinh = filled($duLieu['mat_khau_mac_dinh'] ?? null)
+            ? (string) $duLieu['mat_khau_mac_dinh']
+            : null;
+
+        $dsTaiKhoanTonTai = array_flip(
+            User::query()->pluck('ten_tai_khoan')->map(fn ($v) => mb_strtolower((string) $v))->all()
+        );
+        $dsMaSoTonTai = array_flip(
+            User::query()->whereNotNull('ma_so')->pluck('ma_so')->map(fn ($v) => mb_strtolower((string) $v))->all()
+        );
+        $dsEmailTonTai = array_flip(
+            User::query()->whereNotNull('email')->pluck('email')->map(fn ($v) => mb_strtolower((string) $v))->all()
+        );
+
+        $taiKhoanTrongCsv = [];
+        $maSoTrongCsv = [];
+        $emailTrongCsv = [];
+        $cacBanGhi = [];
+        $loiDong = [];
+        $soBoQua = 0;
+
+        for ($i = 1; $i < count($cacDongRaw); $i++) {
+            $dongSo = $i + 1;
+            $rawLine = trim($cacDongRaw[$i]);
+            if ($rawLine === '') {
+                continue;
+            }
+
+            $giaTri = str_getcsv($cacDongRaw[$i], $dauPhanCach);
+            $dongMap = [];
+            foreach ($tieuDe as $idxCot => $tenCot) {
+                if ($tenCot !== '') {
+                    $dongMap[$tenCot] = isset($giaTri[$idxCot]) ? trim((string) $giaTri[$idxCot]) : '';
+                }
+            }
+
+            $ketQuaDong = $this->phanTichDongTaiKhoanCsv($dongMap, $vaiTroMacDinh, $matKhauMacDinh);
+            if (isset($ketQuaDong['loi'])) {
+                $loiDong[] = "Dòng {$dongSo}: " . $ketQuaDong['loi'];
+                if (count($loiDong) >= 8) {
+                    break;
+                }
+                continue;
+            }
+
+            $tkKey = mb_strtolower($ketQuaDong['ten_tai_khoan']);
+            $maKey = $ketQuaDong['ma_so'] !== null ? mb_strtolower($ketQuaDong['ma_so']) : null;
+            $emailKey = $ketQuaDong['email'] !== null ? mb_strtolower($ketQuaDong['email']) : null;
+
+            if (
+                isset($taiKhoanTrongCsv[$tkKey])
+                || ($maKey !== null && isset($maSoTrongCsv[$maKey]))
+                || ($emailKey !== null && isset($emailTrongCsv[$emailKey]))
+            ) {
+                $loiDong[] = "Dòng {$dongSo}: Trùng tên tài khoản, mã số hoặc email ngay bên trong tệp CSV.";
+                if (count($loiDong) >= 8) {
+                    break;
+                }
+                continue;
+            }
+
+            $trungHeThong = isset($dsTaiKhoanTonTai[$tkKey])
+                || ($maKey !== null && isset($dsMaSoTonTai[$maKey]))
+                || ($emailKey !== null && isset($dsEmailTonTai[$emailKey]));
+
+            if ($trungHeThong) {
+                if ($boQuaTrung) {
+                    $soBoQua++;
+                    continue;
+                }
+
+                $loiDong[] = "Dòng {$dongSo}: Tài khoản/mã số/email ({$ketQuaDong['ten_tai_khoan']}) đã tồn tại trong hệ thống.";
+                if (count($loiDong) >= 8) {
+                    break;
+                }
+                continue;
+            }
+
+            $taiKhoanTrongCsv[$tkKey] = true;
+            if ($maKey !== null) {
+                $maSoTrongCsv[$maKey] = true;
+            }
+            if ($emailKey !== null) {
+                $emailTrongCsv[$emailKey] = true;
+            }
+
+            $cacBanGhi[] = $ketQuaDong;
+        }
+
+        if ($loiDong !== []) {
+            return redirect()
+                ->route('tai-khoan.quan-tri', ['muc' => 'tai-khoan'])
+                ->withErrors(['tep_csv' => implode(' | ', $loiDong)]);
+        }
+
+        if ($cacBanGhi === [] && $soBoQua === 0) {
+            return redirect()
+                ->route('tai-khoan.quan-tri', ['muc' => 'tai-khoan'])
+                ->withErrors(['tep_csv' => 'Không tìm thấy dòng tài khoản hợp lệ nào trong tệp CSV.']);
+        }
+
+        DB::transaction(function () use ($cacBanGhi): void {
+            $hashCache = [];
+
+            foreach ($cacBanGhi as $item) {
+                $matKhauTho = $item['mat_khau'];
+                if (! isset($hashCache[$matKhauTho])) {
+                    $hashCache[$matKhauTho] = Hash::make($matKhauTho);
+                }
+
+                User::create([
+                    'ten_tai_khoan' => $item['ten_tai_khoan'],
+                    'ma_so' => $item['ma_so'],
+                    'ho' => $item['ho'],
+                    'ten_dem_va_ten' => $item['ten_dem_va_ten'],
+                    'ho_ten' => $item['ho_ten'],
+                    'email' => $item['email'],
+                    'email_khoi_phuc' => $item['email'],
+                    'vai_tro' => $item['vai_tro'],
+                    'mat_khau' => $hashCache[$matKhauTho],
+                    'don_vi' => $item['don_vi'],
+                    'hoat_dong' => $item['hoat_dong'],
+                    'quoc_gia' => 'VN',
+                    'mui_gio' => 'Asia/Ho_Chi_Minh',
+                ]);
+            }
+        });
+
+        $soTaoMoi = count($cacBanGhi);
+        $thongBao = "Đã nhập thành công {$soTaoMoi} tài khoản từ tệp CSV.";
+        if ($soBoQua > 0) {
+            $thongBao .= " Đã bỏ qua {$soBoQua} dòng trùng dữ liệu đã tồn tại.";
+        }
+
+        return redirect()
+            ->route('tai-khoan.quan-tri', ['muc' => 'tai-khoan'])
+            ->with('thong_bao', $thongBao);
+    }
+
+    /**
+     * Chuẩn hóa tên cột tiêu đề CSV (hỗ trợ cả tiếng Việt có dấu lẫn snake_case).
+     */
+    private function chuanHoaTenCotTaiKhoanCsv(string $ten): string
+    {
+        $chuan = Str::ascii(strtr(trim($ten), ['đ' => 'd', 'Đ' => 'D']));
+        $chuan = mb_strtolower($chuan, 'UTF-8');
+        $khoa = trim((string) preg_replace('/[^a-z0-9]+/', '_', $chuan), '_');
+
+        return match ($khoa) {
+            'ten_tai_khoan', 'tai_khoan', 'username', 'ten_dang_nhap' => 'ten_tai_khoan',
+            'ma_so', 'ma_sv', 'mssv', 'ma_sinh_vien', 'ma_cb' => 'ma_so',
+            'ho', 'ho_dem' => 'ho',
+            'ten_dem_va_ten', 'ten', 'ten_goi' => 'ten_dem_va_ten',
+            'ho_ten', 'ho_va_ten', 'full_name' => 'ho_ten',
+            'email', 'email_khoi_phuc', 'thu_dien_tu' => 'email',
+            'vai_tro', 'role' => 'vai_tro',
+            'mat_khau', 'password' => 'mat_khau',
+            'don_vi', 'lop', 'lop_sh' => 'don_vi',
+            'hoat_dong', 'trang_thai', 'active' => 'hoat_dong',
+            default => $khoa,
+        };
+    }
+
+    /**
+     * Phân tích và kiểm tra hợp lệ một dòng tài khoản từ tệp CSV.
+     *
+     * @param  array<string, string>  $dong
+     * @return array<string, mixed>
+     */
+    private function phanTichDongTaiKhoanCsv(
+        array $dong,
+        string $vaiTroMacDinh,
+        ?string $matKhauMacDinh
+    ): array {
+        $ho = trim($dong['ho'] ?? '');
+        $tenDemVaTen = trim($dong['ten_dem_va_ten'] ?? '');
+        $hoTenDayDu = trim($dong['ho_ten'] ?? '');
+
+        if ($ho === '' && $tenDemVaTen === '' && $hoTenDayDu !== '') {
+            $cacTu = preg_split('/\s+/u', $hoTenDayDu) ?: [];
+            if (count($cacTu) >= 2) {
+                $ho = (string) array_shift($cacTu);
+                $tenDemVaTen = trim(implode(' ', $cacTu));
+            } else {
+                $ho = $hoTenDayDu;
+                $tenDemVaTen = $hoTenDayDu;
+            }
+        }
+
+        if ($ho === '' || $tenDemVaTen === '') {
+            return ['loi' => 'Thiếu họ hoặc tên (ho, ten_dem_va_ten hoặc ho_ten).'];
+        }
+
+        $hoTen = trim($ho . ' ' . $tenDemVaTen);
+        $maSo = filled($dong['ma_so'] ?? null) ? trim($dong['ma_so']) : null;
+        if ($maSo !== null && mb_strlen($maSo, 'UTF-8') > 20) {
+            return ['loi' => 'Mã số vượt quá 20 ký tự.'];
+        }
+
+        $tenTaiKhoan = mb_strtolower(trim($dong['ten_tai_khoan'] ?? ''), 'UTF-8');
+        if ($tenTaiKhoan === '' && $maSo !== null) {
+            $tenTaiKhoan = mb_strtolower($maSo, 'UTF-8');
+        }
+
+        if ($tenTaiKhoan === '' || strlen($tenTaiKhoan) < 3 || strlen($tenTaiKhoan) > 60 || ! preg_match('/^[a-z0-9._-]+$/', $tenTaiKhoan)) {
+            return ['loi' => 'Tên tài khoản không hợp lệ (3–60 ký tự không dấu, chỉ gồm chữ, số, ".", "_", "-").'];
+        }
+
+        $email = filled($dong['email'] ?? null) ? mb_strtolower(trim($dong['email']), 'UTF-8') : null;
+        if ($email !== null && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['loi' => 'Email "' . $email . '" không đúng định dạng.'];
+        }
+
+        $vaiTroRaw = Str::ascii(strtr(mb_strtolower(trim($dong['vai_tro'] ?? ''), 'UTF-8'), ['đ' => 'd', 'Đ' => 'D']));
+        $vaiTro = match ($vaiTroRaw) {
+            '' => $vaiTroMacDinh,
+            'sinh_vien', 'sinh vien', 'sv' => 'sinh_vien',
+            'giang_vien', 'giang vien', 'gv' => 'giang_vien',
+            'quan_tri', 'quan tri', 'quan tri vien', 'qt', 'admin' => 'quan_tri',
+            default => '',
+        };
+        if ($vaiTro === '') {
+            return ['loi' => 'Vai trò phải là sinh_vien, giang_vien hoặc quan_tri.'];
+        }
+
+        $matKhau = trim($dong['mat_khau'] ?? '');
+        if ($matKhau === '') {
+            $matKhau = $matKhauMacDinh ?? '';
+        }
+        if (mb_strlen($matKhau, 'UTF-8') < 8) {
+            return ['loi' => 'Thiếu mật khẩu hoặc mật khẩu ngắn hơn 8 ký tự (hãy điền cột mat_khau hoặc Mật khẩu mặc định).'];
+        }
+
+        $hoatDongRaw = Str::ascii(mb_strtolower(trim($dong['hoat_dong'] ?? '1'), 'UTF-8'));
+        $hoatDong = ! in_array($hoatDongRaw, ['0', 'false', 'no', 'khoa', 'tam khoa', 'khong'], true);
+
+        $donVi = filled($dong['don_vi'] ?? null) ? trim($dong['don_vi']) : null;
+        if ($donVi !== null && mb_strlen($donVi, 'UTF-8') > 150) {
+            $donVi = mb_substr($donVi, 0, 150, 'UTF-8');
+        }
+
+        return [
+            'ten_tai_khoan' => $tenTaiKhoan,
+            'ma_so' => $maSo,
+            'ho' => mb_substr($ho, 0, 60, 'UTF-8'),
+            'ten_dem_va_ten' => mb_substr($tenDemVaTen, 0, 100, 'UTF-8'),
+            'ho_ten' => mb_substr($hoTen, 0, 100, 'UTF-8'),
+            'email' => $email,
+            'vai_tro' => $vaiTro,
+            'mat_khau' => $matKhau,
+            'don_vi' => $donVi,
+            'hoat_dong' => $hoatDong,
+        ];
     }
 }

@@ -221,6 +221,71 @@
             </form>
         </section>
 
+        <section class="the-quan-ly khoi-nhap-csv" aria-labelledby="tieu-de-nhap-tk-csv">
+            <div class="the-quan-ly__dau">
+                <div>
+                    <h2 id="tieu-de-nhap-tk-csv">Nhập hàng loạt tài khoản từ tệp CSV</h2>
+                    <p class="chu-thich-nho">
+                        Hỗ trợ các cột <code>ten_tai_khoan</code>, <code>ma_so</code>, <code>ho</code>, <code>ten_dem_va_ten</code>,
+                        <code>email</code>, <code>vai_tro</code>, <code>mat_khau</code>, <code>don_vi</code>, <code>hoat_dong</code>
+                        (hoặc tiêu đề Excel như <code>Mã SV</code>, <code>Họ</code>, <code>Tên</code>, <code>Lớp SH</code>; nếu bỏ trống tên tài khoản sẽ tự lấy theo mã số).
+                    </p>
+                </div>
+                <a href="{{ route('quan-tri.tai-khoan.mau-csv') }}" class="nut-phu-nho">Tải tệp CSV mẫu</a>
+            </div>
+
+            <form
+                method="post"
+                action="{{ route('quan-tri.tai-khoan.nhap-csv') }}"
+                enctype="multipart/form-data"
+                class="form-nhap-csv"
+            >
+                @csrf
+
+                <div class="luoi-form-3-cot">
+                    <div class="nhom-truong">
+                        <label for="csv-vai-tro-mac-dinh">Vai trò mặc định</label>
+                        <select id="csv-vai-tro-mac-dinh" name="vai_tro_mac_dinh" class="o-nhap">
+                            <option value="sinh_vien" @selected(old('vai_tro_mac_dinh', 'sinh_vien') === 'sinh_vien')>Sinh viên</option>
+                            <option value="giang_vien" @selected(old('vai_tro_mac_dinh') === 'giang_vien')>Giảng viên</option>
+                            <option value="quan_tri" @selected(old('vai_tro_mac_dinh') === 'quan_tri')>Quản trị viên</option>
+                        </select>
+                    </div>
+
+                    <div class="nhom-truong">
+                        <label for="csv-mat-khau-mac-dinh">Mật khẩu mặc định (khi CSV để trống)</label>
+                        <input
+                            id="csv-mat-khau-mac-dinh"
+                            name="mat_khau_mac_dinh"
+                            type="password"
+                            class="o-nhap"
+                            minlength="8"
+                            maxlength="255"
+                            placeholder="Tối thiểu 8 ký tự (ví dụ: matkhau123)"
+                        >
+                    </div>
+
+                    <div class="nhom-truong">
+                        <label for="csv-tep-tai-khoan">Chọn tệp CSV (.csv, tối đa 2MB)</label>
+                        <input id="csv-tep-tai-khoan" name="tep_csv" type="file" accept=".csv,.txt,text/csv" class="o-nhap" required>
+                    </div>
+                </div>
+
+                <div class="hang-nut-luu">
+                    <label class="o-tich-tuy-chon">
+                        <input
+                            type="checkbox"
+                            name="bo_qua_trung"
+                            value="1"
+                            @checked(old('bo_qua_trung', true))
+                        >
+                        <span>Bỏ qua dòng bị trùng tên tài khoản, mã số hoặc email đã tồn tại</span>
+                    </label>
+                    <button type="submit" class="nut-chinh-xanh">Nhập tài khoản từ CSV</button>
+                </div>
+            </form>
+        </section>
+
         <section class="the-quan-ly" aria-labelledby="tieu-de-ds-tai-khoan">
             <div class="the-quan-ly__dau">
                 <h2 id="tieu-de-ds-tai-khoan">Danh sách tài khoản</h2>
