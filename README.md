@@ -13,7 +13,7 @@
 | 1 | **Nguyễn Cảnh Tấn** | `3120124027` | Nhóm trưởng • Khung dự án Laravel 12, Giao diện Header & Tìm kiếm học phần có dấu/không dấu, Trang chủ & các trang tĩnh/hiệu ứng, REST API Học phần (`GET`/`POST`/`DELETE`), Bảo mật headers/CSP & tài liệu kiểm thử (`api.http`, `tests/bao-mat.http`, `README.md`) |
 | 2 | **Lê Hoàng Bảo** | `3120124003` | Phòng thi trắc nghiệm thời gian thực (đồng hồ server, tự lưu đáp án `fetch`, tự thu bài/chấm điểm), Ngân hàng câu hỏi & Nhập CSV, Quản lý bài kiểm tra ma trận đề, Quản lý tài liệu môn học, Hồ sơ & Cài đặt tài khoản |
 | 3 | **Lê Thị Xuân Châu** | `3120124006` | Thiết kế & chuẩn hóa CSDL chuẩn 3NF (`database/schema.sql`, migrations, `UNIQUE`/`CHECK`/chỉ mục), Giao diện Đăng nhập & validation phía client, Chức năng Quên mật khẩu & Đặt lại mật khẩu |
-| 4 | **Nguyễn Tiến Thịnh** | `3120222126` | Footer & trang thông tin, Phân tích khảo thí & Thống kê phổ điểm (`GROUP BY` theo khoảng ngày, 5 ngưỡng học lực, phân tích câu hỏi/phương án nhiễu, xuất bảng điểm CSV) |
+| 4 | **Nguyễn Tiến Thịnh** | `3120222126` | Footer & trang thông tin, Phân tích khảo thí & Thống kê phổ điểm (`GROUP BY` theo khoảng ngày, 5 ngưỡng học lực, phân tích câu hỏi/phương án nhiễu, xuất bảng điểm CSV), Đóng gói triển khai Docker (`Dockerfile`, `docker-compose.yml`) |
 
 ---
 
@@ -38,6 +38,11 @@ php artisan migrate:fresh --seed
   - **Bản triển khai trực tuyến (Hosting HTTPS):** `https://classquiz-nhom02.free.nf`
   - **Apache XAMPP:** truy cập `http://localhost/ltweb-doan-nhom02/`
   - **Laravel Dev Server:** chạy `php artisan serve` rồi truy cập `http://127.0.0.1:8000`
+  - **Docker Compose (không cần cài sẵn PHP/MySQL/XAMPP):**
+    ```bash
+    docker compose up -d --build
+    ```
+    Hệ thống tự động dựng **PHP 8.4 + Apache** và **MySQL 8.0**, tự tạo bảng và nạp dữ liệu mẫu ở lần đầu khởi chạy → truy cập `http://localhost:8080` (tắt bằng `docker compose down`).
 
 ---
 
