@@ -2,7 +2,7 @@
 
 Đồ án học phần **Thiết kế và Lập trình Web** — Học kỳ 1, năm học 2026–2027  
 **Khoa Toán – Tin, Trường Đại học Sư phạm – Đại học Đà Nẵng** | **Nhóm 02**  
-**Địa chỉ bản triển khai (Hosting):** http://classquiz-nhom02.free.nf
+**Địa chỉ bản triển khai (Hosting):** https://classquiz-nhom02.free.nf
 
 ---
 
@@ -19,7 +19,7 @@
 
 ## 2. Yêu cầu môi trường & Cài đặt nhanh
 
-- **PHP** `>= 8.2`, **Composer**, **MySQL / MariaDB** (khuyến nghị XAMPP).
+- **Framework & Nền tảng:** **Laravel 12** (`12.77.0`), **PHP** `>= 8.2`, **Composer**, **MySQL / MariaDB** (khuyến nghị XAMPP).
 - Cấu hình `.env` từ `.env.example` (mặc định DB MySQL `ltweb_nhom02` hoặc SQLite khi kiểm thử):
 
 ```powershell
@@ -35,7 +35,7 @@ php artisan migrate:fresh --seed
 ```
 
 - Chạy ứng dụng:
-  - **Bản triển khai trực tuyến (Hosting):** `http://classquiz-nhom02.free.nf`
+  - **Bản triển khai trực tuyến (Hosting HTTPS):** `https://classquiz-nhom02.free.nf`
   - **Apache XAMPP:** truy cập `http://localhost/ltweb-doan-nhom02/`
   - **Laravel Dev Server:** chạy `php artisan serve` rồi truy cập `http://127.0.0.1:8000`
 
@@ -58,7 +58,7 @@ Tất cả tài khoản mẫu dùng chung mật khẩu: `matkhau123` (quản tr�
 
 ## 4. Kiến trúc, CSDL & Bảo mật
 
-- **Cơ sở dữ liệu chuẩn 3NF:** Gồm **14 bảng nghiệp vụ** trong `database/schema.sql` (`nguoi_dung`, `hoc_phan`, `chuong`, `lop`, `thanh_vien_lop`, `ngan_hang_cau_hoi`, `cau_hoi`, `lua_chon`, `bai_kiem_tra`, `ma_tran`, `bai_lam`, `chi_tiet_bai_lam`, `tai_lieu` cùng `password_reset_tokens` / `sessions` của hệ thống), đầy đủ khóa ngoại, `UNIQUE`, `CHECK` và chỉ mục.
+- **Cơ sở dữ liệu chuẩn 3NF:** Gồm **16 bảng** định nghĩa trong `database/schema.sql` (`nguoi_dung`, `dang_nhap_sai`, `hoc_phan`, `chuong`, `cau_hoi`, `lua_chon`, `lop`, `lop_sinh_vien`, `bai_kiem_tra`, `ma_tran`, `bai_lam`, `chi_tiet_bai_lam`, `tai_lieu` cùng 3 bảng hệ thống `password_reset_tokens`, `cache`, `cache_locks`), đầy đủ khóa ngoại, `UNIQUE`, `CHECK` và chỉ mục.
 - **Bảo mật:**
   - Mật khẩu băm bằng Bcrypt (`Hash::make` / `Hash::check`).
   - Bảo vệ mọi biểu mẫu bằng CSRF token (`@csrf`), chống brute-force đăng nhập (HTTP `429`), phân quyền `quan_tri` / `giang_vien` / `sinh_vien` qua middleware `role`, chống IDOR ở phòng thi và thao tác bài kiểm tra.
