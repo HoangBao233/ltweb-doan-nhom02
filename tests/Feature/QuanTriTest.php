@@ -407,4 +407,49 @@ class QuanTriTest extends TestCase
         ])->assertRedirect('/');
         $this->assertAuthenticatedAs($svMoi);
     }
+
+    public function test_quan_tri_mo_lop_va_them_sinh_vien_cho_bat_ky_hoc_phan_nao(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::where('email', 'admin@ued.vn')->firstOrFail();
+        $bao = User::where('email', 'bao@ued.vn')->firstOrFail();
+        $it101 = HocPhan::where('ma_hp', 'IT101')->firstOrFail();
+
+        $this->assertSame(0, $it101->lops()->count());
+
+        $this->actingAs($admin)
+            ->get('/tai-khoan/quan-tri?muc=lop-hoc')
+            ->assertStatus(200)
+            ->assertSee('IT101')
+            ->assertSee('Mở lớp cho 8 học phần còn lại');
+
+        // Bấm "Thêm SV" ở học phần chưa có lớp -> tự mở lớp mặc định và mở ngay bảng ghi danh SV
+        $phanHoiMoLop = $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/hoc-phan/' . $it101->id . '/mo-lop');
+
+        $lopIt101 = Lop::where('hoc_phan_id', $it101->id)->first();
+        $this->assertNotNull($lopIt101);
+        $phanHoiMoLop->assertRedirect('/tai-khoan/quan-tri?muc=lop-hoc&lop_id=' . $lopIt101->id . '#khung-them-sv');
+
+        // Ghi danh sinh viên vào học phần IT101 vừa mở lớp
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/lop/' . $lopIt101->id . '/sinh-vien', [
+                'sinh_vien_ids' => [$bao->id],
+            ])
+            ->assertRedirect('/tai-khoan/quan-tri?muc=lop-hoc&lop_id=' . $lopIt101->id)
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($bao)
+            ->get('/hoc-phan/' . $it101->slug)
+            ->assertStatus(200)
+            ->assertSee($it101->ten);
+
+        // Khởi tạo lớp đồng loạt cho toàn bộ các học phần còn lại trong danh mục
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/lop/khoi-tao-tat-ca')
+            ->assertRedirectContains('/tai-khoan/quan-tri?muc=lop-hoc')
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(0, HocPhan::doesntHave('lops')->count());
+    }
 }

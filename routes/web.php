@@ -105,6 +105,9 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/tai-khoan/quan-tri/hoc-phan', [QuanTriController::class, 'storeHocPhan'])
             ->name('quan-tri.hoc-phan.store');
+        Route::post('/tai-khoan/quan-tri/hoc-phan/{hocPhan}/mo-lop', [QuanTriController::class, 'moLopChoHocPhan'])
+            ->whereNumber('hocPhan')
+            ->name('quan-tri.hoc-phan.mo-lop');
         Route::put('/tai-khoan/quan-tri/hoc-phan/{hocPhan}', [QuanTriController::class, 'updateHocPhan'])
             ->whereNumber('hocPhan')
             ->name('quan-tri.hoc-phan.update');
@@ -123,6 +126,8 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/tai-khoan/quan-tri/lop', [QuanTriController::class, 'storeLop'])
             ->name('quan-tri.lop.store');
+        Route::post('/tai-khoan/quan-tri/lop/khoi-tao-tat-ca', [QuanTriController::class, 'khoiTaoLopChoTatCaHocPhan'])
+            ->name('quan-tri.lop.khoi-tao-tat-ca');
         Route::put('/tai-khoan/quan-tri/lop/{lop}', [QuanTriController::class, 'updateLop'])
             ->whereNumber('lop')
             ->name('quan-tri.lop.update');
@@ -174,6 +179,14 @@ Route::middleware('auth')->group(function () {
             ->name('giang-vien.tai-lieu.index');
         Route::post('/tai-khoan/tai-lieu', [TaiLieuController::class, 'store'])
             ->name('giang-vien.tai-lieu.store');
+        Route::post('/tai-khoan/tai-lieu/muc', [TaiLieuController::class, 'storeMuc'])
+            ->name('giang-vien.tai-lieu.muc.store');
+        Route::put('/tai-khoan/tai-lieu/muc/{chuong}', [TaiLieuController::class, 'updateMuc'])
+            ->whereNumber('chuong')
+            ->name('giang-vien.tai-lieu.muc.update');
+        Route::delete('/tai-khoan/tai-lieu/muc/{chuong}', [TaiLieuController::class, 'destroyMuc'])
+            ->whereNumber('chuong')
+            ->name('giang-vien.tai-lieu.muc.destroy');
         Route::delete('/tai-khoan/tai-lieu/{taiLieu}', [TaiLieuController::class, 'destroy'])
             ->whereNumber('taiLieu')
             ->name('giang-vien.tai-lieu.destroy');

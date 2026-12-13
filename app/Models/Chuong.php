@@ -33,15 +33,15 @@ class Chuong extends Model
     }
 
     /**
-     * Tên chương chuẩn để hiển thị (tránh lặp "Chương X: Chương X..." nếu tên đã có tiền tố).
+     * Tên mục / bài học / chương để hiển thị (tôn trọng nguyên văn tên giảng viên đặt như "Bài 1...", "Tuần 1...", "Chương 1...").
      */
     public function tenHienThi(): string
     {
         $ten = trim((string) $this->ten);
-        if (preg_match('/^chương\s+\d+\b/ui', $ten) === 1) {
+        if ($ten !== '') {
             return $ten;
         }
 
-        return 'Chương ' . $this->thu_tu . ($ten !== '' ? ': ' . $ten : '');
+        return 'Bài ' . $this->thu_tu;
     }
 }

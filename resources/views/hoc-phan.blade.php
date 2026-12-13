@@ -54,9 +54,22 @@
                 <div class="noi-dung-tab">
                     @if ($muc === 'tat-ca' || $muc === 'tai-lieu')
                         <section id="muc-tai-lieu" class="phan-noi-dung-mon">
-                            <h2 @if ($muc === 'tai-lieu') data-xuat-hien="len" @endif>Tài liệu môn học</h2>
+                            <div class="muc-tai-lieu-mau__dau" @if ($muc === 'tai-lieu') data-xuat-hien="len" @endif>
+                                <h2>Tài liệu môn học</h2>
+                                @if ($coQuyenQuanLy ?? false)
+                                    <a
+                                        href="{{ route('giang-vien.tai-lieu.index', ['hoc_phan_id' => $hocPhan->id]) }}"
+                                        class="nut-chinh-cam nut-nho"
+                                    >+ Quản lý bài học &amp; tài liệu</a>
+                                @endif
+                            </div>
                             @if ($hocPhan->chuongs->isEmpty())
-                                <div class="hop-trong" @if ($muc === 'tai-lieu') data-xuat-hien="the" @endif>Hiện chưa có chương tài liệu nào cho học phần này.</div>
+                                <div class="hop-trong" @if ($muc === 'tai-lieu') data-xuat-hien="the" @endif>
+                                    Hiện chưa có bài học hoặc mục tài liệu nào cho học phần này.
+                                    @if ($coQuyenQuanLy ?? false)
+                                        Giảng viên có thể bấm <strong>+ Quản lý bài học &amp; tài liệu</strong> để thêm Bài 1, Bài 2, Bài 3...
+                                    @endif
+                                </div>
                             @else
                                 <ul class="danh-sach-chuong">
                                     @foreach ($hocPhan->chuongs as $chuong)
@@ -65,7 +78,10 @@
                                                 href="{{ route('hoc-phan.chuong', ['slug' => $hocPhan->slug, 'thuTu' => $chuong->thu_tu]) }}"
                                                 class="item-chuong item-chuong--link"
                                             >
-                                                <strong>{{ $chuong->ten }}</strong>
+                                                <strong>{{ $chuong->tenHienThi() }}</strong>
+                                                @if (($chuong->tai_lieus_count ?? 0) > 0)
+                                                    <span class="chu-thich-nho">{{ $chuong->tai_lieus_count }} tài liệu</span>
+                                                @endif
                                             </a>
                                         </li>
                                     @endforeach

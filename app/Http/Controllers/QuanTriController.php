@@ -62,10 +62,18 @@ class QuanTriController extends Controller
             ->orderBy('ho_ten')
             ->get();
 
-        $dsHocPhan = HocPhan::with(['giangVien', 'chuongs' => fn ($q) => $q->withCount('cauHois')->orderBy('thu_tu')])
+        $dsHocPhan = HocPhan::with([
+            'giangVien',
+            'lops' => fn ($q) => $q->orderBy('id'),
+            'chuongs' => fn ($q) => $q->withCount('cauHois')->orderBy('thu_tu'),
+        ])
             ->withCount(['chuongs', 'lops'])
             ->orderBy('thu_tu')
             ->get();
+
+        $dsHocPhanChuaCoLop = $dsHocPhan
+            ->filter(fn (HocPhan $hp): bool => (int) $hp->lops_count === 0)
+            ->values();
 
         $dsLop = Lop::with(['hocPhan', 'giangVien'])
             ->withCount(['sinhViens', 'baiKiemTras'])
@@ -115,6 +123,7 @@ class QuanTriController extends Controller
             'dsNguoiDung' => $dsNguoiDung,
             'dsGiangVien' => $dsGiangVien,
             'dsHocPhan' => $dsHocPhan,
+            'dsHocPhanChuaCoLop' => $dsHocPhanChuaCoLop,
             'dsLop' => $dsLop,
             'taiKhoanSua' => $taiKhoanSua,
             'hocPhanSua' => $hocPhanSua,
@@ -375,7 +384,7 @@ class QuanTriController extends Controller
         $duLieu = $request->validate([
             'hoc_phan_id' => ['required', 'integer', Rule::exists('hoc_phan', 'id')],
             'thu_tu' => [
-                'required',
+                'nullable',
                 'integer',
                 'min:1',
                 'max:255',
@@ -384,15 +393,18 @@ class QuanTriController extends Controller
             'ten' => ['required', 'string', 'min:2', 'max:150'],
             'mo_ta' => ['nullable', 'string', 'max:500'],
         ], [
-            'hoc_phan_id.required' => 'Vui lòng chọn học phần cho chương.',
-            'thu_tu.required' => 'Vui lòng nhập số thứ tự chương.',
-            'thu_tu.unique' => 'Số thứ tự chương này đã tồn tại trong học phần đã chọn.',
-            'ten.required' => 'Vui lòng nhập tên chương.',
+            'hoc_phan_id.required' => 'Vui lòng chọn học phần cho mục/bài.',
+            'thu_tu.unique' => 'Số thứ tự này đã tồn tại trong học phần đã chọn.',
+            'ten.required' => 'Vui lòng nhập tên chương / bài học.',
         ]);
+
+        $thuTu = filled($duLieu['thu_tu'] ?? null)
+            ? (int) $duLieu['thu_tu']
+            : ((int) Chuong::where('hoc_phan_id', $hocPhanId)->max('thu_tu')) + 1;
 
         $chuong = Chuong::create([
             'hoc_phan_id' => (int) $duLieu['hoc_phan_id'],
-            'thu_tu' => (int) $duLieu['thu_tu'],
+            'thu_tu' => max(1, min(255, $thuTu)),
             'ten' => trim($duLieu['ten']),
             'mo_ta' => filled($duLieu['mo_ta'] ?? null) ? trim((string) $duLieu['mo_ta']) : null,
         ]);
@@ -455,6 +467,84 @@ class QuanTriController extends Controller
     // =========================================================================
     // 3. QUẢN LÝ LỚP HỌC & GÁN SINH VIÊN (lop, lop_sinh_vien)
     // =========================================================================
+
+    /**
+     * Mở nhanh lớp học phần mặc định cho học phần chưa có lớp rồi chuyển thẳng tới khung Thêm SV.
+     */
+    public function moLopChoHocPhan(Request $request, HocPhan $hocPhan): RedirectResponse
+    {
+        $lopCoSan = $hocPhan->lops()->orderBy('id')->first();
+        if ($lopCoSan !== null) {
+            return redirect()
+                ->to(route('tai-khoan.quan-tri', ['muc' => 'lop-hoc', 'lop_id' => $lopCoSan->id]) . '#khung-them-sv');
+        }
+
+        $lop = $this->taoLopMacDinhChoHocPhan($hocPhan, $request->user());
+
+        return redirect()
+            ->to(route('tai-khoan.quan-tri', ['muc' => 'lop-hoc', 'lop_id' => $lop->id]) . '#khung-them-sv')
+            ->with('thong_bao', 'Đã mở lớp "' . $lop->ma_lop . '" cho học phần "' . $hocPhan->ten . '". Bạn có thể thêm sinh viên ngay bên dưới.');
+    }
+
+    /**
+     * Khởi tạo đồng loạt lớp mặc định cho tất cả học phần hiện chưa có lớp nào.
+     */
+    public function khoiTaoLopChoTatCaHocPhan(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $dsThieu = HocPhan::doesntHave('lops')->orderBy('thu_tu')->get();
+
+        if ($dsThieu->isEmpty()) {
+            return redirect()
+                ->route('tai-khoan.quan-tri', ['muc' => 'lop-hoc'])
+                ->with('thong_bao', 'Tất cả học phần trong danh mục đều đã có lớp học phần.');
+        }
+
+        $lopDau = null;
+        DB::transaction(function () use ($dsThieu, $user, &$lopDau): void {
+            foreach ($dsThieu as $hp) {
+                $lopMoi = $this->taoLopMacDinhChoHocPhan($hp, $user);
+                if ($lopDau === null) {
+                    $lopDau = $lopMoi;
+                }
+            }
+        });
+
+        return redirect()
+            ->route('tai-khoan.quan-tri', [
+                'muc' => 'lop-hoc',
+                'lop_id' => $lopDau?->id,
+            ])
+            ->with('thong_bao', 'Đã khởi tạo lớp học phần cho ' . $dsThieu->count() . ' học phần còn thiếu. Bây giờ bạn có thể thêm sinh viên vào bất kỳ học phần nào.');
+    }
+
+    private function taoLopMacDinhChoHocPhan(HocPhan $hocPhan, User $nguoiQuanTri): Lop
+    {
+        $giangVienId = $hocPhan->giang_vien_id;
+        if (! $giangVienId) {
+            $giangVienId = User::whereIn('vai_tro', ['giang_vien', 'quan_tri'])
+                ->where('hoat_dong', true)
+                ->orderByRaw("CASE WHEN vai_tro = 'giang_vien' THEN 0 ELSE 1 END")
+                ->orderBy('id')
+                ->value('id') ?: $nguoiQuanTri->id;
+        }
+
+        $maHpSach = preg_replace('/[^A-Z0-9]/', '', strtoupper($hocPhan->ma_hp)) ?: ('HP' . $hocPhan->id);
+        $chiSo = 1;
+        do {
+            $maLop = substr('261' . $maHpSach, 0, 26) . str_pad((string) $chiSo, 2, '0', STR_PAD_LEFT);
+            $chiSo++;
+        } while (Lop::where('ma_lop', $maLop)->exists());
+
+        return Lop::create([
+            'hoc_phan_id' => $hocPhan->id,
+            'giang_vien_id' => (int) $giangVienId,
+            'ma_lop' => $maLop,
+            'ten_lop' => $hocPhan->ten . ' - Nhóm 01',
+            'hoc_ky' => 'HK1',
+            'nam_hoc' => '2026-2027',
+        ]);
+    }
 
     public function storeLop(Request $request): RedirectResponse
     {

@@ -354,4 +354,83 @@ class GiangVienQuanLyTest extends TestCase
             ->assertSee('katex/katex.min.css', false)
             ->assertSee('js/cong-thuc-toan.js', false);
     }
+
+    public function test_giang_vien_them_sua_xoa_bai_hoc_va_tao_bai_moi_khi_dang_tai_lieu(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $giangVien = User::where('email', 'gv@ued.vn')->firstOrFail();
+        $sinhVien = User::where('email', 'tan@ued.vn')->firstOrFail();
+        $hocPhan = HocPhan::where('ma_hp', 'IT104')->firstOrFail();
+
+        $this->assertSame(2, $hocPhan->chuongs()->count());
+
+        // Sinh viên bị chặn không được thêm bài học / mục tài liệu
+        $this->actingAs($sinhVien)
+            ->post('/tai-khoan/tai-lieu/muc', [
+                'hoc_phan_id' => $hocPhan->id,
+                'ten' => 'Bài 3 giả mạo',
+            ])
+            ->assertStatus(403);
+
+        // 1. Giảng viên tạo thêm Bài 3 (không cần cố định tên "Chương", tự động tăng thứ tự = 3)
+        $this->actingAs($giangVien)
+            ->post('/tai-khoan/tai-lieu/muc', [
+                'hoc_phan_id' => $hocPhan->id,
+                'ten' => 'Bài 3: Mật mã khóa công khai và chữ ký số',
+                'mo_ta' => 'Tài liệu bài giảng tuần 3',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $bai3 = Chuong::where('hoc_phan_id', $hocPhan->id)->where('thu_tu', 3)->first();
+        $this->assertNotNull($bai3);
+        $this->assertSame('Bài 3: Mật mã khóa công khai và chữ ký số', $bai3->tenHienThi());
+
+        // 2. Giảng viên tạo nhanh Bài 4 ngay trong lúc đăng tài liệu (chuong_id = 'moi')
+        $this->actingAs($giangVien)
+            ->post('/tai-khoan/tai-lieu', [
+                'hoc_phan_id' => $hocPhan->id,
+                'chuong_id' => 'moi',
+                'ten_muc_moi' => 'Bài 4: Bảo mật ứng dụng Web OWASP Top 10',
+                'tieu_de' => 'Slide Bài 4 - OWASP',
+                'loai' => 'bai_giang',
+                'noi_dung' => 'Tóm tắt SQL Injection, XSS, CSRF và cách phòng chống trên Laravel.',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(4, $hocPhan->chuongs()->count());
+        $bai4 = Chuong::where('hoc_phan_id', $hocPhan->id)->where('thu_tu', 4)->firstOrFail();
+        $this->assertSame(1, $bai4->taiLieus()->count());
+
+        // 3. Giảng viên đổi tên Chương 1 cũ sang định dạng "Bài 1: ..."
+        $chuong1 = Chuong::where('hoc_phan_id', $hocPhan->id)->where('thu_tu', 1)->firstOrFail();
+        $this->actingAs($giangVien)
+            ->put('/tai-khoan/tai-lieu/muc/' . $chuong1->id, [
+                'ten' => 'Bài 1: Tổng quan An toàn thông tin',
+                'thu_tu' => 1,
+                'mo_ta' => 'Bài mở đầu học phần',
+            ])
+            ->assertRedirect('/tai-khoan/tai-lieu?hoc_phan_id=' . $hocPhan->id)
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Bài 1: Tổng quan An toàn thông tin', $chuong1->fresh()->tenHienThi());
+
+        // 4. Trang hiển thị bài học cho sinh viên hiển thị đúng tên Bài 3, không còn khung mẫu cứng "Nội dung trọng tâm của chương"
+        $this->actingAs($sinhVien)
+            ->get('/hoc-phan/' . $hocPhan->slug . '/tai-lieu/chuong-3')
+            ->assertStatus(200)
+            ->assertSee('Bài 3: Mật mã khóa công khai và chữ ký số')
+            ->assertSee('Tài liệu bài giảng tuần 3')
+            ->assertDontSee('Nội dung trọng tâm của chương');
+
+        // 5. Không cho xoá Bài 4 khi đang chứa tài liệu; cho phép xoá Bài 3 khi còn trống
+        $this->actingAs($giangVien)
+            ->delete('/tai-khoan/tai-lieu/muc/' . $bai4->id)
+            ->assertSessionHasErrors('chung');
+        $this->assertNotNull(Chuong::find($bai4->id));
+
+        $this->actingAs($giangVien)
+            ->delete('/tai-khoan/tai-lieu/muc/' . $bai3->id)
+            ->assertSessionHasNoErrors();
+        $this->assertNull(Chuong::find($bai3->id));
+    }
 }

@@ -154,7 +154,7 @@ class HomeController extends Controller
     {
         $hocPhan = HocPhan::with([
             'giangVien',
-            'chuongs' => fn ($q) => $q->withCount('cauHois'),
+            'chuongs' => fn ($q) => $q->withCount(['cauHois', 'taiLieus']),
             'lops.baiKiemTras.lop',
             'lops.sinhViens',
         ])->where('slug', $slug)->firstOrFail();
@@ -164,6 +164,14 @@ class HomeController extends Controller
             $hocPhan->kiemTraNguoiDungThuocHocPhan($user),
             403,
             'Bạn chưa được phân vào lớp học phần nào của môn này.'
+        );
+
+        $coQuyenQuanLy = $user !== null && (
+            $user->laQuanTri()
+            || ($user->laGiangVien() && (
+                $hocPhan->giang_vien_id === $user->id
+                || $hocPhan->lops->contains('giang_vien_id', $user->id)
+            ))
         );
 
         $dsLopHienThi = $hocPhan->dsLopHienThiCho($user);
@@ -193,13 +201,7 @@ class HomeController extends Controller
                 ->orderByDesc('lan_thu')
                 ->get();
 
-            $laGiangVienMon = $user->laQuanTri()
-                || ($user->laGiangVien() && (
-                    $hocPhan->giang_vien_id === $user->id
-                    || $hocPhan->lops->contains('giang_vien_id', $user->id)
-                ));
-
-            if ($laGiangVienMon) {
+            if ($coQuyenQuanLy) {
                 $dsDiemLop = BaiLam::with(['sinhVien', 'baiKiemTra.lop'])
                     ->whereIn('bai_kiem_tra_id', $dsBaiKTIds)
                     ->orderByDesc('nop_luc')
@@ -215,6 +217,7 @@ class HomeController extends Controller
             'dsBaiKT' => $dsBaiKT,
             'dsDiemCaNhan' => $dsDiemCaNhan,
             'dsDiemLop' => $dsDiemLop,
+            'coQuyenQuanLy' => $coQuyenQuanLy,
         ]);
     }
 

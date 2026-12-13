@@ -4,9 +4,11 @@
 
 @section('content')
 @php
+    $mucSua = $mucSua ?? null;
     $chuongDaChonId = old('chuong_id', $boLoc['chuong_id']);
-    $hocPhanDaChonId = $boLoc['hoc_phan_id'];
-    if (! $hocPhanDaChonId && $chuongDaChonId) {
+    $hocPhanOld = old('hoc_phan_id', $boLoc['hoc_phan_id']);
+    $hocPhanDaChonId = is_numeric($hocPhanOld) ? (int) $hocPhanOld : null;
+    if (! $hocPhanDaChonId && $chuongDaChonId && (string) $chuongDaChonId !== 'moi') {
         foreach ($dsHocPhan as $hp) {
             if ($hp->chuongs->contains('id', (int) $chuongDaChonId)) {
                 $hocPhanDaChonId = $hp->id;
@@ -15,6 +17,10 @@
         }
     }
     $loaiHienTai = old('loai', 'tep');
+    $dangTaoMucNhanh = (string) $chuongDaChonId === 'moi';
+    $dsHocPhanHienThiMuc = $boLoc['hoc_phan_id']
+        ? $dsHocPhan->where('id', (int) $boLoc['hoc_phan_id'])
+        : $dsHocPhan;
 @endphp
 
 <div class="khung-chinh khoi-tai-khoan">
@@ -44,7 +50,7 @@
             <div class="luoi-form-2-cot">
                 <div class="nhom-truong">
                     <label for="tl-hoc-phan">Học phần</label>
-                    <select id="tl-hoc-phan" class="o-nhap" data-loc-hoc-phan>
+                    <select id="tl-hoc-phan" name="hoc_phan_id" class="o-nhap" data-loc-hoc-phan>
                         <option value="">-- Tất cả học phần --</option>
                         @foreach ($dsHocPhan as $hp)
                             <option value="{{ $hp->id }}" @selected($hocPhanDaChonId === $hp->id)>
@@ -55,21 +61,35 @@
                 </div>
 
                 <div class="nhom-truong">
-                    <label for="chuong_id">Chương lưu tài liệu <span class="bat-buoc">*</span></label>
+                    <label for="chuong_id">Bài học / Mục lưu tài liệu <span class="bat-buoc">*</span></label>
                     <select id="chuong_id" name="chuong_id" class="o-nhap" data-loc-chuong required>
-                        <option value="">-- Chọn chương --</option>
+                        <option value="">-- Chọn bài học / mục có sẵn --</option>
                         @foreach ($dsHocPhan as $hp)
                             @foreach ($hp->chuongs as $ch)
                                 <option
                                     value="{{ $ch->id }}"
                                     data-hoc-phan-id="{{ $hp->id }}"
-                                    @selected((int) $chuongDaChonId === $ch->id)
+                                    @selected(! $dangTaoMucNhanh && (int) $chuongDaChonId === $ch->id)
                                 >
                                     {{ $hp->ma_hp }} - {{ $ch->tenHienThi() }}
                                 </option>
                             @endforeach
                         @endforeach
+                        <option value="moi" @selected($dangTaoMucNhanh)>+ Tạo bài học / mục mới (Bài 1, Bài 2, Bài 3...)</option>
                     </select>
+                </div>
+
+                <div class="nhom-truong" data-nhom-muc-moi @if (! $dangTaoMucNhanh) hidden @endif>
+                    <label for="ten_muc_moi">Tên bài học / mục mới <span class="bat-buoc">*</span></label>
+                    <input
+                        id="ten_muc_moi"
+                        name="ten_muc_moi"
+                        type="text"
+                        value="{{ old('ten_muc_moi') }}"
+                        maxlength="150"
+                        class="o-nhap"
+                        placeholder="Ví dụ: Bài 1: Tổng quan, Bài 3: Mảng và Con trỏ..."
+                    >
                 </div>
 
                 <div class="nhom-truong">
@@ -116,9 +136,195 @@
             </div>
 
             <div class="hang-nut-luu">
-                <button type="submit" class="nut-chinh-cam">Lưu tài liệu vào chương</button>
+                <button type="submit" class="nut-chinh-cam">Lưu tài liệu</button>
             </div>
         </form>
+    </section>
+
+    <section class="the-quan-ly" aria-labelledby="tieu-de-ql-muc-tl">
+        <div class="the-quan-ly__dau">
+            <h2 id="tieu-de-ql-muc-tl">
+                {{ $mucSua ? 'Đổi tên / Cập nhật bài học — mục tài liệu' : 'Quản lý bài học / mục tài liệu của học phần' }}
+            </h2>
+            @if ($mucSua)
+                <a href="{{ route('giang-vien.tai-lieu.index', ['hoc_phan_id' => $mucSua->hoc_phan_id]) }}" class="nut-phu-nho">Huỷ chỉnh sửa</a>
+            @endif
+        </div>
+
+        @if ($mucSua)
+            <form method="post" action="{{ route('giang-vien.tai-lieu.muc.update', $mucSua->id) }}" class="form-tai-lieu">
+                @csrf
+                @method('PUT')
+                <div class="luoi-form-2-cot">
+                    <div class="nhom-truong">
+                        <label for="muc-ten-sua">Tên bài học / mục <span class="bat-buoc">*</span></label>
+                        <input
+                            id="muc-ten-sua"
+                            name="ten"
+                            type="text"
+                            value="{{ old('ten', $mucSua->ten) }}"
+                            maxlength="150"
+                            class="o-nhap"
+                            required
+                            placeholder="Ví dụ: Bài 1: Giới thiệu môn học"
+                        >
+                    </div>
+                    <div class="nhom-truong">
+                        <label for="muc-thu-tu-sua">Thứ tự hiển thị <span class="bat-buoc">*</span></label>
+                        <input
+                            id="muc-thu-tu-sua"
+                            name="thu_tu"
+                            type="number"
+                            min="1"
+                            max="255"
+                            value="{{ old('thu_tu', $mucSua->thu_tu) }}"
+                            class="o-nhap"
+                            required
+                        >
+                    </div>
+                </div>
+                <div class="nhom-truong">
+                    <label for="muc-mo-ta-sua">Mô tả mục (không bắt buộc)</label>
+                    <input
+                        id="muc-mo-ta-sua"
+                        name="mo_ta"
+                        type="text"
+                        value="{{ old('mo_ta', $mucSua->mo_ta) }}"
+                        maxlength="500"
+                        class="o-nhap"
+                        placeholder="Ghi chú ngắn cho bài học này"
+                    >
+                </div>
+                <div class="hang-nut-luu">
+                    <button type="submit" class="nut-chinh-xanh">Lưu thay đổi bài / mục</button>
+                </div>
+            </form>
+        @else
+            <form method="post" action="{{ route('giang-vien.tai-lieu.muc.store') }}" class="form-tai-lieu">
+                @csrf
+                <div class="luoi-form-2-cot">
+                    <div class="nhom-truong">
+                        <label for="muc-hoc-phan">Học phần <span class="bat-buoc">*</span></label>
+                        <select id="muc-hoc-phan" name="hoc_phan_id" class="o-nhap" required>
+                            <option value="">-- Chọn học phần --</option>
+                            @foreach ($dsHocPhan as $hp)
+                                <option value="{{ $hp->id }}" @selected($hocPhanDaChonId === $hp->id)>
+                                    {{ $hp->ma_hp }} - {{ $hp->ten }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="nhom-truong">
+                        <label for="muc-ten-moi">Tên bài học / mục tài liệu <span class="bat-buoc">*</span></label>
+                        <input
+                            id="muc-ten-moi"
+                            name="ten"
+                            type="text"
+                            value="{{ old('ten') }}"
+                            maxlength="150"
+                            class="o-nhap"
+                            required
+                            placeholder="Ví dụ: Bài 1: Tổng quan, Bài 2: Cấu trúc điều khiển, Tuần 3..."
+                        >
+                    </div>
+                    <div class="nhom-truong">
+                        <label for="muc-thu-tu-moi">Thứ tự hiển thị</label>
+                        <input
+                            id="muc-thu-tu-moi"
+                            name="thu_tu"
+                            type="number"
+                            min="1"
+                            max="255"
+                            value="{{ old('thu_tu') }}"
+                            class="o-nhap"
+                            placeholder="Để trống tự tăng tiếp (3, 4, 5...)"
+                        >
+                    </div>
+                    <div class="nhom-truong">
+                        <label for="muc-mo-ta-moi">Mô tả mục (không bắt buộc)</label>
+                        <input
+                            id="muc-mo-ta-moi"
+                            name="mo_ta"
+                            type="text"
+                            value="{{ old('mo_ta') }}"
+                            maxlength="500"
+                            class="o-nhap"
+                            placeholder="Ghi chú ngắn cho bài học này"
+                        >
+                    </div>
+                </div>
+                <div class="hang-nut-luu">
+                    <button type="submit" class="nut-chinh-xanh">+ Thêm bài / mục tài liệu</button>
+                </div>
+            </form>
+        @endif
+
+        @php
+            $dsMucBang = $dsHocPhanHienThiMuc->flatMap(fn ($hp) => $hp->chuongs->map(fn ($ch) => ['hp' => $hp, 'ch' => $ch]));
+        @endphp
+
+        @if ($dsMucBang->isNotEmpty())
+            <div class="khung-bang-responsive">
+                <table class="bang-du-lieu bang-co-ke">
+                    <thead>
+                        <tr>
+                            <th>Học phần</th>
+                            <th>Thứ tự</th>
+                            <th>Tên bài học / mục</th>
+                            <th>Tài liệu</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($dsMucBang as $dong)
+                            @php
+                                $hpMuc = $dong['hp'];
+                                $chMuc = $dong['ch'];
+                            @endphp
+                            <tr>
+                                <td>
+                                    <strong>{{ $hpMuc->ma_hp }}</strong>
+                                    <div class="chu-thich-nho">{{ $hpMuc->ten }}</div>
+                                </td>
+                                <td>#{{ $chMuc->thu_tu }}</td>
+                                <td>
+                                    <strong>{{ $chMuc->tenHienThi() }}</strong>
+                                    @if ($chMuc->mo_ta)
+                                        <div class="chu-thich-nho">{{ $chMuc->mo_ta }}</div>
+                                    @endif
+                                </td>
+                                <td>{{ $chMuc->tai_lieus_count ?? 0 }}</td>
+                                <td>
+                                    <div class="cum-nut-bang">
+                                        <a
+                                            href="{{ route('giang-vien.tai-lieu.index', ['hoc_phan_id' => $hpMuc->id, 'chuong_id' => $chMuc->id]) }}"
+                                            class="nut-phu-nho"
+                                        >Chọn đăng TL</a>
+                                        <a
+                                            href="{{ route('hoc-phan.chuong', ['slug' => $hpMuc->slug, 'thuTu' => $chMuc->thu_tu]) }}"
+                                            class="nut-phu-nho"
+                                        >Xem mục</a>
+                                        <a
+                                            href="{{ route('giang-vien.tai-lieu.index', ['hoc_phan_id' => $hpMuc->id, 'sua_muc' => $chMuc->id]) }}#tieu-de-ql-muc-tl"
+                                            class="nut-phu-nho"
+                                        >Đổi tên</a>
+                                        <form
+                                            method="post"
+                                            action="{{ route('giang-vien.tai-lieu.muc.destroy', $chMuc->id) }}"
+                                            data-xac-nhan="Bạn chắc chắn muốn xoá '{{ $chMuc->tenHienThi() }}'?"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="nut-nguy-hiem nut-nho">Xoá</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
     </section>
 
     <section class="the-quan-ly" aria-labelledby="tieu-de-ds-tai-lieu">
@@ -137,7 +343,7 @@
                     <thead>
                         <tr>
                             <th>Tiêu đề &amp; Mô tả</th>
-                            <th>Học phần / Chương</th>
+                            <th>Học phần / Bài học</th>
                             <th>Loại</th>
                             <th>Chi tiết</th>
                             <th>Thao tác</th>
@@ -183,7 +389,7 @@
                                             <a
                                                 href="{{ route('hoc-phan.chuong', ['slug' => $tl->chuong->hocPhan->slug, 'thuTu' => $tl->chuong->thu_tu]) }}"
                                                 class="nut-phu-nho"
-                                            >Xem chương</a>
+                                            >Xem mục</a>
                                         @endif
 
                                         <form

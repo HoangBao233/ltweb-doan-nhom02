@@ -77,14 +77,14 @@
                                 <a
                                     href="{{ route('hoc-phan.chuong', ['slug' => $hocPhan->slug, 'thuTu' => $chuongMuc->thu_tu]) }}"
                                     class="nhom-cay-menu__muc-con {{ $dangXemChuong ? 'dang-chon' : '' }}"
-                                    title="{{ $chuongMuc->ten }}"
+                                    title="{{ $chuongMuc->tenHienThi() }}"
                                     @if ($dangXemChuong) aria-current="page" @endif
                                 >
-                                    {{ $chuongMuc->ten }}
+                                    {{ $chuongMuc->tenHienThi() }}
                                 </a>
                             </li>
                         @empty
-                            <li class="nhom-cay-menu__trong">Chưa có chương tài liệu</li>
+                            <li class="nhom-cay-menu__trong">Chưa có mục tài liệu</li>
                         @endforelse
                     </ul>
                 </li>

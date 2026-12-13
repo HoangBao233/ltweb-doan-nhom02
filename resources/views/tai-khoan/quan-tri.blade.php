@@ -461,11 +461,11 @@
 
                     <div class="luoi-form-2-cot">
                         <div class="nhom-truong">
-                            <label for="ch-thu-tu">Số thứ tự chương <span class="bat-buoc">*</span></label>
-                            <input id="ch-thu-tu" name="thu_tu" type="number" min="1" max="255" class="o-nhap" value="{{ old('thu_tu', $chuongSua?->thu_tu ?? 1) }}" required>
+                            <label for="ch-thu-tu">Số thứ tự (bỏ trống sẽ tự tăng tiếp)</label>
+                            <input id="ch-thu-tu" name="thu_tu" type="number" min="1" max="255" class="o-nhap" value="{{ old('thu_tu', $chuongSua?->thu_tu) }}" placeholder="Tự động tiếp theo (3, 4...)" @if ($chuongSua) required @endif>
                         </div>
                         <div class="nhom-truong">
-                            <label for="ch-ten">Tên chương <span class="bat-buoc">*</span></label>
+                            <label for="ch-ten">Tên bài / mục / chương <span class="bat-buoc">*</span></label>
                             <input id="ch-ten" name="ten" type="text" class="o-nhap" value="{{ old('ten', $chuongSua?->ten) }}" required maxlength="150" placeholder="Nhập tên chương">
                         </div>
                     </div>
@@ -531,6 +531,14 @@
                                 </td>
                                 <td>
                                     <div class="cum-nut-bang">
+                                        @if ($hp->lops->isNotEmpty())
+                                            <a href="{{ route('tai-khoan.quan-tri', ['muc' => 'lop-hoc', 'lop_id' => $hp->lops->first()->id]) }}#khung-them-sv" class="nut-chinh-xanh nut-nho">Thêm SV</a>
+                                        @else
+                                            <form method="post" action="{{ route('quan-tri.hoc-phan.mo-lop', $hp->id) }}">
+                                                @csrf
+                                                <button type="submit" class="nut-chinh-xanh nut-nho">Thêm SV</button>
+                                            </form>
+                                        @endif
                                         <a href="{{ route('tai-khoan.quan-tri', ['muc' => 'hoc-phan', 'sua_hp' => $hp->id]) }}" class="nut-phu-nho">Sửa</a>
                                         <form
                                             method="post"
@@ -624,7 +632,24 @@
         </section>
 
         <section class="the-quan-ly" aria-labelledby="tieu-de-ds-lop">
-            <h2 id="tieu-de-ds-lop">Danh sách lớp học phần</h2>
+            <div class="the-quan-ly__dau">
+                <div>
+                    <h2 id="tieu-de-ds-lop">Danh sách lớp học phần</h2>
+                    @if (($dsHocPhanChuaCoLop ?? collect())->isNotEmpty())
+                        <p class="chu-thich-nho">
+                            Các học phần chưa mở lớp vẫn hiển thị bên dưới; bấm <strong>Thêm SV</strong> hệ thống sẽ tự mở lớp học phần và cho phép thêm sinh viên ngay.
+                        </p>
+                    @endif
+                </div>
+                @if (($dsHocPhanChuaCoLop ?? collect())->isNotEmpty())
+                    <form method="post" action="{{ route('quan-tri.lop.khoi-tao-tat-ca') }}">
+                        @csrf
+                        <button type="submit" class="nut-chinh-xanh nut-nho">
+                            Mở lớp cho {{ $dsHocPhanChuaCoLop->count() }} học phần còn lại
+                        </button>
+                    </form>
+                @endif
+            </div>
             <div class="khung-bang-responsive">
                 <table class="bang-du-lieu bang-co-ke">
                     <thead>
@@ -662,6 +687,28 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="nut-nguy-hiem nut-nho">Xoá</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+
+                        @foreach (($dsHocPhanChuaCoLop ?? collect()) as $hpChuaLop)
+                            <tr>
+                                <td><span class="nhan-phan-loai">Chưa mở lớp</span></td>
+                                <td>
+                                    <div><strong>{{ $hpChuaLop->ten }}</strong></div>
+                                    <div class="chu-thich-nho">{{ $hpChuaLop->ma_hp }} · Sẽ tự mở lớp khi bấm Thêm SV</div>
+                                </td>
+                                <td>{{ $hpChuaLop->giangVien?->ho_ten ?? '-' }}</td>
+                                <td>HK1 (2026-2027)</td>
+                                <td class="cot-giua">0</td>
+                                <td class="cot-giua">0</td>
+                                <td>
+                                    <div class="cum-nut-bang">
+                                        <form method="post" action="{{ route('quan-tri.hoc-phan.mo-lop', $hpChuaLop->id) }}">
+                                            @csrf
+                                            <button type="submit" class="nut-chinh-xanh nut-nho">Thêm SV</button>
                                         </form>
                                     </div>
                                 </td>

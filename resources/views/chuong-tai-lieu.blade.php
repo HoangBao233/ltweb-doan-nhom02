@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $chuong->ten . ' - ' . $hocPhan->ten)
+@section('title', $chuong->tenHienThi() . ' - ' . $hocPhan->ten)
 
 @section('content')
 @php
@@ -16,7 +16,7 @@
             'chuongHienTaiId' => $chuong->id,
         ])
 
-        {{-- Nội dung trang mẫu cho từng chương tài liệu --}}
+        {{-- Nội dung trang tài liệu cho từng bài học / mục tài liệu --}}
         <div class="noi-dung-mon-phai">
             <div class="khung-noi-dung-mon">
                 <div class="thanh-tren-mon">
@@ -27,13 +27,13 @@
                         <span>/</span>
                         <a href="{{ route('hoc-phan.chi-tiet', ['slug' => $hocPhan->slug, 'muc' => 'tai-lieu']) }}">Tài liệu</a>
                         <span>/</span>
-                        <span class="duong-dan-nhanh__hien-tai" aria-current="page">{{ $chuong->ten }}</span>
+                        <span class="duong-dan-nhanh__hien-tai" aria-current="page">{{ $chuong->tenHienThi() }}</span>
                     </nav>
                 </div>
 
                 <div class="dau-hoc-phan" data-xuat-hien="len">
                     <div>
-                        <h1>{{ $chuong->ten }}</h1>
+                        <h1>{{ $chuong->tenHienThi() }}</h1>
                         @if ($hocPhan->giangVien)
                             <p class="giang-vien-hp">Giảng viên phụ trách: <strong>{{ $hocPhan->giangVien->ho_ten }}</strong></p>
                         @endif
@@ -41,41 +41,26 @@
                 </div>
 
                 <div class="khung-tai-lieu-chuong">
-                    <section class="muc-tai-lieu-mau" aria-labelledby="tieu-de-noi-dung-chuong">
-                        <div class="muc-tai-lieu-mau__dau" data-xuat-hien="len">
-                            <h2 id="tieu-de-noi-dung-chuong">Nội dung trọng tâm của chương</h2>
-                        </div>
-
-                        @if ($chuong->mo_ta)
+                    @if ($chuong->mo_ta)
+                        <section class="muc-tai-lieu-mau">
                             <p class="muc-tai-lieu-mau__tom-tat" data-xuat-hien="len">{{ $chuong->mo_ta }}</p>
-                        @endif
-
-                        <div class="luoi-muc-bai-hoc">
-                            <article class="the-muc-bai-hoc" data-xuat-hien="the">
-                                <h3>1. Mục tiêu học tập</h3>
-                                <p>Khung mô tả mục tiêu kiến thức và kỹ năng sinh viên cần đạt sau khi hoàn thành Chương {{ $chuong->thu_tu }} của học phần {{ $hocPhan->ten }}.</p>
-                            </article>
-
-                            <article class="the-muc-bai-hoc" data-xuat-hien="the">
-                                <h3>2. Tóm tắt lý thuyết</h3>
-                                <p>Khu vực trình bày nội dung bài giảng, khái niệm cốt lõi, sơ đồ minh họa và ví dụ mẫu của chương.</p>
-                            </article>
-
-                            <article class="the-muc-bai-hoc" data-xuat-hien="the">
-                                <h3>3. Ghi chú &amp; Ôn tập nhanh</h3>
-                                <p>Tổng hợp các điểm cần lưu ý trước khi làm bài kiểm tra trắc nghiệm liên quan tới Chương {{ $chuong->thu_tu }}.</p>
-                            </article>
-                        </div>
-                    </section>
+                        </section>
+                    @endif
 
                     <section class="muc-tai-lieu-mau" aria-labelledby="tieu-de-tep-dinh-kem">
                         <div class="muc-tai-lieu-mau__dau" data-xuat-hien="len">
                             <h2 id="tieu-de-tep-dinh-kem">Tài liệu học tập &amp; Bài tập đính kèm</h2>
                             @if ($coQuyenQuanLy)
-                                <a
-                                    href="{{ route('giang-vien.tai-lieu.index', ['hoc_phan_id' => $hocPhan->id, 'chuong_id' => $chuong->id]) }}"
-                                    class="nut-chinh-cam nut-nho"
-                                >+ Thêm tài liệu</a>
+                                <div class="cum-nut-bang">
+                                    <a
+                                        href="{{ route('giang-vien.tai-lieu.index', ['hoc_phan_id' => $hocPhan->id]) }}"
+                                        class="nut-phu-nho"
+                                    >Quản lý danh sách bài</a>
+                                    <a
+                                        href="{{ route('giang-vien.tai-lieu.index', ['hoc_phan_id' => $hocPhan->id, 'chuong_id' => $chuong->id]) }}"
+                                        class="nut-chinh-cam nut-nho"
+                                    >+ Thêm tài liệu</a>
+                                </div>
                             @endif
                         </div>
 
@@ -85,7 +70,7 @@
 
                         @if ($chuong->taiLieus->isEmpty())
                             <div class="hop-trong">
-                                Chưa có tài liệu nào được đăng cho Chương {{ $chuong->thu_tu }}.
+                                Chưa có tài liệu nào được đăng cho "{{ $chuong->tenHienThi() }}".
                                 @if ($coQuyenQuanLy)
                                     Giảng viên có thể bấm <strong>+ Thêm tài liệu</strong> để tải tệp hoặc gắn liên kết học tập.
                                 @endif

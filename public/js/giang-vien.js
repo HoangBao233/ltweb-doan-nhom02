@@ -24,13 +24,28 @@ document.addEventListener('DOMContentLoaded', () => {
             hpId: opt.getAttribute('data-hoc-phan-id') || '',
         }));
 
+        const nhomMucMoi = container.querySelector('[data-nhom-muc-moi]');
+        const inputMucMoi = nhomMucMoi ? nhomMucMoi.querySelector('input[name="ten_muc_moi"]') : null;
+
+        const capNhatNhomMucMoi = () => {
+            if (!nhomMucMoi) {
+                return;
+            }
+            const dangTaoMoi = selectChuong.value === 'moi';
+            nhomMucMoi.hidden = !dangTaoMoi;
+            if (inputMucMoi) {
+                inputMucMoi.required = dangTaoMoi;
+            }
+            selectHp.required = dangTaoMoi;
+        };
+
         const capNhatChuong = () => {
             const hpDangChon = selectHp.value;
             const giaTriCu = selectChuong.value;
 
             selectChuong.innerHTML = '';
             tatCaOption.forEach((item) => {
-                if (item.value === '' || hpDangChon === '' || item.hpId === hpDangChon) {
+                if (item.value === '' || item.value === 'moi' || hpDangChon === '' || item.hpId === hpDangChon) {
                     const opt = document.createElement('option');
                     opt.value = item.value;
                     opt.textContent = item.text;
@@ -43,9 +58,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     selectChuong.appendChild(opt);
                 }
             });
+
+            capNhatNhomMucMoi();
         };
 
         selectHp.addEventListener('change', capNhatChuong);
+        selectChuong.addEventListener('change', capNhatNhomMucMoi);
         capNhatChuong();
     });
 
