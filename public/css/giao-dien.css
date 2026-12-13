@@ -2838,6 +2838,11 @@ html.js .trang-tinh--gioi-thieu .the-thanh-vien.da-xuat-hien .the-thanh-vien__av
     border-color: #1e40af;
 }
 
+.o-nhap-mat-khau-phong input::-ms-reveal,
+.o-nhap-mat-khau-phong input::-ms-clear {
+    display: none;
+}
+
 .nut-hien-mat-khau {
     position: absolute;
     right: 6px;
