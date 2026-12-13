@@ -224,6 +224,9 @@ class QuanTriController extends Controller
             ? mb_strtolower(trim((string) $duLieu['email']))
             : null;
 
+        $tenTaiKhoanCu = $nguoiDung->ten_tai_khoan;
+        $emailCu = $nguoiDung->email;
+
         $nguoiDung->ten_tai_khoan = mb_strtolower(trim($duLieu['ten_tai_khoan']));
         $nguoiDung->ma_so = filled($duLieu['ma_so'] ?? null) ? trim((string) $duLieu['ma_so']) : null;
         $nguoiDung->ho = $ho;
@@ -237,11 +240,26 @@ class QuanTriController extends Controller
             $nguoiDung->hoat_dong = $request->boolean('hoat_dong');
         }
 
-        if (filled($duLieu['mat_khau'] ?? null)) {
+        $daCapLaiMatKhau = filled($duLieu['mat_khau'] ?? null);
+        if ($daCapLaiMatKhau) {
             $nguoiDung->mat_khau = Hash::make((string) $duLieu['mat_khau']);
+            $nguoiDung->setRememberToken(Str::random(60));
         }
 
         $nguoiDung->save();
+
+        if ($daCapLaiMatKhau) {
+            $cacKhoa = array_values(array_unique(array_filter([
+                $tenTaiKhoanCu,
+                $emailCu,
+                $nguoiDung->ten_tai_khoan,
+                $nguoiDung->email,
+            ])));
+            if ($cacKhoa !== []) {
+                DB::table('dang_nhap_sai')->whereIn('email', $cacKhoa)->delete();
+                DB::table('password_reset_tokens')->whereIn('email', $cacKhoa)->delete();
+            }
+        }
 
         return redirect()
             ->route('tai-khoan.quan-tri', ['muc' => 'tai-khoan'])

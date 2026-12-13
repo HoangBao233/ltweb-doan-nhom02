@@ -300,4 +300,99 @@ class BaiKiemTraTest extends TestCase
             ->get('/hoc-phan/an-toan-thong-tin')
             ->assertStatus(403);
     }
+
+    public function test_chi_duoc_vao_bai_thi_trong_khung_thoi_gian_thi_va_chan_truoc_sau(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $baiKT = BaiKiemTra::firstOrFail();
+        $tan = User::where('email', 'tan@ued.vn')->firstOrFail();
+        $soBaiLamBanDau = BaiLam::where('bai_kiem_tra_id', $baiKT->id)
+            ->where('sinh_vien_id', $tan->id)
+            ->count();
+
+        // 1. TRƯỚC THỜI GIAN THI: không hiện nút Vào phòng thi cho bài này, chặn cả GET phòng thi lẫn POST bắt đầu
+        $baiKT->update([
+            'mo_luc' => now()->addHours(2),
+            'dong_luc' => now()->addHours(3),
+        ]);
+
+        $this->actingAs($tan)
+            ->get('/hoc-phan/an-toan-thong-tin?muc=bai-kiem-tra')
+            ->assertStatus(200)
+            ->assertSee('Chưa đến giờ thi')
+            ->assertDontSee('/bai-kiem-tra/' . $baiKT->id . '"', false);
+
+        $this->actingAs($tan)
+            ->get('/bai-kiem-tra/' . $baiKT->id)
+            ->assertRedirect('/hoc-phan/an-toan-thong-tin?muc=bai-kiem-tra')
+            ->assertSessionHasErrors('chung');
+
+        $this->actingAs($tan)
+            ->post('/bai-kiem-tra/' . $baiKT->id . '/bat-dau', [
+                'mat_khau_phong' => 'ATTT2026',
+            ])
+            ->assertRedirect('/hoc-phan/an-toan-thong-tin?muc=bai-kiem-tra')
+            ->assertSessionHasErrors('chung');
+
+        $this->assertSame(
+            $soBaiLamBanDau,
+            BaiLam::where('bai_kiem_tra_id', $baiKT->id)->where('sinh_vien_id', $tan->id)->count()
+        );
+
+        // 2. TRONG THỜI GIAN THI: vào được phòng thi và bắt đầu làm bài bình thường
+        $baiKT->update([
+            'mo_luc' => now()->subMinutes(10),
+            'dong_luc' => now()->addMinutes(40),
+        ]);
+
+        $this->actingAs($tan)
+            ->get('/bai-kiem-tra/' . $baiKT->id)
+            ->assertStatus(200)
+            ->assertSee('Bắt đầu làm bài');
+
+        $phanHoiBatDau = $this->actingAs($tan)
+            ->post('/bai-kiem-tra/' . $baiKT->id . '/bat-dau', [
+                'mat_khau_phong' => 'ATTT2026',
+            ]);
+
+        $baiLam = BaiLam::where('bai_kiem_tra_id', $baiKT->id)
+            ->where('sinh_vien_id', $tan->id)
+            ->orderByDesc('id')
+            ->firstOrFail();
+
+        $phanHoiBatDau->assertRedirect('/bai-lam/' . $baiLam->id);
+        $this->actingAs($tan)
+            ->get('/bai-lam/' . $baiLam->id)
+            ->assertStatus(200)
+            ->assertSee('Bảng câu hỏi');
+
+        // 3. SAU THỜI GIAN THI: kể cả khi bài làm cũ vẫn còn trạng thái dang_lam, lập tức tự chốt hết giờ và chặn vào phòng thi
+        $baiKT->update([
+            'mo_luc' => now()->subHours(3),
+            'dong_luc' => now()->subMinute(),
+        ]);
+
+        $this->actingAs($tan)
+            ->get('/bai-lam/' . $baiLam->id)
+            ->assertRedirect('/bai-lam/' . $baiLam->id . '/ket-qua');
+
+        $this->assertSame('het_gio', $baiLam->fresh()->trang_thai);
+
+        $this->actingAs($tan)
+            ->get('/bai-kiem-tra/' . $baiKT->id)
+            ->assertRedirect('/hoc-phan/an-toan-thong-tin?muc=bai-kiem-tra')
+            ->assertSessionHasErrors('chung');
+
+        $this->actingAs($tan)
+            ->post('/bai-kiem-tra/' . $baiKT->id . '/bat-dau', [
+                'mat_khau_phong' => 'ATTT2026',
+            ])
+            ->assertRedirect('/hoc-phan/an-toan-thong-tin?muc=bai-kiem-tra')
+            ->assertSessionHasErrors('chung');
+
+        // Sinh viên vẫn xem được kết quả bài đã làm sau khi kỳ thi kết thúc
+        $this->actingAs($tan)
+            ->get('/bai-lam/' . $baiLam->id . '/ket-qua')
+            ->assertStatus(200);
+    }
 }

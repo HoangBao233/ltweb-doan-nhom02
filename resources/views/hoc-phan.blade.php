@@ -51,6 +51,18 @@
                     </div>
                 </div>
 
+                @if (session('thong_bao'))
+                    <div role="status" class="thong-bao-thanh-cong">{{ session('thong_bao') }}</div>
+                @endif
+
+                @if ($errors->any())
+                    <div role="alert" class="thong-bao-loi">
+                        @foreach ($errors->all() as $err)
+                            <div>{{ $err }}</div>
+                        @endforeach
+                    </div>
+                @endif
+
                 <div class="noi-dung-tab">
                     @if ($muc === 'tat-ca' || $muc === 'tai-lieu')
                         <section id="muc-tai-lieu" class="phan-noi-dung-mon">
@@ -97,7 +109,15 @@
                                 <div class="hop-trong">Hiện chưa có bài kiểm tra nào được mở cho học phần này.</div>
                             @else
                                 <div class="danh-sach-bai-kt">
+                                    @php
+                                        $mapBaiLamDaChot = ($dsDiemCaNhan ?? collect())
+                                            ->where('trang_thai', '!=', 'dang_lam')
+                                            ->groupBy('bai_kiem_tra_id');
+                                    @endphp
                                     @foreach ($dsBaiKT as $bkt)
+                                        @php
+                                            $baiLamGanNhat = $mapBaiLamDaChot->get($bkt->id)?->first();
+                                        @endphp
                                         <div id="bkt-{{ $bkt->id }}" class="the-bai-kt">
                                             <div class="the-bai-kt__noi-dung">
                                                 <h3>{{ $bkt->tieu_de }}</h3>
@@ -107,12 +127,26 @@
                                                     @endif
                                                     <span>Thời lượng: <strong>{{ $bkt->thoi_gian_phut }} phút</strong></span>
                                                     <span>Số lần tối đa: <strong>{{ $bkt->so_lan_toi_da }}</strong></span>
+                                                    <span>Mở: <strong>{{ $bkt->mo_luc->format('d/m/Y H:i') }}</strong></span>
+                                                    <span>Đóng: <strong>{{ $bkt->dong_luc->format('d/m/Y H:i') }}</strong></span>
                                                 </div>
                                             </div>
                                             <div class="the-bai-kt__hanh-dong">
-                                                <a href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}" class="nut-chinh-cam">
-                                                    Vào phòng thi
-                                                </a>
+                                                @if ($bkt->dangMo())
+                                                    <a href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}" class="nut-chinh-cam">
+                                                        Vào phòng thi
+                                                    </a>
+                                                @elseif ($bkt->chuaMo())
+                                                    <span class="nhan-phan-loai" aria-disabled="true">Chưa đến giờ thi</span>
+                                                @else
+                                                    @if ($baiLamGanNhat)
+                                                        <a href="{{ route('bai-kiem-tra.ket-qua', $baiLamGanNhat->id) }}" class="nut-phu-nho">
+                                                            Xem kết quả
+                                                        </a>
+                                                    @else
+                                                        <span class="nhan-phan-loai" aria-disabled="true">Đã hết giờ thi</span>
+                                                    @endif
+                                                @endif
                                             </div>
                                         </div>
                                     @endforeach

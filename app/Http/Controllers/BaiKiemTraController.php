@@ -23,8 +23,9 @@ class BaiKiemTraController extends Controller
 
     /**
      * Hiển thị thông tin phòng thi, nhập mật khẩu để bắt đầu và danh sách các lần làm bài.
+     * Chỉ cho phép truy cập phòng thi khi đang nằm trong khung giờ mở (mo_luc <= now <= dong_luc).
      */
-    public function hienThi(Request $request, BaiKiemTra $baiKiemTra): View
+    public function hienThi(Request $request, BaiKiemTra $baiKiemTra): View|RedirectResponse
     {
         $baiKiemTra->load([
             'lop.hocPhan.chuongs',
@@ -42,7 +43,17 @@ class BaiKiemTraController extends Controller
             ->get();
 
         foreach ($dsBaiLam as $baiLam) {
-            $this->tuDongChotNeuHetGio($baiLam);
+            $baiLam->setRelation('baiKiemTra', $baiKiemTra);
+            $this->chotNgayNeuHetThoiGian($baiLam);
+        }
+
+        if (! $baiKiemTra->dangMo()) {
+            return redirect()
+                ->route('hoc-phan.chi-tiet', [
+                    'slug' => $baiKiemTra->lop->hocPhan->slug,
+                    'muc' => 'bai-kiem-tra',
+                ])
+                ->withErrors(['chung' => $baiKiemTra->thongDiepNgoaiGio()]);
         }
 
         $baiDangLam = $dsBaiLam->firstWhere('trang_thai', 'dang_lam');
@@ -57,18 +68,27 @@ class BaiKiemTraController extends Controller
             'baiDangLam' => $baiDangLam,
             'conLuotLam' => $conLuotLam,
             'tongCauHoi' => $baiKiemTra->tongSoCauTheoMaTran(),
-            'dangMo' => $baiKiemTra->dangMo(),
+            'dangMo' => true,
         ]);
     }
 
     /**
-     * Xác thực mật khẩu phòng thi và sinh đề thi riêng theo ma trận cho lần làm mới.
+     * Xác thực khung giờ thi, mật khẩu phòng thi và sinh đề thi riêng theo ma trận cho lần làm mới.
      */
     public function batDau(Request $request, BaiKiemTra $baiKiemTra): RedirectResponse
     {
         $baiKiemTra->load(['lop.hocPhan', 'maTrans']);
         $user = $request->user();
         $this->kiemTraQuyenVaoPhong($user, $baiKiemTra);
+
+        if (! $baiKiemTra->dangMo()) {
+            return redirect()
+                ->route('hoc-phan.chi-tiet', [
+                    'slug' => $baiKiemTra->lop->hocPhan->slug,
+                    'muc' => 'bai-kiem-tra',
+                ])
+                ->withErrors(['chung' => $baiKiemTra->thongDiepNgoaiGio()]);
+        }
 
         if ($baiKiemTra->yeuCauMatKhau()) {
             $duLieu = $request->validate([
@@ -83,13 +103,12 @@ class BaiKiemTraController extends Controller
             }
         }
 
-        if (! $baiKiemTra->dangMo()) {
-            return back()->withErrors([
-                'chung' => 'Bài kiểm tra hiện không nằm trong thời gian mở phòng thi.',
-            ]);
-        }
-
         $ketQua = DB::transaction(function () use ($baiKiemTra, $user): array {
+            $baiKiemTra->refresh();
+            if (! $baiKiemTra->dangMo()) {
+                return ['loi_ngoai_gio' => $baiKiemTra->thongDiepNgoaiGio()];
+            }
+
             $cacBaiLam = BaiLam::where('bai_kiem_tra_id', $baiKiemTra->id)
                 ->where('sinh_vien_id', $user->id)
                 ->lockForUpdate()
@@ -97,7 +116,8 @@ class BaiKiemTraController extends Controller
                 ->get();
 
             foreach ($cacBaiLam as $bl) {
-                $this->tuDongChotNeuHetGio($bl);
+                $bl->setRelation('baiKiemTra', $baiKiemTra);
+                $this->chotNgayNeuHetThoiGian($bl);
             }
 
             $baiDangLam = $cacBaiLam->firstWhere('trang_thai', 'dang_lam');
@@ -150,6 +170,15 @@ class BaiKiemTraController extends Controller
             return ['redirect_bai_lam' => $baiLamMoi];
         });
 
+        if (isset($ketQua['loi_ngoai_gio'])) {
+            return redirect()
+                ->route('hoc-phan.chi-tiet', [
+                    'slug' => $baiKiemTra->lop->hocPhan->slug,
+                    'muc' => 'bai-kiem-tra',
+                ])
+                ->withErrors(['chung' => $ketQua['loi_ngoai_gio']]);
+        }
+
         if (isset($ketQua['loi'])) {
             return back()->withErrors(['chung' => $ketQua['loi']]);
         }
@@ -159,17 +188,27 @@ class BaiKiemTraController extends Controller
 
     /**
      * Hiển thị giao diện làm bài thi trắc nghiệm theo đúng đề đã sinh cố định của bài làm.
+     * Chặn tuyệt đối việc xem câu hỏi trước giờ mở hoặc sau giờ đóng / hết hạn nộp.
      */
     public function lamBai(Request $request, BaiLam $baiLam): View|RedirectResponse
     {
         $this->kiemTraChuSoHuuBaiLam($request->user(), $baiLam);
         $baiLam->load(['baiKiemTra.lop.hocPhan', 'chiTiets.cauHoi.luaChons']);
 
-        if ($this->tuDongChotNeuHetGio($baiLam) || $baiLam->trang_thai !== 'dang_lam') {
+        if ($baiLam->baiKiemTra->chuaMo()) {
+            return redirect()
+                ->route('hoc-phan.chi-tiet', [
+                    'slug' => $baiLam->baiKiemTra->lop->hocPhan->slug,
+                    'muc' => 'bai-kiem-tra',
+                ])
+                ->withErrors(['chung' => $baiLam->baiKiemTra->thongDiepNgoaiGio()]);
+        }
+
+        if ($this->chotNgayNeuHetThoiGian($baiLam) || $baiLam->trang_thai !== 'dang_lam') {
             return redirect()->route('bai-kiem-tra.ket-qua', $baiLam->id);
         }
 
-        $conLaiGiay = max(0, (int) now()->diffInSeconds($baiLam->han_nop, false));
+        $conLaiGiay = max(0, (int) now()->diffInSeconds($this->hanNopThucTe($baiLam), false));
         $chiTietsHienThi = $this->chuanBiChiTietsHienThi($baiLam);
 
         return view('bai-kiem-tra.lam-bai', [
@@ -187,6 +226,19 @@ class BaiKiemTraController extends Controller
     public function luuDapAn(Request $request, BaiLam $baiLam): JsonResponse
     {
         $this->kiemTraChuSoHuuBaiLam($request->user(), $baiLam);
+        $baiLam->loadMissing('baiKiemTra.lop.hocPhan');
+
+        if ($baiLam->baiKiemTra->chuaMo()) {
+            return response()->json([
+                'ok' => false,
+                'da_het_gio' => false,
+                'thong_bao' => $baiLam->baiKiemTra->thongDiepNgoaiGio(),
+                'chuyen_huong' => route('hoc-phan.chi-tiet', [
+                    'slug' => $baiLam->baiKiemTra->lop->hocPhan->slug,
+                    'muc' => 'bai-kiem-tra',
+                ]),
+            ], 403);
+        }
 
         if ($baiLam->trang_thai !== 'dang_lam' || $this->daQuaHanAnHan($baiLam)) {
             $this->tuDongChotNeuHetGio($baiLam);
@@ -240,12 +292,13 @@ class BaiKiemTraController extends Controller
         if ($roiTrangThem > 0) {
             $baiLam->increment('so_lan_roi_trang', $roiTrangThem);
             $baiLam->refresh();
+            $baiLam->loadMissing('baiKiemTra');
         }
 
         return response()->json([
             'ok' => true,
             'da_luu_luc' => now()->format('H:i:s'),
-            'con_lai_giay' => max(0, (int) now()->diffInSeconds($baiLam->han_nop, false)),
+            'con_lai_giay' => max(0, (int) now()->diffInSeconds($this->hanNopThucTe($baiLam), false)),
             'so_lan_roi_trang' => (int) $baiLam->so_lan_roi_trang,
         ]);
     }
@@ -256,6 +309,16 @@ class BaiKiemTraController extends Controller
     public function nopBai(Request $request, BaiLam $baiLam): RedirectResponse
     {
         $this->kiemTraChuSoHuuBaiLam($request->user(), $baiLam);
+        $baiLam->loadMissing('baiKiemTra.lop.hocPhan');
+
+        if ($baiLam->baiKiemTra->chuaMo()) {
+            return redirect()
+                ->route('hoc-phan.chi-tiet', [
+                    'slug' => $baiLam->baiKiemTra->lop->hocPhan->slug,
+                    'muc' => 'bai-kiem-tra',
+                ])
+                ->withErrors(['chung' => $baiLam->baiKiemTra->thongDiepNgoaiGio()]);
+        }
 
         $traLoiForm = $request->input('tra_loi', []);
         if (! is_array($traLoiForm)) {
@@ -263,7 +326,7 @@ class BaiKiemTraController extends Controller
         }
 
         DB::transaction(function () use ($baiLam, $traLoiForm): void {
-            $banGhi = BaiLam::with(['chiTiets.cauHoi.luaChons'])
+            $banGhi = BaiLam::with(['baiKiemTra', 'chiTiets.cauHoi.luaChons'])
                 ->whereKey($baiLam->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -309,7 +372,16 @@ class BaiKiemTraController extends Controller
         abort_unless($laChuSoHuu || $laGiangVienHoacAdmin, 403, 'Bạn không có quyền xem kết quả bài làm này.');
 
         if ($baiLam->trang_thai === 'dang_lam') {
-            if (! $this->tuDongChotNeuHetGio($baiLam)) {
+            if ($baiLam->baiKiemTra->chuaMo()) {
+                return redirect()
+                    ->route('hoc-phan.chi-tiet', [
+                        'slug' => $baiLam->baiKiemTra->lop->hocPhan->slug,
+                        'muc' => 'bai-kiem-tra',
+                    ])
+                    ->withErrors(['chung' => $baiLam->baiKiemTra->thongDiepNgoaiGio()]);
+            }
+
+            if (! $this->chotNgayNeuHetThoiGian($baiLam)) {
                 return redirect()->route('bai-kiem-tra.lam-bai', $baiLam->id);
             }
             $baiLam->refresh();
@@ -440,11 +512,68 @@ class BaiKiemTraController extends Controller
     }
 
     /**
-     * Kiểm tra bài làm đã vượt quá hạn nộp cộng thời gian ân hạn hay chưa.
+     * Hạn nộp hiệu lực của bài làm: luôn lấy mốc sớm hơn giữa han_nop cá nhân và thời điểm đóng phòng thi dong_luc.
+     */
+    private function hanNopThucTe(BaiLam $baiLam): \Carbon\CarbonInterface
+    {
+        $baiLam->loadMissing('baiKiemTra');
+        $dongLuc = $baiLam->baiKiemTra?->dong_luc;
+
+        if ($dongLuc !== null && $baiLam->han_nop->greaterThan($dongLuc)) {
+            return $dongLuc;
+        }
+
+        return $baiLam->han_nop;
+    }
+
+    /**
+     * Kiểm tra bài làm đã vượt quá giờ đóng phòng thi hoặc quá hạn nộp cộng thời gian ân hạn hay chưa.
      */
     private function daQuaHanAnHan(BaiLam $baiLam): bool
     {
+        $baiLam->loadMissing('baiKiemTra');
+        if ($baiLam->baiKiemTra && $baiLam->baiKiemTra->daDong()) {
+            return true;
+        }
+
         return now()->greaterThan($baiLam->han_nop->copy()->addSeconds(self::AN_HAN_NOP_GIAY));
+    }
+
+    /**
+     * Chốt ngay bài làm khi đã chạm/vượt hạn nộp thực tế hoặc phòng thi đã đóng (không cho mở trang câu hỏi sau giờ thi).
+     */
+    private function chotNgayNeuHetThoiGian(BaiLam $baiLam): bool
+    {
+        if ($baiLam->trang_thai !== 'dang_lam') {
+            return false;
+        }
+
+        $baiLam->loadMissing('baiKiemTra');
+        $daHetGio = ($baiLam->baiKiemTra && $baiLam->baiKiemTra->daDong())
+            || now()->greaterThanOrEqualTo($this->hanNopThucTe($baiLam));
+
+        if (! $daHetGio) {
+            return false;
+        }
+
+        DB::transaction(function () use ($baiLam): void {
+            $banGhi = BaiLam::with(['baiKiemTra', 'chiTiets.cauHoi.luaChons'])
+                ->whereKey($baiLam->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($banGhi && $banGhi->trang_thai === 'dang_lam') {
+                $hetGio = ($banGhi->baiKiemTra && $banGhi->baiKiemTra->daDong())
+                    || now()->greaterThanOrEqualTo($this->hanNopThucTe($banGhi));
+                if ($hetGio) {
+                    $this->chamVaChotBaiLam($banGhi, 'het_gio');
+                }
+            }
+        });
+
+        $baiLam->refresh();
+
+        return $baiLam->trang_thai !== 'dang_lam';
     }
 
     /**
@@ -457,7 +586,7 @@ class BaiKiemTraController extends Controller
         }
 
         DB::transaction(function () use ($baiLam): void {
-            $banGhi = BaiLam::with(['chiTiets.cauHoi.luaChons'])
+            $banGhi = BaiLam::with(['baiKiemTra', 'chiTiets.cauHoi.luaChons'])
                 ->whereKey($baiLam->id)
                 ->lockForUpdate()
                 ->first();

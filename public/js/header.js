@@ -4,6 +4,20 @@ if (!('CSSViewTransitionRule' in window && 'onpagereveal' in window)) {
     document.documentElement.classList.add('khong-view-transition');
 }
 
+// Tự động xóa tham số ?i=1..3 (bước kiểm tra cookie __test chống bot của hosting InfinityFree) khỏi thanh địa chỉ
+try {
+    if (window.history && typeof window.history.replaceState === 'function' && window.location.search) {
+        const urlHienTai = new URL(window.location.href);
+        if (/^[1-3]$/.test(urlHienTai.searchParams.get('i') || '')) {
+            urlHienTai.searchParams.delete('i');
+            const duongDanSach = urlHienTai.pathname + (urlHienTai.search || '') + (urlHienTai.hash || '');
+            window.history.replaceState(window.history.state, '', duongDanSach);
+        }
+    }
+} catch {
+    // Bỏ qua nếu môi trường không hỗ trợ URL API
+}
+
 function khoiTaoGiaoDienMuot() {
     const truyVanGiamChuyenDong = window.matchMedia('(prefers-reduced-motion: reduce)');
     const header = document.querySelector('.header-eduquiz');

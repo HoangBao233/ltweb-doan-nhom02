@@ -115,13 +115,23 @@
                     <ul class="nhom-cay-menu__con">
                         @forelse ($dsBaiKT as $bkt)
                             <li>
-                                <a
-                                    href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}"
-                                    class="nhom-cay-menu__muc-con {{ request()->routeIs('bai-kiem-tra.*') ? 'dang-chon' : '' }}"
-                                    title="{{ $bkt->tieu_de }}"
-                                >
-                                    {{ $bkt->tieu_de }}
-                                </a>
+                                @if ($bkt->dangMo())
+                                    <a
+                                        href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}"
+                                        class="nhom-cay-menu__muc-con {{ request()->routeIs('bai-kiem-tra.*') ? 'dang-chon' : '' }}"
+                                        title="{{ $bkt->tieu_de }}"
+                                    >
+                                        {{ $bkt->tieu_de }}
+                                    </a>
+                                @else
+                                    <a
+                                        href="{{ route('hoc-phan.chi-tiet', ['slug' => $hocPhan->slug, 'muc' => 'bai-kiem-tra']) }}#bkt-{{ $bkt->id }}"
+                                        class="nhom-cay-menu__muc-con"
+                                        title="{{ $bkt->tieu_de }} ({{ $bkt->chuaMo() ? 'Chưa đến giờ thi' : 'Đã hết giờ thi' }})"
+                                    >
+                                        {{ $bkt->tieu_de }} ({{ $bkt->chuaMo() ? 'Chưa mở' : 'Đã đóng' }})
+                                    </a>
+                                @endif
                             </li>
                         @empty
                             <li class="nhom-cay-menu__trong">Chưa có bài kiểm tra</li>

@@ -65,14 +65,48 @@ class BaiKiemTra extends Model
     }
 
     /**
+     * Kiểm tra bài kiểm tra còn chưa đến thời điểm mở phòng thi.
+     */
+    public function chuaMo(): bool
+    {
+        return $this->mo_luc !== null && now()->lessThan($this->mo_luc);
+    }
+
+    /**
+     * Kiểm tra bài kiểm tra đã quá thời điểm đóng phòng thi.
+     */
+    public function daDong(): bool
+    {
+        return $this->dong_luc !== null && now()->greaterThan($this->dong_luc);
+    }
+
+    /**
      * Kiểm tra bài kiểm tra đang nằm trong khung giờ mở làm bài.
      */
     public function dangMo(): bool
     {
+        if ($this->mo_luc === null || $this->dong_luc === null) {
+            return false;
+        }
+
         $bayGio = now();
 
         return $bayGio->greaterThanOrEqualTo($this->mo_luc)
             && $bayGio->lessThanOrEqualTo($this->dong_luc);
+    }
+
+    /**
+     * Thông báo giải thích rõ lý do không được vào thi khi ngoài khung giờ quy định.
+     */
+    public function thongDiepNgoaiGio(): string
+    {
+        if ($this->chuaMo()) {
+            return 'Chưa đến thời gian thi. Bài kiểm tra "' . $this->tieu_de . '" chỉ mở từ '
+                . $this->mo_luc->format('d/m/Y H:i') . ' đến ' . $this->dong_luc->format('d/m/Y H:i') . '.';
+        }
+
+        return 'Đã hết thời gian thi. Bài kiểm tra "' . $this->tieu_de . '" đã đóng lúc '
+            . ($this->dong_luc ? $this->dong_luc->format('d/m/Y H:i') : '-') . '.';
     }
 
     /**

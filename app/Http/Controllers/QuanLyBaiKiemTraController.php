@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\QuyenGiangDay;
 use App\Models\BaiKiemTra;
+use App\Models\BaiLam;
 use App\Models\CauHoi;
 use App\Models\Lop;
 use App\Models\MaTran;
@@ -145,6 +146,12 @@ class QuanLyBaiKiemTraController extends Controller
             ]);
 
             $this->dongBoMaTran($baiKiemTra, $duLieu['ma_tran_ban_ghi']);
+
+            // Nếu giảng viên rút ngắn thời gian đóng phòng thi, tự thu hẹp han_nop của các bài đang làm
+            BaiLam::where('bai_kiem_tra_id', $baiKiemTra->id)
+                ->where('trang_thai', 'dang_lam')
+                ->where('han_nop', '>', $baiKiemTra->dong_luc)
+                ->update(['han_nop' => $baiKiemTra->dong_luc]);
         });
 
         return redirect()

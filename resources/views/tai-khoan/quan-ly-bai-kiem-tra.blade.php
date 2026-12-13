@@ -52,7 +52,11 @@
                                 <div class="cum-nut-bang">
                                     <a href="{{ route('giang-vien.bai-kiem-tra.edit', $bkt->id) }}" class="nut-phu-nho">Sửa / Ma trận</a>
                                     <a href="{{ route('tai-khoan.thong-ke.bai-kiem-tra', $bkt->id) }}" class="nut-chinh-cam nut-nho">Phân tích &amp; CSV</a>
-                                    <a href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}" class="nut-phu-nho">Vào phòng thi</a>
+                                    @if ($bkt->dangMo())
+                                        <a href="{{ route('bai-kiem-tra.hien-thi', $bkt->id) }}" class="nut-phu-nho">Vào phòng thi</a>
+                                    @else
+                                        <span class="nhan-phan-loai">{{ $bkt->chuaMo() ? 'Chưa mở' : 'Đã đóng' }}</span>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
