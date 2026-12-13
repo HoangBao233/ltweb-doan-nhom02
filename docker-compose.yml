@@ -1,0 +1,57 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: classquiz-db
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ltweb_nhom02
+      MYSQL_USER: classquiz
+      MYSQL_PASSWORD: classquiz123
+      MYSQL_ROOT_PASSWORD: root123
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "3307:3306"
+    volumes:
+      - classquiz_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: classquiz-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      APP_NAME: "ClassQuiz"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: "http://localhost:8080"
+      APP_TIMEZONE: "Asia/Ho_Chi_Minh"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: ltweb_nhom02
+      DB_USERNAME: classquiz
+      DB_PASSWORD: classquiz123
+      SESSION_DRIVER: file
+      SESSION_SECURE_COOKIE: "false"
+      CACHE_STORE: file
+    volumes:
+      - classquiz_storage_app:/var/www/html/storage/app
+      - classquiz_uploads:/var/www/html/public/uploads
+
+volumes:
+  classquiz_db_data:
+  classquiz_storage_app:
+  classquiz_uploads:
