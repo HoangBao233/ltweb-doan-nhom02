@@ -10,10 +10,10 @@
 
 | STT | Họ và tên | MSSV | Vai trò & Phần phụ trách chính (LTW11) |
 |:---:|---|---|---|
-| 1 | **Nguyễn Cảnh Tấn** | `3120124027` | Nhóm trưởng • Khung dự án Laravel 12, Giao diện Header & Tìm kiếm học phần có dấu/không dấu, Trang chủ & các trang tĩnh/hiệu ứng, REST API Học phần (`GET`/`POST`/`DELETE`), Bảo mật headers/CSP & tài liệu kiểm thử (`api.http`, `tests/bao-mat.http`, `README.md`) |
-| 2 | **Lê Hoàng Bảo** | `3120124003` | Phòng thi trắc nghiệm thời gian thực (đồng hồ server, tự lưu đáp án `fetch`, tự thu bài/chấm điểm), Ngân hàng câu hỏi & Nhập CSV, Quản lý bài kiểm tra ma trận đề, Quản lý tài liệu môn học, Hồ sơ & Cài đặt tài khoản |
-| 3 | **Lê Thị Xuân Châu** | `3120124006` | Thiết kế & chuẩn hóa CSDL chuẩn 3NF (`database/schema.sql`, migrations, `UNIQUE`/`CHECK`/chỉ mục), Giao diện Đăng nhập & validation phía client, Chức năng Quên mật khẩu & Đặt lại mật khẩu |
-| 4 | **Nguyễn Tiến Thịnh** | `3120222126` | Footer & trang thông tin, Phân tích khảo thí & Thống kê phổ điểm (`GROUP BY` theo khoảng ngày, 5 ngưỡng học lực, phân tích câu hỏi/phương án nhiễu, xuất bảng điểm CSV), Đóng gói triển khai Docker (`Dockerfile`, `docker-compose.yml`) |
+| 1 | **Lê Hoàng Bảo** | `3120124003` | Nhóm trưởng • Điều phối nhóm, Phòng thi trắc nghiệm thời gian thực (đồng hồ server, tự lưu đáp án `fetch`, tự thu bài/chấm điểm), Ngân hàng câu hỏi & Nhập CSV, Quản lý bài kiểm tra ma trận đề & KaTeX nội bộ, Lọc/phân trang Trang chủ & phân quyền lớp, CRUD quản trị, Hồ sơ & Cài đặt tài khoản |
+| 2 | **Nguyễn Tiến Thịnh** | `3120222126` | Footer & các trang thông tin tĩnh, Phân tích khảo thí & Thống kê phổ điểm (`GROUP BY` theo khoảng ngày, 5 ngưỡng học lực, biểu đồ SVG thuần chuẩn CSP, phân tích độ khó/độ phân biệt `D`/phương án nhiễu, xuất bảng điểm CSV), Đóng gói triển khai Docker (`Dockerfile`, `docker-compose.yml`) |
+| 3 | **Nguyễn Cảnh Tấn** | `3120124027` | Khung dự án Laravel 12, Giao diện Header, Favicon, khử `?i=1` & Tìm kiếm học phần có dấu/không dấu, Quản lý tài liệu bài học linh hoạt, Nhập CSV tài khoản & mở lớp tự động, Khóa chặt khung giờ thi, Cấu hình Gmail SMTP mã hóa, REST API Học phần (`GET`/`POST`/`DELETE`), Bảo mật CSP, kiểm thử & triển khai tự động InfinityFree |
+| 4 | **Lê Thị Xuân Châu** | `3120124006` | Thiết kế & chuẩn hóa CSDL chuẩn 3NF (`database/schema.sql`, migrations, `UNIQUE`/`CHECK`/chỉ mục, dữ liệu mẫu), Tách biệt tên đăng nhập với email khôi phục, Giao diện Đăng nhập, chống brute-force HTTP `429`, Chức năng Quên mật khẩu & Đặt lại mật khẩu |
 
 ---
 
