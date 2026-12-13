@@ -22,9 +22,9 @@
             </div>
         @endif
 
-        @if (app()->environment('local') && config('mail.default') === 'log')
+        @if (app()->environment('local') && config('mail.default') === 'log' && ! \App\Support\CauHinhMailSmtp::doc()['da_kich_hoat'])
             <div class="ghi-chu-hop-thoai-nho">
-                Môi trường phát triển đang dùng <code>MAIL_MAILER=log</code>: sau khi gửi yêu cầu cho tài khoản hợp lệ, mở <code>storage/logs/laravel.log</code> để lấy liên kết đặt lại mật khẩu.
+                Môi trường phát triển đang dùng <code>MAIL_MAILER=log</code>: sau khi gửi yêu cầu cho tài khoản hợp lệ, mở <code>storage/logs/laravel.log</code> để lấy liên kết đặt lại mật khẩu (hoặc bật Gmail SMTP trong Quản trị hệ thống).
             </div>
         @endif
 

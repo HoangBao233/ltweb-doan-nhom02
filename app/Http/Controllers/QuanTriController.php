@@ -9,15 +9,18 @@ use App\Models\Chuong;
 use App\Models\HocPhan;
 use App\Models\Lop;
 use App\Models\User;
+use App\Support\CauHinhMailSmtp;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class QuanTriController extends Controller
 {
@@ -131,6 +134,7 @@ class QuanTriController extends Controller
             'lopSua' => $lopSua,
             'lopDangXem' => $lopDangXem,
             'svChuaVaoLop' => $svChuaVaoLop,
+            'cauHinhMail' => CauHinhMailSmtp::doc(),
         ]);
     }
 
@@ -1076,5 +1080,92 @@ class QuanTriController extends Controller
             'don_vi' => $donVi,
             'hoat_dong' => $hoatDong,
         ];
+    }
+
+    /**
+     * Lưu cấu hình Gmail SMTP (Mật khẩu ứng dụng 16 ký tự được mã hóa an toàn bằng APP_KEY).
+     */
+    public function luuCauHinhMail(Request $request): RedirectResponse
+    {
+        $hienTai = CauHinhMailSmtp::doc();
+
+        $duLieu = $request->validate([
+            'smtp_username' => ['required', 'string', 'email:rfc', 'max:191'],
+            'smtp_password' => [$hienTai['co_mat_khau'] ? 'nullable' : 'required', 'string', 'max:120'],
+            'smtp_host' => ['required', 'string', 'max:191'],
+            'smtp_port' => ['required', 'integer', Rule::in([25, 465, 587, 2525])],
+            'smtp_from_name' => ['nullable', 'string', 'max:100'],
+        ], [
+            'smtp_username.required' => 'Vui lòng nhập địa chỉ Gmail dùng để gửi thư (ví dụ: beotan19@gmail.com).',
+            'smtp_username.email' => 'Địa chỉ Gmail gửi đi không đúng định dạng.',
+            'smtp_password.required' => 'Vui lòng nhập Mật khẩu ứng dụng Google gồm 16 ký tự.',
+            'smtp_host.required' => 'Vui lòng nhập máy chủ SMTP (mặc định: smtp.gmail.com).',
+            'smtp_port.in' => 'Cổng SMTP hợp lệ là 587 (TLS) hoặc 465 (SSL).',
+        ]);
+
+        $matKhauSach = preg_replace('/\s+/', '', trim((string) ($duLieu['smtp_password'] ?? ''))) ?? '';
+        if (! $hienTai['co_mat_khau'] && strlen($matKhauSach) < 8) {
+            return redirect()
+                ->to(route('tai-khoan.quan-tri', ['muc' => 'tai-khoan']) . '#khung-cau-hinh-mail')
+                ->withInput($request->except('smtp_password'))
+                ->withErrors(['smtp_password' => 'Mật khẩu ứng dụng Google cần ít nhất 8 ký tự (thường gồm 16 chữ cái).']);
+        }
+
+        CauHinhMailSmtp::luu([
+            'da_kich_hoat' => $request->boolean('da_kich_hoat', true),
+            'host' => $duLieu['smtp_host'],
+            'port' => (int) $duLieu['smtp_port'],
+            'username' => $duLieu['smtp_username'],
+            'password' => $matKhauSach,
+            'from_name' => $duLieu['smtp_from_name'] ?? 'ClassQuiz',
+        ]);
+
+        return redirect()
+            ->to(route('tai-khoan.quan-tri', ['muc' => 'tai-khoan']) . '#khung-cau-hinh-mail')
+            ->with('thong_bao', 'Đã lưu cấu hình gửi email khôi phục mật khẩu qua "' . mb_strtolower(trim($duLieu['smtp_username'])) . '".');
+    }
+
+    /**
+     * Gửi một email kiểm tra thực tế để xác nhận Mật khẩu ứng dụng Gmail hoạt động ngay trên máy chủ.
+     */
+    public function guiThuKiemTraMail(Request $request): RedirectResponse
+    {
+        $duLieu = $request->validate([
+            'email_nhan_thu' => ['required', 'string', 'email:rfc', 'max:191'],
+        ], [
+            'email_nhan_thu.required' => 'Vui lòng nhập địa chỉ email nhận thư kiểm tra.',
+            'email_nhan_thu.email' => 'Địa chỉ email nhận thư kiểm tra không hợp lệ.',
+        ]);
+
+        if (! CauHinhMailSmtp::apDung()) {
+            return redirect()
+                ->to(route('tai-khoan.quan-tri', ['muc' => 'tai-khoan']) . '#khung-cau-hinh-mail')
+                ->withErrors(['smtp_password' => 'Bạn chưa lưu Mật khẩu ứng dụng 16 ký tự hoặc chưa bật gửi qua Gmail SMTP ở khung phía trên.']);
+        }
+
+        $emailNhan = mb_strtolower(trim($duLieu['email_nhan_thu']));
+        $cfg = CauHinhMailSmtp::doc();
+
+        try {
+            Mail::raw(
+                "Xin chào,\n\nĐây là email kiểm tra tự động từ hệ thống ClassQuiz (" . config('app.url') . ").\n"
+                . "Cấu hình gửi thư khôi phục mật khẩu từ hộp thư " . $cfg['username'] . " đã hoạt động thành công!\n\n"
+                . "Từ bây giờ, bất kỳ sinh viên hoặc giảng viên nào đã lưu Gmail cá nhân trong hồ sơ đều có thể tự lấy lại mật khẩu tại trang Quên mật khẩu hoàn toàn tự động.",
+                static function ($message) use ($emailNhan): void {
+                    $message->to($emailNhan)->subject('[ClassQuiz] Kiểm tra gửi email khôi phục mật khẩu thành công');
+                }
+            );
+        } catch (Throwable $e) {
+            return redirect()
+                ->to(route('tai-khoan.quan-tri', ['muc' => 'tai-khoan']) . '#khung-cau-hinh-mail')
+                ->withInput()
+                ->withErrors([
+                    'email_nhan_thu' => 'Gửi thử thất bại: hãy kiểm tra đã dùng đúng Mật khẩu ứng dụng Google 16 ký tự (không phải mật khẩu Gmail thường) hoặc đổi cổng giữa 587 và 465. Chi tiết: ' . Str::limit($e->getMessage(), 180),
+                ]);
+        }
+
+        return redirect()
+            ->to(route('tai-khoan.quan-tri', ['muc' => 'tai-khoan']) . '#khung-cau-hinh-mail')
+            ->with('thong_bao', 'Đã gửi email kiểm tra thành công tới "' . $emailNhan . '"! Vui lòng mở hộp thư đến (hoặc mục Thư rác/Spam) để xác nhận.');
     }
 }

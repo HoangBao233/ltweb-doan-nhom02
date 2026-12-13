@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\KhoiPhucMatKhauMail;
 use App\Models\User;
+use App\Support\CauHinhMailSmtp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -207,6 +208,8 @@ class AuthController extends Controller
             'email' => $user->email,
         ]);
 
+        CauHinhMailSmtp::apDung();
+
         try {
             Mail::to($emailNhan)->send(new KhoiPhucMatKhauMail($user, $urlDatLai, $hanPhut));
             Log::info('quen_mat_khau_da_gui', [
@@ -220,6 +223,8 @@ class AuthController extends Controller
             ]);
 
             if (config('mail.default') === 'smtp') {
+                DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+
                 return back()
                     ->withInput(['email' => $duLieu['email']])
                     ->withErrors(['email' => 'Không thể gửi email khôi phục lúc này. Vui lòng kiểm tra cấu hình SMTP hoặc thử lại sau.']);

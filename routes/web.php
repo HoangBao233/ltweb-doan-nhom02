@@ -90,6 +90,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:quan_tri')->group(function () {
         Route::get('/tai-khoan/quan-tri', [QuanTriController::class, 'index'])
             ->name('tai-khoan.quan-tri');
+        Route::post('/tai-khoan/quan-tri/cau-hinh-mail', [QuanTriController::class, 'luuCauHinhMail'])
+            ->name('quan-tri.cau-hinh-mail.luu');
+        Route::post('/tai-khoan/quan-tri/cau-hinh-mail/gui-thu', [QuanTriController::class, 'guiThuKiemTraMail'])
+            ->name('quan-tri.cau-hinh-mail.gui-thu');
         Route::get('/tai-khoan/quan-tri/tai-khoan/mau-csv', [QuanTriController::class, 'mauTaiKhoanCsv'])
             ->name('quan-tri.tai-khoan.mau-csv');
         Route::post('/tai-khoan/quan-tri/tai-khoan/nhap-csv', [QuanTriController::class, 'nhapTaiKhoanCsv'])

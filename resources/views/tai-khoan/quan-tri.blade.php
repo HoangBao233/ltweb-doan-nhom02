@@ -286,6 +286,121 @@
             </form>
         </section>
 
+        @php
+            $cauHinhMail = $cauHinhMail ?? [
+                'da_kich_hoat' => false,
+                'host' => 'smtp.gmail.com',
+                'port' => 587,
+                'username' => 'beotan19@gmail.com',
+                'co_mat_khau' => false,
+                'from_name' => 'ClassQuiz',
+            ];
+        @endphp
+        <section id="khung-cau-hinh-mail" class="the-quan-ly" aria-labelledby="tieu-de-cau-hinh-mail">
+            <div class="the-quan-ly__dau">
+                <div>
+                    <h2 id="tieu-de-cau-hinh-mail">Cấu hình Gmail tự động gửi thư Quên mật khẩu (SMTP)</h2>
+                    <p class="chu-thich-nho">
+                        Dùng Mật khẩu ứng dụng Google gồm 16 ký tự của hộp thư gửi đi (mật khẩu được mã hóa bằng <code>APP_KEY</code>). Sau khi bật, sinh viên và giảng viên tự lấy lại mật khẩu hoàn toàn tự động mà bạn không cần duyệt.
+                    </p>
+                </div>
+                <span class="nhan-trang-thai {{ $cauHinhMail['da_kich_hoat'] ? 'nhan-mo' : 'nhan-khoa' }}">
+                    {{ $cauHinhMail['da_kich_hoat'] ? 'Đang bật gửi Gmail thật' : 'Chưa gắn Mật khẩu ứng dụng' }}
+                </span>
+            </div>
+
+            <form method="post" action="{{ route('quan-tri.cau-hinh-mail.luu') }}" class="form-nhap-csv">
+                @csrf
+                <div class="luoi-form-2-cot">
+                    <div class="nhom-truong">
+                        <label for="smtp-username">Gmail dùng để gửi thư đi <span class="bat-buoc">*</span></label>
+                        <input
+                            id="smtp-username"
+                            name="smtp_username"
+                            type="email"
+                            class="o-nhap"
+                            required
+                            value="{{ old('smtp_username', $cauHinhMail['username']) }}"
+                            placeholder="beotan19@gmail.com"
+                        >
+                    </div>
+
+                    <div class="nhom-truong">
+                        <label for="smtp-password">
+                            Mật khẩu ứng dụng Google (16 ký tự)
+                            @if (! $cauHinhMail['co_mat_khau'])
+                                <span class="bat-buoc">*</span>
+                            @endif
+                        </label>
+                        <input
+                            id="smtp-password"
+                            name="smtp_password"
+                            type="password"
+                            class="o-nhap"
+                            autocomplete="new-password"
+                            @if (! $cauHinhMail['co_mat_khau']) required @endif
+                            placeholder="{{ $cauHinhMail['co_mat_khau'] ? 'Đã lưu mã hóa (để trống nếu giữ nguyên)' : 'Ví dụ: abcd efgh ijkl mnop' }}"
+                        >
+                    </div>
+
+                    <div class="nhom-truong">
+                        <label for="smtp-host">Máy chủ SMTP <span class="bat-buoc">*</span></label>
+                        <input
+                            id="smtp-host"
+                            name="smtp_host"
+                            type="text"
+                            class="o-nhap"
+                            required
+                            value="{{ old('smtp_host', $cauHinhMail['host']) }}"
+                            placeholder="smtp.gmail.com"
+                        >
+                    </div>
+
+                    <div class="nhom-truong">
+                        <label for="smtp-port">Cổng bảo mật <span class="bat-buoc">*</span></label>
+                        @php
+                            $portChon = (int) old('smtp_port', $cauHinhMail['port']);
+                        @endphp
+                        <select id="smtp-port" name="smtp_port" class="o-nhap">
+                            <option value="587" @selected($portChon === 587)>587 (STARTTLS - Khuyên dùng cho Gmail)</option>
+                            <option value="465" @selected($portChon === 465)>465 (SSL/TLS - Dự phòng nếu mạng chặn 587)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <input type="hidden" name="smtp_from_name" value="{{ $cauHinhMail['from_name'] }}">
+
+                <div class="hang-nut-luu">
+                    <label class="o-tich-tuy-chon">
+                        <input
+                            type="checkbox"
+                            name="da_kich_hoat"
+                            value="1"
+                            @checked(old('da_kich_hoat', $cauHinhMail['da_kich_hoat'] || ! $cauHinhMail['co_mat_khau']))
+                        >
+                        <span>Kích hoạt gửi email khôi phục mật khẩu thực tế qua SMTP</span>
+                    </label>
+                    <button type="submit" class="nut-chinh-cam">Lưu cấu hình Gmail SMTP</button>
+                </div>
+            </form>
+
+            @if ($cauHinhMail['da_kich_hoat'])
+                <form method="post" action="{{ route('quan-tri.cau-hinh-mail.gui-thu') }}" class="cum-nut-loc">
+                    @csrf
+                    <input
+                        type="email"
+                        name="email_nhan_thu"
+                        class="o-nhap o-nhap--gon"
+                        required
+                        value="{{ old('email_nhan_thu', $cauHinhMail['username']) }}"
+                        placeholder="Nhập Gmail để nhận thư thử..."
+                        aria-label="Email nhận thư kiểm tra"
+                    >
+                    <button type="submit" class="nut-chinh-xanh nut-nho">Gửi email kiểm tra</button>
+                </form>
+            @endif
+        </section>
+
         <section class="the-quan-ly" aria-labelledby="tieu-de-ds-tai-khoan">
             <div class="the-quan-ly__dau">
                 <h2 id="tieu-de-ds-tai-khoan">Danh sách tài khoản</h2>

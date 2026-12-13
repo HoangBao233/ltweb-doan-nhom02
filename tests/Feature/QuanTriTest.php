@@ -2,13 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Mail\KhoiPhucMatKhauMail;
 use App\Models\Chuong;
 use App\Models\HocPhan;
 use App\Models\Lop;
 use App\Models\User;
+use App\Support\CauHinhMailSmtp;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class QuanTriTest extends TestCase
@@ -451,5 +455,57 @@ class QuanTriTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(0, HocPhan::doesntHave('lops')->count());
+    }
+
+    public function test_quan_tri_luu_cau_hinh_gmail_smtp_ma_hoa_va_ap_dung_cho_quen_mat_khau(): void
+    {
+        Storage::fake('local');
+        Mail::fake();
+        $this->seed(DatabaseSeeder::class);
+
+        $admin = User::where('email', 'admin@ued.vn')->firstOrFail();
+        $gv = User::where('email', 'gv@ued.vn')->firstOrFail();
+        $tan = User::where('email', 'tan@ued.vn')->firstOrFail();
+
+        // Giảng viên bị chặn không được chỉnh cấu hình SMTP
+        $this->actingAs($gv)
+            ->post('/tai-khoan/quan-tri/cau-hinh-mail', [
+                'smtp_username' => 'beotan19@gmail.com',
+                'smtp_password' => 'abcd efgh ijkl mnop',
+                'smtp_host' => 'smtp.gmail.com',
+                'smtp_port' => 587,
+            ])
+            ->assertStatus(403);
+
+        // Admin lưu cấu hình Gmail kèm Mật khẩu ứng dụng 16 ký tự có khoảng trắng
+        $this->actingAs($admin)
+            ->post('/tai-khoan/quan-tri/cau-hinh-mail', [
+                'smtp_username' => 'beotan19@gmail.com',
+                'smtp_password' => 'abcd efgh ijkl mnop',
+                'smtp_host' => 'smtp.gmail.com',
+                'smtp_port' => 587,
+                'da_kich_hoat' => '1',
+            ])
+            ->assertRedirectContains('/tai-khoan/quan-tri?muc=tai-khoan')
+            ->assertSessionHasNoErrors();
+
+        Storage::disk('local')->assertExists('cau-hinh-smtp.json');
+        $noiDungTep = (string) Storage::disk('local')->get('cau-hinh-smtp.json');
+        $this->assertStringNotContainsString('abcdefghijklmnop', $noiDungTep);
+
+        $daDoc = CauHinhMailSmtp::doc();
+        $this->assertTrue($daDoc['da_kich_hoat']);
+        $this->assertSame('beotan19@gmail.com', $daDoc['username']);
+        $this->assertSame('abcdefghijklmnop', $daDoc['password']);
+
+        // Khi sinh viên bấm Quên mật khẩu, hệ thống tự nạp SMTP và gửi KhoiPhucMatKhauMail tới email_khoi_phuc
+        $this->post('/dang-xuat');
+        $emailKhoiPhuc = $tan->email_khoi_phuc ?: $tan->email;
+        $this->post('/quen-mat-khau', ['email' => $emailKhoiPhuc])
+            ->assertSessionHas('thong_bao');
+
+        $this->assertSame('smtp', config('mail.default'));
+        $this->assertSame('beotan19@gmail.com', config('mail.mailers.smtp.username'));
+        Mail::assertSent(KhoiPhucMatKhauMail::class, fn (KhoiPhucMatKhauMail $m): bool => $m->hasTo($emailKhoiPhuc));
     }
 }
