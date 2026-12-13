@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\HocPhan;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -20,6 +21,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
         Paginator::defaultView('partials.phan-trang');
+
+        // Sinh trường CSRF thuần HTML5 không kèm autocomplete="off" trên input hidden (đạt chuẩn W3C).
+        Blade::directive('csrf', function (): string {
+            return '<?php echo \'<input type="hidden" name="_token" value="\' . e(csrf_token()) . \'">\'; ?>';
+        });
 
         View::composer(['partials.header', 'trang-chu'], function ($view): void {
             try {

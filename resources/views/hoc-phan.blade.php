@@ -137,14 +137,14 @@
                                                         Vào phòng thi
                                                     </a>
                                                 @elseif ($bkt->chuaMo())
-                                                    <span class="nhan-phan-loai" aria-disabled="true">Chưa đến giờ thi</span>
+                                                    <span class="nhan-phan-loai">Chưa đến giờ thi</span>
                                                 @else
                                                     @if ($baiLamGanNhat)
                                                         <a href="{{ route('bai-kiem-tra.ket-qua', $baiLamGanNhat->id) }}" class="nut-phu-nho">
                                                             Xem kết quả
                                                         </a>
                                                     @else
-                                                        <span class="nhan-phan-loai" aria-disabled="true">Đã hết giờ thi</span>
+                                                        <span class="nhan-phan-loai">Đã hết giờ thi</span>
                                                     @endif
                                                 @endif
                                             </div>
